@@ -204,7 +204,8 @@ export const PL_PAIRS: readonly ComparisonPair[] = COMPARISON_PAIRS.filter((p) =
 export const SUMMARY_PAGE_WORDS: ReadonlyArray<{ readonly slug: string; readonly pageWords: NonNullable<ComparisonPair['pageWords']> }> = [
   {
     slug: 'best-ai-booking-widgets-2026',
-    pageWords: ['webhook', 'webhooks', 'webhooki', 'webhookiem', 'webhooków'].map((word) => ({
+    // «webhookach» (R69, 27.11): the form stands in the title of a source page («artykuł pomocy o CSS, webhookach i API»), not in a statement; the Acuity pair holds the same form
+    pageWords: ['webhook', 'webhooks', 'webhooki', 'webhookiem', 'webhooków', 'webhookach'].map((word) => ({
       cls: 'K7',
       word,
       why: "the vendors' own feature (Acuity Scheduling and meetergo describe webhooks) named in the table of where a booking goes, and the addresses of their pages",
