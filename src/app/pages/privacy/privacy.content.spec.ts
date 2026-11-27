@@ -14,6 +14,18 @@ test('the controller on /privacy is the controller of the form notice on /pricin
   assert.ok(form.includes(`${CONTROLLER_SENTENCE}.`), 'the form notice does not carry the controller sentence of /privacy');
 });
 
+// TYL fix-pass (ad-law AL-1, decision 26 of 09.11): the controller is named by the NIP. The seller has no EU VAT registration (VIES: INVALID), so a VAT number with the prefix PL is
+// a claim about her legal position that is not true. The two sentences are compared above; this one says what they say, so «return VAT ID» in both at once is red too.
+test('the controller is named by the NIP and by no VAT number, on /privacy and in the form notice', () => {
+  const form = flat(readFileSync('src/app/shared/contact-form/contact-form.component.ts', 'utf8'));
+  assert.match(CONTROLLER_SENTENCE, /, NIP: 5862379862$/);
+  assert.doesNotMatch(CONTROLLER_SENTENCE, /VAT/i);
+  assert.doesNotMatch(form, /VAT ID|PL5862379862/, 'the form notice names a VAT number');
+  assert.doesNotMatch(flat(PRIVACY.body), /VAT ID|PL5862379862/, 'the privacy page names a VAT number');
+  // self-check: the pattern catches the old sentence
+  assert.match('Poland, VAT ID: PL5862379862', /VAT ID|PL5862379862/);
+});
+
 test('the notice says what Art. 13 asks of a site that sets no analytics: who, what, basis, recipient, transfer, storage, rights, complaint', () => {
   const body = flat(PRIVACY.body);
   for (const part of ['Who runs this website', 'info@webappski.com', 'IP address', 'Art. 6(1)(f)', 'Vercel Inc.', 'Standard Contractual Clauses', 'Data Privacy Framework', 'ty-theme', 'access, correction, erasure, restriction, portability', 'UODO']) {

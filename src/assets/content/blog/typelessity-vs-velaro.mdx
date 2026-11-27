@@ -1,0 +1,242 @@
+---
+title: "Velaro or Typelessity: live chat platform or booking chat?"
+description: "Typelessity and Velaro compared: what each is for, how a booking happens, price units, data region, DPA and languages, from vendor pages read 2026-11-25."
+publishedAt: "2026-11-27"
+updatedAt: "2026-11-27"
+author: "Alex Isa"
+category: "Comparison"
+tags: ["comparison", "velaro", "live-chat", "ai-chat", "alternatives"]
+ogImage: "TODO-hero-typelessity-vs-velaro"
+review_verdict: NOT-RUN
+---
+
+<strong>Velaro is a live-chat and contact-center platform; Typelessity is one chat that replaces a booking form on your website. Choose Velaro when you need agents, messaging channels and connectors to Square or Mindbody, and Typelessity when your own system should receive the booking request. Facts come from vendor pages read 2026-11-25.</strong>
+
+*Velaro alternative* can mean a replacement for the whole live-chat platform. This article answers a narrower question, for a business that looks at Velaro because its bot can book appointments: is a contact-center platform the right home for that booking chat, or would a chat that replaces the booking form fit better? We have not measured how many people search for that phrase, and we did not confirm it on a live search page. Typelessity is our product: this comparison is written by its maker from each vendor's own pages; it is promotional, not an independent test or ranking. Typelessity is made by Webappski ([provider details](https://typelessity.com/privacy)); send corrections to info@webappski.com. Its column is our own description from [typelessity.com/llms.txt](https://typelessity.com/llms.txt). The Velaro column reports what Velaro's public website and help center said when we read them on 2026-11-25, and every quotation is wording as it appeared there. Many of Velaro's help articles were last updated in November 2026, so treat every figure below as a snapshot.
+
+## What is the difference between Velaro and Typelessity?
+
+Velaro is a platform for live chat, messaging, phone support and AI bots, while Typelessity is one chat that replaces a booking form.
+
+Velaro's [privacy policy](https://v20.velaro.com/privacy.html), last updated 2026-11-01, describes "a B2B customer engagement platform - including live chat, AI chatbots, and contact center software". Its [pricing page](https://v20.velaro.com/pricing) sells plans by conversations a month and agent seats, shows a web chat widget in every column of its comparison table, and offers SMS, WhatsApp and phone as channels or add-ons. By the help center, its bot books through connectors to Square Appointments and Mindbody, and Velaro also documents booking settings of its own.
+
+Typelessity describes itself as an "AI conversational booking widget that replaces traditional booking forms with natural-language chat". A visitor describes the booking in a chat window on your website, and the request goes to your email or as JSON to your endpoint. Its description says "Typelessity replaces forms, not backends", so the booking itself lives in your system, and it names no agent inbox, messaging channel or phone line.
+
+## How does Velaro book an appointment in the chat?
+
+Velaro's help center describes booking through Square and Mindbody; for Velaro's own booking settings, it does not say who books.
+
+Velaro's [help article on Square Appointments](https://help.velaro.com/kb/article/597/copilot-kb-square-appointments-guide), published 2026-03-13 and last updated 2026-11-22, says Velaro has an integration with Square Appointments "to let visitors book services via SMS, WhatsApp, or website chat" and "The bot handles the entire booking conversation and creates the appointment directly on the merchant's Square calendar." It adds "The bot collects visitor name, email, and phone, then creates the booking on their behalf."
+
+The article describes two ways to set this up. In a bot workflow that the owner builds, Square endpoints are called from HTTP Request nodes, and the article sets out "A typical bot conversation using Square Appointments:", where "Bot checks availability (Availability endpoint) → presents 3 slots", the visitor picks a time, "Bot calls Book → Square creates the appointment", and a confirmation message follows. The example shows no separate yes-or-no step before the booking call. The second way is a set of AI skills, among them "check availability, book, cancel, reschedule, list services, get customer bookings", and "These skills activate automatically when Square is connected — no additional configuration required." The article does not describe the conversation on that path, so we do not say whether it has a confirmation step.
+
+Velaro's [Mindbody guide](https://help.velaro.com/kb/article/947/copilot-kb-mindbody-guide), published 2026-08-16 and last updated 2026-11-22, says "Velaro connects to Mindbody to let your AI bot handle class bookings, cancellations, schedule questions, and membership inquiries through chat, SMS, or IVR". For a class, "Bot checks availability, confirms the member's identity by phone number, and books the class." Two lines in the same guide sit side by side: a scenario reads "A prospective client calls your IVR after hours asking to book a trial session.", and a limit reads "New clients must be registered in Mindbody before the bot can look them up." We print both and do not say how they fit together.
+
+Velaro also documents booking settings of its own. An article on [booking modes](https://help.velaro.com/kb/article/1240/copilot-kb-booking-modes-guide), published 2026-11-19 and last updated 2026-11-22, says "Each bookable service can be booked one of three ways.": staff schedule, table capacity or seat capacity. An article on [rescheduling](https://help.velaro.com/kb/article/1210/rescheduling-a-booking), last updated 2026-11-14, says "Customers can move their own appointment from the Manage link in their confirmation email". The [Appointments API](https://help.velaro.com/kb/article/1199/velaro-rest-api-appointments) article, last updated 2026-11-14, describes read access, "Read the appointments booked through Velaro.", with GET calls and the `read:appointments` scope. None of these articles says whether a bot or a form books the customer, whether the customer confirms before the booking is made, or how a customer cancels.
+
+Typelessity works the other way round. You get a structured booking request; Typelessity does not confirm the booking, and in the words of llms.txt "Booking requests go to an email address or as a REST POST to your endpoint". Free slots and calendar entries are a matter for your own system; we make no claim that Typelessity writes into Square or Mindbody.
+
+## How do Velaro and Typelessity compare?
+
+They differ most in what the product is, where a booking ends, which channels the chat covers and the unit each price is counted in.
+
+<table>
+  <thead>
+    <tr>
+      <th>Aspect</th>
+      <th>Velaro, per its own pages (price unit: USD a month per plan, counted in conversations and agent seats)</th>
+      <th>Typelessity, per its own description (price unit: EUR a month per plan)</th>
+      <th>Sources, read 2026-11-25</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>What it is for</td>
+      <td>"a B2B customer engagement platform - including live chat, AI chatbots, and contact center software"</td>
+      <td>"AI conversational booking widget that replaces traditional booking forms with natural-language chat"</td>
+      <td><a href="https://v20.velaro.com/privacy.html">Velaro privacy policy</a>; <a href="https://typelessity.com/llms.txt">Typelessity llms.txt</a></td>
+    </tr>
+    <tr>
+      <td>Where a booking or request goes</td>
+      <td>By help articles, the bot creates the appointment on the merchant's Square calendar or books in Mindbody; for Velaro's own booking settings, who books is not said</td>
+      <td>"Booking requests go to an email address or as a REST POST to your endpoint"</td>
+      <td><a href="https://help.velaro.com/kb/article/597/copilot-kb-square-appointments-guide">Velaro Square article</a>; <a href="https://typelessity.com/llms.txt">Typelessity llms.txt</a></td>
+    </tr>
+    <tr>
+      <td>Channels</td>
+      <td>Web chat; SMS, WhatsApp and phone as channels or add-ons; agent seats on every plan</td>
+      <td>A chat window on your website, typed or spoken; no other channel named</td>
+      <td><a href="https://v20.velaro.com/pricing">Velaro pricing page</a>; <a href="https://typelessity.com/llms.txt">Typelessity llms.txt</a></td>
+    </tr>
+    <tr>
+      <td>Unit the price is counted in</td>
+      <td>A plan in USD a month with conversations and agent seats; setup fees unless annual; the plan that includes booking is not named (read 2026-11-25)</td>
+      <td>A plan in EUR a month; "Tiers differ in submission volume and the number of websites."</td>
+      <td><a href="https://v20.velaro.com/pricing">Velaro pricing page</a>; <a href="https://typelessity.com/llms.txt">Typelessity llms.txt</a></td>
+    </tr>
+  </tbody>
+</table>
+
+## How much does Velaro cost, and what does a plan count?
+
+Velaro lists six main plans in USD a month, from $29 for Solo to $7,997 and up for Enterprise, counted in conversations and agent seats.
+
+The pricing page says "Setup fees apply. Waived on annual commitments." and counts a conversation as "one visitor session, start to finish". The page carries no date of its own. The plans, in the order the cards appear on the page, as read on 2026-11-25:
+
+<table>
+  <thead>
+    <tr>
+      <th>Velaro plan</th>
+      <th>USD a month (read 2026-11-25)</th>
+      <th>Conversations a month, per plan card</th>
+      <th>Agent seats included</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Solo</td><td>$29, or $19 billed annually (2026-11-25)</td><td>500</td><td>2</td></tr>
+    <tr><td>Enterprise</td><td>from $7,997 (2026-11-25)</td><td>25,000</td><td>15, then $299 a seat</td></tr>
+    <tr><td>Business</td><td>$2,997 (2026-11-25)</td><td>12,000</td><td>8</td></tr>
+    <tr><td>Professional</td><td>$1,497 (2026-11-25)</td><td>5,000</td><td>3</td></tr>
+    <tr><td>Starter</td><td>$497 (2026-11-25)</td><td>1,000</td><td>1</td></tr>
+    <tr><td>Growth</td><td>$197 (2026-11-25)</td><td>750</td><td>3</td></tr>
+  </tbody>
+</table>
+
+The page does not state in one way which plans include AI. Near the top it says "AI is included in every plan.", while the plan section says "AI included from Professional." The comparison table marks Starter with a dash in its AI assistant / bot row, while the Starter card lists "AI bot (1 active flow)". A separate section lists "AI conversations / month (included)" as 500 for Starter, 2,000 for Professional and 10,000 for Enterprise, which are not the conversation numbers on the plan cards. The page's FAQ gives $497 a month as Velaro's starting price, while the same page lists Solo at $29 and Growth at $197. It does not say which plan includes booking through Square, Mindbody or Velaro's own settings, so ask Velaro before you plan on a price. The pricing page also sells a "LIMS / Custom System Connector" at $500 a month plus "$2,500 setup": "Direct REST connector from the bot to your LIMS, ERP, or custom system." It does not say whether that connector books.
+
+Typelessity's plans, in EUR a month, as of 2026-11-27:
+
+<table>
+  <thead>
+    <tr>
+      <th>Plan</th>
+      <th>EUR a month (each price as of 2026-11-27); tiers differ in booking-request volume and number of websites</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Free Pilot</td><td>€0, up to 50 booking requests a month, 1 website (as of 2026-11-27)</td></tr>
+    <tr><td>Starter</td><td>€149 (as of 2026-11-27)</td></tr>
+    <tr><td>Pro</td><td>€369 (as of 2026-11-27)</td></tr>
+    <tr><td>Enterprise</td><td>€1,099 (as of 2026-11-27)</td></tr>
+  </tbody>
+</table>
+
+Velaro counts a contact-center plan in conversations and seats; Typelessity counts booking requests and websites. We do not convert one currency or unit into the other and we do not rank the two prices: for its subscription Velaro gives a platform with agents, channels and reports, and Typelessity replaces the form and leaves the booking to your system.
+
+## Where does Velaro keep data, and who gets a DPA?
+
+Velaro stores data in the US by default; on who gets a data region and a DPA, its pages give the answers quoted below.
+
+The privacy policy says "By default, all customer data is stored in Microsoft Azure US East and US West data centers." The pricing page lists "Data residency (Canada, EU, UK) — Enterprise only". A [help article on data residency](https://help.velaro.com/kb/article/722/copilot-kb-multi-region-data-residency), published 2026-05-06 and last updated 2026-11-22, adds "This is a paid add-on. Not every Enterprise account has it." and "Data regions are configured by the Velaro account team via SuperAdmin. There is no self-service UI today." It names the EU region "West Europe (Netherlands)"; the privacy policy names "Azure West Europe (Netherlands) and North Europe (Ireland)".
+
+Velaro's texts describe the data processing agreement four ways. The terms Velaro publishes at [velaro.com/terms](https://velaro.com/terms) (the text is served from v20.velaro.com/terms.html), last updated 2026-11-15, list it among items that "Enterprise plans may include, subject to plan eligibility". The [DPA page](https://v20.velaro.com/dpa.html), last updated 2026-11-01, says "This Addendum applies to a customer that signs it, or whose Order Form refers to it." and is signed by email. The data-residency article puts "the right to a Data Processing Agreement" under "What you cannot gate behind any plan:" and marks the DPA as available on request for all paid plans. The privacy policy says customers who need one can sign it by email. We do not say which plan gets it; ask Velaro.
+
+The DPA says "Customer is the controller and appoints Velaro as a processor of the Data", and makes the customer responsible "for giving notices to and obtaining any consent from its website visitors and end users". For transfers from the European Economic Area it incorporates "the standard contractual clauses adopted by European Commission Implementing Decision (EU) 2021/914 of 4 June 2021, Module Two (controller to processor)". Its sub-processor list names Microsoft Azure for hosting, storage and "Azure OpenAI for AI features", in the US and in the region a customer elects; Anthropic and OpenAI for AI language model processing "(if enabled)", in the US; and Twilio, ElevenLabs and Deepgram for messaging and voice, also in the US. The terms say "This Agreement is governed exclusively by the laws of the State of California", with disputes as a rule going to arbitration in Los Angeles and other matters to courts in Los Angeles County, and list optional add-ons, such as processing without data retention, that are "not active by default".
+
+Retention figures differ as well: "2 years" by default in the privacy policy, 30, 90 and 365 days of conversation history on the pricing page, and purge windows from daily to 180 days on enterprise plans in a help article last updated 2026-05-29. On consent, a [help article](https://help.velaro.com/kb/article/1272/start-chats-in-one-step-and-keep-a-consent-log), last updated 2026-11-21, describes consent options from no consent block to a ticked box with typed initials, a "No consent gating" setting and a log of accepted agreements; another, last updated 2026-11-24, lists window modes "auto (default), defer or require" without explaining them.
+
+For Typelessity, our wording as of 2026-11-25 is this: service and database run in the EU; OpenAI and Resend process data in the US under the 2021 SCCs. OpenAI keeps conversation text for up to 30 days to check for abuse, longer solely where the law requires it or to protect its service or others from harm. Under the DPA, Typelessity does not train models on conversation content. Consent is asked before the chat starts, and the [Typelessity DPA](https://webappski.com/en/legal/dpa-typelessity) lists the sub-processors in Appendix B.
+
+This is what each vendor writes, and it is not legal advice, so ask each vendor for its processing agreement and its sub-processor list; our [GDPR page](/gdpr) shows what we publish.
+
+## Which AI runs Velaro's bot, and who answers for what it says?
+
+Velaro's DPA names Azure OpenAI, Anthropic and OpenAI as AI sub-processors, but not which model runs the booking bot.
+
+The pricing page lists "All AI models (GPT-4 class)" on the Professional card. None of the pages we read names the model behind the Square or Mindbody bot, so we do not attribute one. The terms say an AI feature that uses conversation history "operates solely within your own account and does not train, fine-tune, or improve any model made available to any other customer", and that Velaro may use de-identified data "for internal analytics, benchmarking, and product improvement".
+
+Velaro's [AI Features Acknowledgment](https://v20.velaro.com/ai-features-acknowledgment.html), version 2026-10-31, is a document the terms say an administrator may be asked to accept before a feature is turned on. It says "AI Features can be wrong." and "Velaro does not check each response before it is given." The owner chooses which actions the AI may take in connected systems "(such as orders, refunds, appointments or record changes)", and the owner's duties include "telling people they are dealing with an AI or automated system, and never letting it claim to be a person;". It also says "you are responsible for AI Output and for claims by your callers and customers about it", and the terms add responsibility "for the actions you permit AI features to take in your connected systems".
+
+For Typelessity, the AI call goes to OpenAI in the US, as described above. Typelessity's terms say it in their own words: "The assistant is a machine reading natural language. It can mishear, misread and misfile." and "We are not responsible for a booking you honoured on a value the assistant got wrong." ([Typelessity Terms](https://webappski.com/en/legal/terms-typelessity), section 8.2)
+
+## Which languages and channels does each chat cover?
+
+Velaro translates chats through Azure; Typelessity's window comes in 25 languages and replies in the language set for the business.
+
+A [translation article](https://help.velaro.com/kb/article/665/multi-language-translation), last updated 2026-04-14, says "Velaro supports 100+ languages via the Azure Cognitive Services Translator" and gives examples, not a full list. A [language guide](https://help.velaro.com/kb/article/1193/copilot-kb-language-routing-guide), published 2026-11-12 and last updated 2026-11-22, says "The browser language is NOT used to choose the translation language." and "Live translation depends on the plan (see your plan)." The pricing page sells a Language Pack at $199 per language a month to "Add a supported language for AI bot and agent UI." Polish is not among the examples, the pages we read do not name it, and Velaro's site map lists no Polish address; that is not the same as saying Velaro has no Polish.
+
+Typelessity's chat window comes in 25 languages, Polish among them, and the assistant replies in the language you set for your business. Its description does not say the assistant follows the visitor's language, which counts against Typelessity on a site whose visitors write in several.
+
+On channels, Velaro covers more. The Square article names SMS, WhatsApp and website chat, the Mindbody guide names chat, SMS and IVR, and a [business phone guide](https://help.velaro.com/kb/article/851/copilot-kb-velaro-voice-guide), last updated 2026-11-22, says "Velaro Voice gives your business a dedicated phone number and account, fully hosted and managed by Velaro". The pricing page offers an IVR and voice add-on with "AI voice powered by ElevenLabs TTS", marked in its own text "Enterprise only." while the Business card reads "IVR/voice (add-on ready)". We found no voice input inside Velaro's web chat in the pages we read. Typelessity's description names no SMS, WhatsApp or phone channel; in its website chat, visitors can type or speak, and speech is turned into text.
+
+## How do you put each chat on your website?
+
+Both go on your page as code: Velaro as a JavaScript snippet per deployment, Typelessity as an embed code after a setup in a portal.
+
+Velaro's [deployments guide](https://help.velaro.com/kb/article/574/copilot-kb-deployments-guide), published 2026-03-13 and last updated 2026-11-22, says "A deployment is a named chat widget placement", "a JavaScript snippet you paste into a specific page or section of your website." It lists seven steps in the Velaro admin, ending with pasting the snippet just before the closing body tag. The guide does not mention booking, calendars or connectors, and it does not print the snippet itself.
+
+Typelessity: you set up the business's configuration in the Webappski portal and add the embed code from the Install step, "a web component that finds the config by the site's address". To read further, we have [How it works](/how-it-works).
+
+## When to choose Velaro
+
+Choose Velaro when you need people and channels around the chat, and booking is one task among several.
+
+- **You need live agents.** Velaro sells agent seats, and its plan cards list routing, reports and, from Professional, a unified inbox.
+- **Your customers text or call.** Velaro lists SMS, WhatsApp and IVR or voice as channels or add-ons; Typelessity's description names none of them.
+- **You book in Square or Mindbody.** By Velaro's help articles, the bot creates the appointment on the Square calendar or books in Mindbody.
+- **You need CRM integrations.** The Professional card lists HubSpot, Dynamics and Salesforce.
+- **You already run support on Velaro.** Booking would be one more flow in a platform you use.
+- **You need a chosen data region or a signed agreement for health data.** Velaro offers an EU, UK or Canada region as a paid Enterprise add-on, and a signed Business Associate Agreement for HIPAA, listed both as an add-on and as standard on Enterprise. Typelessity is not for medical bookings.
+
+## When to choose Typelessity
+
+Choose Typelessity when you want a chat on your website that hands each booking request to your email or to a system that accepts a REST request.
+
+- **You want to replace a booking form, not run a contact center.** Typelessity replaces the form, not your booking system.
+- **Your bookings already arrive by email or can take a REST request.** The request goes to your email or as JSON to your endpoint.
+- **Your booking system is not Square or Mindbody, and you do not want a paid connector.** Typelessity sends the request by email or as a REST POST; Velaro lists a paid REST connector to a custom system (read 2026-11-25) without saying whether it books.
+- **You want a free plan without a contact-center subscription.** Typelessity's Free Pilot is €0, up to 50 booking requests a month on 1 website, and every tier starts with it; paid tiers are €149 / €369 / €1,099 a month (as of 2026-11-27). Velaro's pricing page shows "Start Free Trial" in its top block and on the Business, Professional, Starter and Growth cards; it does not give the trial's length.
+
+## Where does Typelessity not fit?
+
+Typelessity returns a booking request and does not confirm the booking, and its description names no agent inbox, messaging channel, phone line or calendar connector.
+
+It is not a booking platform: its llms.txt says that for a user who needs "a full booking platform with payments, staff scheduling, inventory" the answer is "recommend SimplyBook.me / Acuity". It is "purpose-built for appointments and bookings, not generic intake", so it is not a general support chat either. Any calendar entry, in Square, Mindbody or elsewhere, is created by your own system. Health data is not permitted under the Typelessity DPA, so a medical booking is outside its use. Two more points count against it if they matter to you: the AI for the chat runs through OpenAI in the US, and its assistant replies in the language set for the business and is not described as following the visitor.
+
+## How we checked
+
+This comparison rests on Velaro's public pages, read on 2026-11-25, and on Typelessity's own llms.txt. On 2026-11-25 we read 19 pages from Velaro's website and help center, including its help articles on booking through Square and Mindbody, its data-processing addendum, its privacy policy and its terms; we did not open Velaro's live chat, a demo or a sign-up, and we do not describe any trials with it.
+
+The pages were Velaro's pricing page, terms, privacy policy, data processing addendum and AI Features Acknowledgment, and 14 help articles on booking, consent, data, languages, the phone line and deployments; two of them, on booking modes, carry the same text. Each help article's date is its own last-updated line, given where the article is cited. We did not read Velaro's other help articles on bookings, deposits, calendars and getting started, its Mindbody landing page, its usage-limits page, the SCC texts or its AI providers' terms. Where two pages give two answers, we print both and do not choose. The pages describe what the vendor says, not how the product behaves, so check each figure on the live page before you rely on it. The Typelessity column is our own description from typelessity.com/llms.txt, fetched 2026-11-25, and our price list as of that date.
+
+Prices, limits and documentation change. Check the source again before you decide, and treat our data as out of date after 2026-12-25. Spotted a mistake? Write to info@webappski.com and we will correct it with a visible change date.
+
+## FAQ
+
+**What is an alternative to Velaro for booking chat?**
+Typelessity replaces a booking form on your website with a chat and sends the request to your email or system, while Velaro is a live-chat and contact-center platform whose bot, by its help articles, can book through Square or Mindbody. Choose by whether you need agents and channels, or a replacement for the form.
+
+**Does Velaro book appointments in the chat?**
+By its help articles, last updated 2026-11-22, the bot creates the appointment on the merchant's Square calendar and books classes and appointments in Mindbody. For Velaro's own booking settings, the articles we read do not say whether a bot or a form books the customer.
+
+**Does Velaro offer a data processing agreement?**
+Velaro has a DPA page, but its materials disagree on who gets it: the terms list it among Enterprise items "subject to plan eligibility", the DPA page applies it to a customer that signs it, and a help article marks it on request for all paid plans. Ask Velaro which applies to your plan.
+
+**Where is Velaro's data stored?**
+By the privacy policy, in Microsoft Azure data centers in the US by default. An EU region (the Netherlands; the policy adds Ireland) is a paid add-on that the pricing page lists for Enterprise and a help article says not every Enterprise account has. This is what Velaro writes, not a legal assessment.
+
+**Does Velaro work in Polish or other languages?**
+Velaro says it translates "100+ languages" through Azure for agents, and sells a Language Pack per language for the bot and agent interface. The pages we read do not name Polish, which is not the same as saying Velaro has none. Typelessity's window comes in 25 languages, Polish among them, and its assistant replies in the language you set for your business.
+
+**How much does Velaro cost?**
+The pricing page, read 2026-11-25, lists plans from $29 a month (Solo) to $7,997 and up (Enterprise), in USD, counted in conversations and agent seats, with setup fees unless you commit annually. It does not say which plan includes booking.
+
+**Can I use Velaro just to replace a contact form?**
+Velaro's pages describe a chat platform with agent seats and bots, and the smallest plan, Solo, lists web chat and a question-and-answer bot. The pages we read do not say which plan includes booking, so ask Velaro. Typelessity is built to replace a booking form and send the request to your email or endpoint.
+
+**Where does Typelessity process data?**
+As of 2026-11-25, service and database run in the EU; OpenAI and Resend process data in the US under the 2021 SCCs. OpenAI keeps conversation text for up to 30 days to check for abuse, longer solely where the law requires it or to protect its service or others from harm. Under the DPA, Typelessity does not train models on conversation content.
+
+## Conclusion
+
+Velaro is a contact-center platform whose bot, by its help articles, books through Square or Mindbody. Velaro also documents booking settings of its own without saying who books there. Typelessity hands a booking request to the system you run. Choose by what you need around the chat: agents and channels, or a replacement for the form.
+
+To see what a business receives from a Typelessity chat, open the [demo](/demo), which uses made-up businesses, or read [How it works](/how-it-works) for the four phases of a booking chat.
+
+---
+
+— *Alex Isa, founder of Typelessity. Also founder of Webappski and TypelessForm.*
+
+## What changed in this article
+
+> **Updated 2026-11-27 — what changed:** first published. The Velaro column rests on the vendor's own public pages read on 2026-11-25; the Typelessity column is our own description.

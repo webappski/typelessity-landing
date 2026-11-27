@@ -38,18 +38,26 @@ const MODEL_CHECKED = new Set(['index.html', 'pricing/index.html', 'faq/index.ht
 // Each surface must still say the truth that replaced the promise — so a wrong path or an empty
 // page cannot pass the bans by accident.
 const TRUTH: Readonly<Record<string, readonly RegExp[]>> = {
-  // The Enterprise card left the home page with the tier grid (L4, D7); its truth («contract terms», €399) stays on /pricing below.
+  // The Enterprise card left the home page with the tier grid (L4, D7); its truth («contract terms», €1,099) stays on /pricing below.
   // The home page is still scanned for the banned promises: an empty list of lines, not a missing entry.
   'index.html': [],
-  'pricing/index.html': [/<title>Pricing: free pilot, then €39–€399 a month — Typelessity<\/title>/, /Unlimited sites/, /there is no on-premise or self-hosted build/, /a named contact and other contract terms agreed on request/, /No availability SLA in the standard terms yet; one becomes possible once the hosting plans support it/],
+  'pricing/index.html': [/<title>Pricing: free pilot, then from €149 a month — Typelessity<\/title>/, /Unlimited sites/, /there is no on-premise or self-hosted build/, /a named contact and other contract terms agreed on request/, /No availability SLA in the standard terms yet; one becomes possible once the hosting plans support it/],
   'faq/index.html': [/no on-premise or self-hosted build/],
-  'for-ai-agents/index.html': [/hosting_region/, /hosted only, no on-premise build/, /currently gpt-5\.4-mini/, /gpt-4o-mini-transcribe/],
+  // TYL-MODEL-LUNA-TEXT: «currently <the model>» is not typed here any more — the name of the model is held by gdpr-facts.spec.ts («prints the model»)
+  // and by model-and-support-claims.spec.ts, both READ it from the code of the product; a literal here went green on a wrong name after the product moved.
+  'for-ai-agents/index.html': [/hosting_region/, /hosted only, no on-premise build/, /gpt-4o-mini-transcribe/],
   'llms.txt': [/hosted only, no on-premise build/, /no availability SLA in the standard terms yet/],
   'llms-full.txt': [/no on-premise or self-hosted build/, /ai_processing_region: US/, /gpt-4o-mini-transcribe/, /No availability SLA in the standard terms yet; one becomes possible once the hosting plans support it/],
   'how-it-works/index.html': [/Reads each message</],
   'gdpr/index.html': [/There is no on-premise or self-hosted build/, /does not allow special-category data/],
   'blog/pricing-ai-products/index.html': [/There is no on-premise or sovereign deployment/, /No availability SLA in the standard terms yet; one becomes possible once the hosting plans support it/],
-  'blog/best-ai-booking-widgets-2026/index.html': [/service in Frankfurt, database in Ireland; OpenAI processes in the US under SCCs/, /Four published tiers, each starting with the free pilot/, /no availability SLA in the standard terms yet/],
+  // A11 (2026-11-26): the ten-tool text prints the hosting sentence of /gdpr (service and database in the EU; OpenAI and Resend in the US, 2021 SCCs) and the Pricing line. The first A11 text (dbfc219)
+  // made no SLA statement at all, so this support was taken out; the strategist's text frozen at 13:07 says it again, in new words («Where does Typelessity not fit?»): the terms contain no service level
+  // agreement, no uptime commitment, no availability credit and no refund for downtime. The support is back on that sentence. English page only: no Polish page is in this list (the Polish article has no
+  // counterpart here, the guard reads the English surfaces and the llms files); the promise classes of BANNED still read the page, so a promise cannot come back unseen.
+  // TYL phase 3 (ad-law p1 F18, 26.11): the hosting sentence of the ten-tool text names the basis of each processor, as the DPA does (Appendix B: Resend under the EU–US Data Privacy Framework and the 2021 SCCs)
+  'blog/best-ai-booking-widgets-2026/index.html': [/Service and database run in the EU; OpenAI processes data in the US under the 2021 SCCs, Resend under the EU–US Data Privacy Framework and the 2021 SCCs/, /Four published tiers, each starting with the free pilot/,
+    /The Typelessity terms contain no service level agreement: no uptime commitment, no availability credit and no refund for downtime\./],
   'blog/best-ai-booking-transfer-services-2026/index.html': [/service and database in the EU; OpenAI processes in the US under SCCs/, /Four published tiers, each starting with the free pilot/, /no availability SLA in the standard terms yet/],
   'blog/whisper-vs-webspeech/index.html': [/there is no on-premise or self-hosted build/],
   'blog/best-ai-booking-beauty-salons-2026/index.html': [/Four published tiers, each starting with the free pilot/, /no availability SLA in the standard terms yet/],

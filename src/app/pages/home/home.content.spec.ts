@@ -22,7 +22,8 @@ test('HOME.faq: the six preview questions are questions of /faq, each found exac
 // facts about other vendors — now has one owner: the article best-ai-booking-widgets-2026 (L9). The home page names no vendor.
 test('HOME: the home content names no competitor vendor — the vendor facts have one owner, the comparison article', () => {
   assert.ok(!('comparison' in HOME), 'HOME.comparison is gone');
-  const vendors = /Calendly|SimplyBook|Cal\.ai|Cal\.com|Botpress|NoForm/i;
+  // A11 (2026-11-26): the comparison article owns nine tools now; the home page names none of them either (`anny` as a whole word: «uncanny» is not a vendor)
+  const vendors = /Calendly|SimplyBook|Cal\.ai|Cal\.com|Botpress|NoForm|Famulor|SiteSpeak|Jotform|Housecall|meetergo|Acuity|Velaro|\banny\b/i;
   assert.doesNotMatch(JSON.stringify(HOME), vendors);
 });
 

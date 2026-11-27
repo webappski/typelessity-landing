@@ -6,7 +6,8 @@ import { pathToFileURL } from 'node:url';
 import { EN } from '../src/app/i18n/translations.en';
 import { BUTTON, COPY, copyB, type Assistant } from './free-pilot-copy';
 import { EXPECTED_PAGES, RETIRED_TERMS } from './retired-industries';
-import { CLAIM_CLASSES, countClaims, LANDING_LANGUAGES, type ClaimCounts } from './claims-dictionary';
+import { CLAIM_CLASSES, countClaims, LANDING_LANGUAGES, pageKey, pairPages, vendorQuote, type ClaimCounts } from './claims-dictionary';
+import { COMPARISON_PAIRS, EN_ARTICLE_COUNT, PL_ARTICLE_COUNT } from './comparison-pairs';
 
 // A45e (c8 2026-10-03): the second CRO and promises/legal verdicts on the landing release found four classes
 // the earlier guards (A45, A45c) did not reach, because those guards listed phrases instead of reading the class:
@@ -109,15 +110,15 @@ test('/pricing says all four published tiers in its title and description', () =
   for (const tier of ['Free Pilot', 'Starter', 'Pro', 'Enterprise']) {
     assert.ok(title.includes(tier) || description.includes(tier), `/pricing title and description never name ${tier}`);
   }
-  assert.match(description, /€39/);
-  assert.match(description, /€399/);
+  assert.match(description, /€149/);
+  assert.match(description, /€1,099/);
 });
 
 test('the four posts that carry a Pricing line name the published tiers', () => {
   for (const slug of ['best-ai-booking-widgets-2026', 'best-ai-booking-beauty-salons-2026', 'best-ai-booking-transfer-services-2026']) {
     const text = visibleText(pages.get(`blog/${slug}/index.html`)!);
     assert.match(text, /Four published tiers, each starting with the free pilot/, `${slug} lost its Pricing line`);
-    assert.match(text, /Starter €39\/mo, Pro €149\/mo and Enterprise €399\/mo/, `${slug} does not name the tiers`);
+    assert.match(text, /Starter €149\/mo, Pro €369\/mo and Enterprise €1,099\/mo/, `${slug} does not name the tiers`);
   }
   const agents = visibleText(pages.get('blog/designing-for-ai-agents/index.html')!);
   assert.match(agents, /Free Pilot, Starter, Pro, Enterprise \(four published tiers\)/);
@@ -164,33 +165,113 @@ const DURATION =
 const CONFIG_FACT =
   /\b(deleted?|erase[sd]?|kept|keeps?|retain(?:ed)?|retention|removed|notif\w*|notice|breach|times? out|timeout|retr(?:y|ied|ies)|back-?off|abuse|working days|consent record|delivery log|a target|target,? not a measurement|budget|not measured|no number|do not quote|nobody measured|after two minutes|in advance|per minute|billed|a night|each night|every night|nightly|inactivity|no activity|72-hour)\b|\b10 ?s\b/i;
 
-/** Pages and files where durations of our product would be a claim: everything but the reader scenarios in blog posts. */
+/**
+ * Pages and files where durations of our product would be a claim: everything but the reader scenarios in blog posts. A post is an English article (`blog/<slug>`) or a Polish one (`pl/blog/<slug>`):
+ * the Polish articles carry «18 min czytania» (the reading time of the head) and the trial lengths of the vendors they quote («7-day trial»), as the English ones do. The prefix `blog/` also
+ * matched the English list page before and still does; the Polish hub `pl/index.html` is a page, not a post, and stays under the page rule.
+ */
 function isBlog(path: string): boolean {
-  return path.startsWith('blog/');
+  return /^(?:pl\/)?blog\//.test(path);
+}
+
+// TYL phase 3 pass 2 (ad-law delta-a R-05, R-12, 26.11): meetergo's webhook page opens with «Signed real-time notifications for bookings, …», and the English and the Polish meetergo articles quote that sentence of the vendor between
+// quotation marks (vendorQuote: the exact words, in every mark a page prints). It says what meetergo's webhooks do, not how fast OUR product is. Only these exact words are cut out before the sentences are read; the same words with no
+// marks, a longer quote, another speed word in a quote, and a claim of ours in or after the quote stay in the class.
+// TYL phase 3 pass 3 (code-review CR-2, 26.11): the cut is the vendor's sentence on the vendor's pages, not the words wherever they stand: only on the two pages of the pair (`slug`, pairPages of its entry), and only where the vendor (`vendor`) is
+// named in the same sentence before the quote and no name of our product (Typelessity, our, nasz) stands ANYWHERE in that sentence before the quote — not only after the vendor (pass 5, CR-2 remainder, 27.11): «Typelessity offers "Signed real-time …"»,
+// «Typelessity offers, like meetergo, "…"» and «meetergo has webhooks and Typelessity offers "…"» are our claim around the vendor's words, and the same quote on the page of another pair is a copy that nobody has dated. The sentence is read from
+// the text BEFORE the quote (the quote itself holds a full stop, so it is not split into sentences first).
+const VENDOR_SPEED_QUOTES: ReadonlyArray<{ readonly slug: string; readonly vendor: RegExp; readonly quote: RegExp }> = [
+  { slug: 'typelessity-vs-meetergo-mira', vendor: /meetergo/gi, quote: vendorQuote('Signed real-time notifications for bookings, forms, e-signatures and client portals. From the Light plan, up to 6 webhooks per account.') },
+];
+const OUR_NAME = /Typelessity|\bour\b|\bnasz\w*/gi;
+
+/** The index where the last match of `re` in `text` starts (-1 when there is none). */
+const lastIndexOfMatch = (re: RegExp, text: string): number => [...text.matchAll(new RegExp(re.source, 'gi'))].reduce((at, m) => m.index!, -1);
+
+/** The sentences of `text` in which a speed word describes the product (the quoted sentences of a vendor, listed above, are cut out first, on the pages of the vendor's pair). */
+function speedOffenders(text: string, path?: string): string[] {
+  let rest = text;
+  const page = path === undefined ? undefined : pageKey(path);
+  for (const q of VENDOR_SPEED_QUOTES) {
+    const pair = COMPARISON_PAIRS.find((p) => p.slug === q.slug);
+    if (!pair || page === undefined || !pairPages(pair).includes(page)) continue;
+    const cuts = [...rest.matchAll(q.quote)].filter((m) => {
+      const sentence = rest.slice(0, m.index!).split(/(?<=[.!?])\s+|\n+/).pop() ?? '';
+      return lastIndexOfMatch(q.vendor, sentence) >= 0 && lastIndexOfMatch(OUR_NAME, sentence) < 0;
+    });
+    for (const m of cuts.reverse()) rest = `${rest.slice(0, m.index!)} ${rest.slice(m.index! + m[0].length)}`;
+  }
+  const out: string[] = [];
+  for (const s of sentences(rest)) {
+    if (!SPEED_WORD.test(s)) continue;
+    // «Quick decision guide» is a heading for the reader; a product name such as FASTTRAK is a word-boundary miss.
+    if (/Quick decision guide/i.test(s) && !SPEED_WORD.test(s.replace(/Quick decision guide/gi, ''))) continue;
+    // The sentence that says the word is gone is not the claim ("«real-time» is no longer used"), nor is a «Where does the
+    // 'Updated' note…» line: the Updated notes quote what was removed.
+    if (/Updated \d{4}-\d{2}-\d{2} — what changed/i.test(s) || /no longer used|not as real-time|is gone/i.test(s)) continue;
+    out.push(s);
+  }
+  return out;
 }
 
 test('no speed word describes the product anywhere — pages, posts, llms files', () => {
   const offenders: string[] = [];
   for (const [path, body] of pages) {
     const text = path.endsWith('.html') ? visibleText(body) : body;
-    for (const s of sentences(text)) {
-      if (!SPEED_WORD.test(s)) continue;
-      // «Quick decision guide» is a heading for the reader; a product name such as FASTTRAK is a word-boundary miss.
-      if (/Quick decision guide/i.test(s) && !SPEED_WORD.test(s.replace(/Quick decision guide/gi, ''))) continue;
-      // The sentence that says the word is gone is not the claim ("«real-time» is no longer used"), nor is a «Where does the
-      // 'Updated' note…» line: the Updated notes quote what was removed.
-      if (/Updated \d{4}-\d{2}-\d{2} — what changed/i.test(s) || /no longer used|not as real-time|is gone/i.test(s)) continue;
-      offenders.push(`${path}: ${s.slice(0, 160)}`);
-    }
+    for (const s of speedOffenders(text, path)) offenders.push(`${path}: ${s.slice(0, 160)}`);
   }
   assert.deepEqual(offenders, [], 'speed words describe the product');
 });
+
+test('the speed guard cuts out only the exact quoted sentence of meetergo, in every mark, on the pages of the meetergo pair and where meetergo is named before the quote and our product is not; the same words in any other form stay in the class', () => {
+  const Q = 'Signed real-time notifications for bookings, forms, e-signatures and client portals. From the Light plan, up to 6 webhooks per account.';
+  const MEETERGO_PAGES = ['blog/typelessity-vs-meetergo-mira/index.html', 'pl/blog/typelessity-vs-meetergo-mira/index.html', '/pl/blog/typelessity-vs-meetergo-mira', 'blog/typelessity-vs-meetergo-mira'];
+  const cut = [
+    `meetergo describes "${Q}", with events such as "booking created".`, `meetergo opisuje „${Q}”, między innymi dla zdarzenia „booking created”.`, `meetergo describes &quot;${Q}&quot;.`, `meetergo describes “${Q}”.`,
+    // the sentences of the two real articles: the vendor's name, the page, the date, the verb; a quotation before it that ends in a full stop and a mark (no sentence break there)
+    `its languages page says "Calendar, CRM and video stay in sync." meetergo's webhook page , read 2026-11-26, describes "${Q}", the events are listed.`,
+    `Strona webhooków meetergo (odczyt 26.11.2026) opisuje „${Q}”, między innymi dla zdarzenia „booking created”.`,
+  ];
+  for (const page of MEETERGO_PAGES) for (const text of cut) assert.deepEqual(speedOffenders(text, page), [], `${page}: the exact quote is cut: ${text.slice(0, 60)}`);
+  for (const [what, text, pages_] of [
+    ['the same words with no marks', `meetergo describes ${Q}`, MEETERGO_PAGES],
+    ['the quote and a claim of ours in the same sentence', `meetergo describes "${Q}" and Typelessity is real-time too.`, MEETERGO_PAGES],
+    ['the quote and a claim of ours in the next sentence', `meetergo describes "${Q}". Typelessity sends real-time notifications.`, MEETERGO_PAGES],
+    ['a longer quote', `meetergo describes "${Q} Typelessity does too."`, MEETERGO_PAGES],
+    ['the first half of the sentence only', 'meetergo describes "Signed real-time notifications for bookings, forms, e-signatures and client portals."', MEETERGO_PAGES],
+    ['another speed word in a quote of the vendor', 'meetergo describes "Instant notifications for bookings."', MEETERGO_PAGES],
+    ['a claim about our widget', 'Our widget gives real-time notifications.', MEETERGO_PAGES],
+    // CR-2 (code-review, 26.11): the exception is for the vendor's sentence on the pages of the pair, not for the words wherever they stand
+    ['our claim around the quote: Typelessity offers the vendor\'s words', `Typelessity offers "${Q}"`, MEETERGO_PAGES],
+    ['our claim around the quote, Polish', `Typelessity oferuje „${Q}”`, MEETERGO_PAGES],
+    ['the vendor named first and the quote given to us', `meetergo has webhooks and Typelessity offers "${Q}"`, MEETERGO_PAGES],
+    // CR-2 remainder (code-review, 27.11): our name BEFORE the vendor, in the same sentence, is our claim around the quote as much as our name after it
+    ['our name first, the vendor named after it, the quote given to us', `Typelessity offers, like meetergo, "${Q}"`, MEETERGO_PAGES],
+    ['our name first, the vendor named after it, Polish', `Typelessity oferuje, jak meetergo, „${Q}”`, MEETERGO_PAGES],
+    ['our word first (our), the vendor named after it', `Our widget offers, like meetergo, "${Q}"`, MEETERGO_PAGES],
+    ['our word first (nasz), the vendor named after it, Polish', `Nasz widget oferuje, jak meetergo, „${Q}”`, MEETERGO_PAGES],
+    ['the vendor named in the sentence before only', `meetergo has a webhook page. It describes "${Q}"`, MEETERGO_PAGES],
+    ['no vendor in the sentence', `The page describes "${Q}"`, MEETERGO_PAGES],
+    ['the vendor\'s sentence on the page of another pair', `meetergo describes "${Q}"`, ['blog/typelessity-vs-velaro/index.html', 'pl/blog/typelessity-vs-acuity-scheduling/index.html', 'blog/best-ai-booking-widgets-2026/index.html', 'blog/typelessity-vs-meetergo-mira-2/index.html']],
+    ['the vendor\'s sentence on a page that is no pair: the hub, a llms file, the home page', `meetergo describes "${Q}"`, ['pl/index.html', 'llms.txt', 'index.html', 'blog/index.html']],
+  ] as ReadonlyArray<readonly [string, string, readonly string[]]>) {
+    for (const page of pages_) assert.ok(speedOffenders(text, page).length > 0, `${what}: not counted on ${page}`);
+    assert.ok(speedOffenders(text).length > 0, `${what}: not counted with no page`);
+  }
+});
+
+// TYL phase 3 pass 4 (code-review CR-4, remainder, 26.11): the Polish pages are the hub (`pl/index.html`) and the eight articles (`pl/blog/<slug>/index.html`). The label of the reading time that the head of an article and the list of the hub print
+// («18 min czytania», «171 min czytania łącznie») is a number of minutes of the READER, not a duration of our product: it is cut out before either duration rule reads a Polish page (the English one below as well: its `mins?\b` reads «18 min»).
+const isPolish = (path: string): boolean => /^pl\/(?:index\.html|blog\/.+)$/.test(path);
+const READING_TIME_PL = /\d+\s+min\s+czytania/giu;
+const withoutReadingTime = (path: string, text: string): string => (isPolish(path) ? text.replace(READING_TIME_PL, ' ') : text);
 
 function durationOffenders(files: Iterable<readonly [string, string]>): string[] {
   const offenders: string[] = [];
   for (const [path, body] of files) {
     if (isBlog(path) || path.endsWith('.xml')) continue; // posts: see the next test
-    const text = path.endsWith('.html') ? visibleText(body) : body;
+    const text = withoutReadingTime(path, path.endsWith('.html') ? visibleText(body) : body);
     for (const s of sentences(text)) {
       if (!DURATION.test(s) || CONFIG_FACT.test(s)) continue;
       offenders.push(`${path}: ${s.slice(0, 160)}`);
@@ -274,6 +355,132 @@ test('posts: no duration of the product, no setup time, no «time to live» row'
   assert.deepEqual(offenders, [], 'a post quotes a time for our product');
 });
 
+// TYL phase 3 pass 4 (code-review CR-4, remainder, 26.11; the decision of the coordinator, not reopened): the Polish mirror of the duration guard repeats the STRUCTURE of the English one. The English articles are read for NARROW phrases
+// (the test above: `claims`), the English pages by the WIDE rule (`DURATION`, minus `CONFIG_FACT`). So the eight Polish articles are read for the narrow phrases below, each the Polish pair of an English entry (column `en`), and the Polish hub
+// by the wide rule: a number and a unit of time, or «w minutę/godzinę/dzień», minus the reading-time label, minus a sentence that states a configuration fact (`CONFIG_FACT_PL`, the Polish reading of `CONFIG_FACT`).
+// Why not the wide rule on the articles: the rule of the code-review verdict gave 29 hits in the articles (nine of them then), none of them our speed (the retention of OpenAI «do 30 dni», the trials of vendors «7 dni próby», the minutes included in a plan),
+// and a hit-by-hit list of exceptions would be the list that the founder rule of 28.09 forbids.
+// No context exception is carried over from the English test («evaluate it in a minute», «measured in weeks, not days», «a target», «budget»): none of those words stands in a Polish article, so there is nothing to except. A Polish article that needs
+// one meets a red test and a decision, not a quiet pass.
+const PL_BEFORE = '(?<![\\p{L}\\p{N}])';
+const PL_AFTER = '(?![\\p{L}\\p{N}])';
+const plRule = (sources: readonly string[]): RegExp => new RegExp(`${PL_BEFORE}(?:${sources.join('|')})${PL_AFTER}`, 'iu');
+
+/** The narrow phrases of a Polish article: the Polish pair of each English entry of `claims` above, and the phrase of the verdict («trwa 5 min.»). `sample` is a sentence that THIS entry alone catches (a test below removes the entry and expects the sample green). */
+const POST_DURATION_PL: ReadonlyArray<{ readonly en: string; readonly pl: string; readonly sample: string }> = [
+  { en: 'under (a|one|N) (minute|second)s', pl: 'poniżej\\s+(?:minuty|sekundy|\\d+\\s+(?:sekund|minut)\\p{L}*)', sample: 'Odpowiedź przychodzi poniżej minuty.' },
+  { en: 'in (a|one|N) (minute|second)s', pl: 'w\\s+(?:(?:jed\\p{L}+|\\d+)\\s+(?:minut|sekund)\\p{L}*|minutę|sekundę)', sample: 'Konfiguracja gotowa w 5 minut.' },
+  { en: 'within a day (and the minute and the hour of the founder rule)', pl: 'w\\s+ciągu\\s+(?:minuty|godziny|dnia)', sample: 'Odpowiedź przychodzi w ciągu godziny.' },
+  { en: 'in a day', pl: 'w\\s+jeden\\s+dzień', sample: 'Wdrożenie w jeden dzień.' },
+  { en: 'Typical setup', pl: 'typowa\\s+konfiguracja', sample: 'Typowa konfiguracja jest krótka.' },
+  { en: '1–2 days', pl: '(?:1|jeden)\\s?[–-]\\s?(?:2|dwa)\\s+dni\\p{L}*', sample: 'Wdrożenie po 1–2 dniach.' },
+  { en: 'Time to live', pl: 'czas\\s+do\\s+uruchomienia', sample: 'Czas do uruchomienia: dwa tygodnie.' },
+  { en: 'measured in weeks', pl: '(?:mierz|liczon)\\p{L}*\\s+w\\s+tygodniach', sample: 'Wdrożenie liczone w tygodniach.' },
+  { en: '(the verdict: «trwa 5 min.»)', pl: 'trwa\\s+\\d+\\s+(?:sekund\\p{L}*|minut\\p{L}*|min\\.?)', sample: 'Konfiguracja trwa 5 min.' },
+];
+
+/** The wide rule of the Polish hub: the rule of the verdict (a number, an optional space or hyphen, a unit of time in every case: «5 minut», «30 sekund», «2 godzinach», «3 dni», «2 tygodnie», «5-minutowa»), the number words of the English `DURATION`, and «w minutę/godzinę/dzień/sekundę» (also «w jedną minutę»). */
+const NUMBER_PL = '\\d+|dwa|dwie|trzy|cztery|pięć|dziesięć|dwadzieścia|trzydzieści';
+const UNIT_PL = 'sekund\\p{L}*|minut\\p{L}*|min\\.?|godzin\\p{L}*|dni\\p{L}*|dzień|tygodn\\p{L}*';
+const PAGE_DURATION_PL: readonly string[] = [`(?:${NUMBER_PL})[\\s-]?(?:${UNIT_PL})`, 'w\\s+(?:jed\\p{L}+\\s+)?(?:minutę|godzinę|dzień|sekundę)'];
+
+/**
+ * The Polish reading of `CONFIG_FACT`, and nothing wider (code-review F1, 27.11): the hub exempts a sentence about retention, deletion, a time limit or a retry, as the English guard does, and no other word. Every entry is the Polish pair of an entry
+ * of the English `CONFIG_FACT` (`przechow*` = kept/retention, `usuwa*` and `usuni*` = deleted, `limit czasu` = timeout, `ponown* prób*` = retry); `en` is a sentence of that English fact, and the English guard itself must exempt it (the test reads
+ * `DURATION` and `CONFIG_FACT`, not this list), so a word the English guard has no word for («próby», «próbn*», «wliczon*») cannot be added by copying one sample. A bare «ponownie» is no retry: it needs the word for a try after it («ponowna próba»,
+ * «ponownie próbuje»). Each word has a sample that only it exempts.
+ */
+const CONFIG_FACT_PL: ReadonlyArray<{ readonly word: string; readonly sample: string; readonly en: string }> = [
+  { word: 'przechow\\p{L}*', sample: 'OpenAI przechowuje treść rozmów do 30 dni.', en: 'Recordings are kept for 7 days by default.' },
+  { word: 'usuwa\\p{L}*', sample: 'Rozmowy usuwamy po 30 dniach.', en: 'Conversations are deleted after 30 days.' },
+  { word: 'usuni\\p{L}*', sample: 'Konto zostaje usunięte po 14 dniach.', en: 'The account is deleted after 14 days.' },
+  { word: 'limit\\s+czasu', sample: 'Limit czasu odpowiedzi to 10 sekund.', en: 'Each call can take up to its timeout, 10 seconds by default.' },
+  { word: 'ponown\\p{L}*\\s+prób\\p{L}*', sample: 'Po błędzie następuje ponowna próba po 5 minutach.', en: 'After an error a retry follows after 5 minutes.' },
+];
+
+interface PlDurationRules { readonly post: RegExp; readonly page: RegExp; readonly config: RegExp }
+const PL_DURATION_RULES: PlDurationRules = { post: plRule(POST_DURATION_PL.map((e) => e.pl)), page: plRule(PAGE_DURATION_PL), config: plRule(CONFIG_FACT_PL.map((e) => e.word)) };
+
+/**
+ * What a Polish page says about time. An article: every place where a narrow phrase stands (the context of 60 characters on both sides). The hub: every sentence with a duration that does not state a configuration fact.
+ * The text is the visible text of the built page with every spelling of a no-break space read as a space (the serializer prints `&nbsp;` after a one-letter word: «w&nbsp;minutę») and the reading-time label cut out.
+ */
+function polishDurationOffenders(path: string, html: string, rules: PlDurationRules = PL_DURATION_RULES): string[] {
+  const text = withoutReadingTime(path, visibleText(html.replace(/&nbsp;|&#160;|&#xa0;/gi, ' ')));
+  if (isBlog(path)) return [...text.matchAll(new RegExp(rules.post.source, 'giu'))].map((m) => `…${text.slice(Math.max(0, m.index! - 60), m.index! + m[0].length + 60)}…`);
+  return sentences(text).filter((s) => rules.page.test(s) && !rules.config.test(s)).map((s) => s.slice(0, 160));
+}
+
+test('Polish pages: no duration of the product on the hub, no time for our product in an article (the mirror of the two English duration rules) — read from the built bytes', () => {
+  const read: string[] = [];
+  const offenders: string[] = [];
+  for (const [path, body] of pages) {
+    if (!isPolish(path)) continue;
+    read.push(path);
+    for (const o of polishDurationOffenders(path, body)) offenders.push(`${path}: ${o}`);
+  }
+  assert.ok(read.includes('pl/index.html'), 'the hub is read');
+  assert.equal(read.filter(isBlog).length, PL_ARTICLE_COUNT, 'every Polish article is read');
+  assert.deepEqual(offenders, [], 'a duration or a time for our product stands on a Polish page');
+});
+
+test('Polish duration rules: every class has a case that is red and one that is not, every narrow phrase and every configuration word is needed, the reading-time label is no duration — and only on Polish pages', () => {
+  const ARTICLE = 'pl/blog/typelessity-vs-velaro/index.html';
+  const HUB = 'pl/index.html';
+  const on = (path: string, text: string, rules?: PlDurationRules): string[] => polishDurationOffenders(path, `<main><p>${text}</p></main>`, rules);
+  const nbsp = (text: string): string => text.replace(/ /g, '&nbsp;'); // the built page sets one after a one-letter word; here after every word, which the rules must read the same
+  // the article: every narrow phrase, in a plain and in a no-break spelling, is red; the rule without that entry lets its sample through (the entry is needed), and the other entries do not catch it (the sample is its own)
+  for (const e of POST_DURATION_PL) {
+    assert.ok(on(ARTICLE, e.sample).length > 0, `article: not caught: ${e.sample}`);
+    assert.ok(on(ARTICLE, nbsp(e.sample)).length > 0, `article: not caught in the no-break spelling: ${e.sample}`);
+    const without = { ...PL_DURATION_RULES, post: plRule(POST_DURATION_PL.filter((x) => x !== e).map((x) => x.pl)) };
+    assert.deepEqual(on(ARTICLE, e.sample, without), [], `article: another entry catches the sample of «${e.en}», so the entry is not shown to be needed: ${e.sample}`);
+  }
+  for (const bad of ['Konfiguracja trwa 5 min.', 'Konfiguracja trwa 30 sekund.', 'Start w minutę.', 'Start w sekundę.', 'Gotowe w jedną minutę.', 'Gotowe w 2 sekundy.', 'Odpowiedź w ciągu minuty.', 'Odpowiedź w ciągu dnia.', 'Odpowiedź poniżej 5 minut.', 'Wdrożenie w 1-2 dni.', 'Wdrożenie w jeden–dwa dni.'])
+    assert.ok(on(ARTICLE, bad).length > 0, `article: not caught: ${bad}`);
+  // the article: the words that are no time for our product stay green: the reading-time label, the trials, the retention, the minutes included in a plan, the estimate of a vendor in a quote, a word that only begins like a unit.
+  // (A wide number-and-unit rule would be red on every one of them: the 29 hits of the verdict. A duration with no narrow phrase around it, «po 2 godzinach», is not read in an article, as in the English posts.)
+  for (const ok of ['18 min czytania', '171 min czytania łącznie', 'Plan ma 7 dni próby bez karty.', 'OpenAI przechowuje treść rozmów do 30 dni w celu wykrywania nadużyć.', 'Acuity podaje 21 dni na usunięcie transkrypcji.', 'Plus: 100 minut i 3000 kredytów.',
+    'Producent szacuje na „ca. 15 Minuten” (ok. 15 minut) przy osadzaniu czatu.', 'Famulor: „667 min incl.”', 'Wdrożenie po 2 godzinach.', 'To 5 minimalnych wymagań.', 'Ograniczenie czasu jest w ustawieniach.', 'Atypowa konfiguracja wymaga uwagi.'])
+    assert.deepEqual(on(ARTICLE, ok), [], `article: a word that is no time for our product is caught: ${ok}`);
+
+  // the hub: the wide rule, in every case of the unit, in the number words, in a plain and in a no-break spelling
+  for (const bad of ['Konfiguracja trwa 5 min.', 'Konfiguracja trwa 5 minut.', 'Start w minutę.', 'Odpowiedź w 2 minuty.', 'Gotowe w 30 sekund.', 'Wdrożenie po 2 godzinach.', 'Obsługa w ciągu 3 dni.', 'Wdrożenie trwa 2 tygodnie.', 'Gotowe w godzinę.', 'Gotowe w jedną godzinę.', 'Gotowe w jeden dzień.',
+    'Konfiguracja zajmuje 1,5 godziny.', 'Konfiguracja zajmuje pięć minut.', 'Wdrożenie trwa dwa dni.', 'To 5-minutowa konfiguracja.', 'Gotowe w 5 sekund.']) {
+    assert.ok(on(HUB, bad).length > 0, `hub: not caught: ${bad}`);
+    assert.ok(on(HUB, nbsp(bad)).length > 0, `hub: not caught in the no-break spelling: ${bad}`);
+  }
+  // the hub: the reading-time label, a configuration fact, a word that only begins like a unit, a price and a date stay green
+  for (const ok of ['18 min czytania', '171 min czytania łącznie', ...CONFIG_FACT_PL.map((c) => c.sample), 'To 5 minimalnych wymagań.', 'Starter 149 € netto.', 'Aktualizacja z 26.11.2026 r.', 'Pn–Pt 9:00–16:00.'])
+    assert.deepEqual(on(HUB, ok), [], `hub: a sentence that is no duration of the product is caught: ${ok}`);
+  // each configuration word is needed: with the other words only, its sample is a duration; a configuration fact in one sentence does not cover a duration in the next
+  for (const c of CONFIG_FACT_PL) {
+    const without = { ...PL_DURATION_RULES, config: plRule(CONFIG_FACT_PL.filter((x) => x !== c).map((x) => x.word)) };
+    assert.ok(on(HUB, c.sample, without).length > 0, `hub: the configuration word ${c.word} is not shown to be needed: ${c.sample}`);
+  }
+  assert.equal(on(HUB, 'OpenAI przechowuje treść rozmów do 30 dni. Konfiguracja trwa 5 min.').length, 1, 'a configuration fact exempts its own sentence only');
+  // code-review F1 (27.11): the hub exempts what the English `CONFIG_FACT` exempts and nothing wider. Every word is the pair of an English fact that the English guard itself exempts (the oracle is its code: `DURATION` reads a duration in the
+  // sentence, `CONFIG_FACT` exempts it); a trial, the minutes included in a plan and a bare «again» are no configuration fact on the hub, as «a 7-day trial» and «100 minutes included» are not in the English `CONFIG_FACT`
+  for (const c of CONFIG_FACT_PL) assert.ok(DURATION.test(c.en) && CONFIG_FACT.test(c.en), `the English fact of the word ${c.word} is not one that the English guard exempts: ${c.en}`);
+  for (const bad of ['Plan ma 7 dni próby.', 'Okres próbny trwa 14 dni.', 'Plan zawiera 100 minut wliczonych w cenę.', 'Czat jest wliczony w cenę i odpowiada w 2 minuty.', 'Po zmianie ustawień czat jest ponownie gotowy w 2 minuty.', 'Ponowna wiadomość przychodzi po 5 minutach.', 'Limit wiadomości wynosi 100 na 2 minuty.']) {
+    assert.ok(on(HUB, bad).length > 0, `hub: a sentence with no English configuration fact is exempted: ${bad}`);
+    assert.ok(on(HUB, nbsp(bad)).length > 0, `hub: not caught in the no-break spelling: ${bad}`);
+  }
+  // the retry is «ponowna próba» / «ponownie próbuje» (the word for the try after it, one space or a no-break space), in the case of the word
+  for (const ok of ['Czat ponownie próbuje po 2 minutach.', 'Wykonujemy ponowną próbę po 5 minutach.', 'Ponowne próby trwają 2 minuty.']) {
+    assert.deepEqual(on(HUB, ok), [], `hub: a retry is caught: ${ok}`);
+    assert.deepEqual(on(HUB, nbsp(ok)), [], `hub: a retry is caught in the no-break spelling: ${ok}`);
+  }
+  // the structure of the mirror: the wide rule is for the hub only, the narrow phrases are for the articles only (the same sentence is read differently on the two kinds of page)
+  assert.ok(on(HUB, 'Gotowe po 2 godzinach.').length > 0 && on(ARTICLE, 'Gotowe po 2 godzinach.').length === 0, 'the wide rule is on the hub and not in an article');
+  assert.ok(on(ARTICLE, 'Typowa konfiguracja jest krótka.').length > 0 && on(HUB, 'Typowa konfiguracja jest krótka.').length === 0, 'the narrow phrases are in an article and not on the hub (as «Typical setup» is read in the English posts, not on the English pages)');
+  // the reading-time label is no duration on a Polish page, for the English rule too; on an English page the same words stay a duration; which pages are Polish is decided by the path
+  assert.deepEqual(durationOffenders([[HUB, '<main><p>18 min czytania</p></main>']]), [], 'the English rule reads the reading-time label of the Polish hub as a duration');
+  assert.equal(durationOffenders([[HUB, '<main><p>Konfiguracja trwa 5 min.</p></main>']]).length, 1, 'the English rule still reads the Polish hub');
+  assert.equal(durationOffenders([['index.html', '<main><p>18 min czytania</p></main>']]).length, 1, 'the reading-time cut-out is for Polish pages only');
+  assert.deepEqual(['pl/index.html', 'pl/blog/a/index.html', 'index.html', 'blog/a/index.html', 'plan/index.html', 'pl/llms.txt'].map(isPolish), [true, true, false, false, false, false]);
+});
+
 test('«Many customers» is gone: no page counts customers it cannot show', () => {
   for (const [path, body] of pages) {
     assert.doesNotMatch(visibleText(body), /\bMany (?:customers|businesses|teams|companies) (?:use|run|rely|trust)/i, `${path} counts customers`);
@@ -321,12 +528,12 @@ test('the home page has the «any business» block with plain-text examples, and
 // L1б: the 29 industries and 4 categories taken down must not be named on the pages that list or summarise the
 // verticals. Case does not matter; the class is the names of the retired industries and categories plus the phrases
 // that named them ('legal' alone is a fair word: «legal basis», «legal blockers»). L9 took the last one, the post
-// best-ai-booking-widgets-2026 («legal practices, real estate»), off its list: the ten articles and the /blog list are guarded too.
+// best-ai-booking-widgets-2026 («legal practices, real estate»), off its list: the ten articles of L9, the English pair articles (e2e/comparison-pairs.ts) and the /blog list are guarded too.
 const ARTICLE_PAGES = readdirSync(new URL('../src/assets/content/blog/', import.meta.url))
   .filter((f) => f.endsWith('.mdx')).map((f) => `blog/${f.replace(/\.mdx$/, '')}/index.html`).sort();
 const RETIRED_GUARDED = ['index.html', 'faq/index.html', 'for-ai-agents/index.html', 'blog/index.html', ...ARTICLE_PAGES];
 
-test('the home, FAQ, for-ai-agents, /blog and the ten articles name none of the retired industries or categories', () => {
+test('the home, FAQ, for-ai-agents, /blog and every English article (the ten of L9 and the pairs) name none of the retired industries or categories', () => {
   const offenders: string[] = [];
   for (const path of RETIRED_GUARDED) {
     const html = pages.get(path);
@@ -337,7 +544,7 @@ test('the home, FAQ, for-ai-agents, /blog and the ten articles name none of the 
     for (const term of RETIRED_TERMS) if (text.includes(term) || meta.includes(term)) offenders.push(`${path}: «${term}»`);
   }
   assert.deepEqual(offenders, [], 'a retired industry or category is still named');
-  assert.equal(ARTICLE_PAGES.length, 10, 'the blog holds a different number of articles than the ten L9 guards');
+  assert.equal(ARTICLE_PAGES.length, EN_ARTICLE_COUNT, 'the blog holds a different number of articles than the ten of L9 and the English pairs of the list');
 });
 
 test('/gdpr says medicine only in the form «not allowed»', () => {
@@ -403,9 +610,11 @@ test('the home page prints no vendor comparison: no table, no vendor name, none 
   const html = pages.get('index.html')!;
   const text = visibleText(html);
   assert.doesNotMatch(html, /<table\b/);
-  for (const vendor of ['Calendly', 'SimplyBook', 'Cal.ai', 'Cal.com', 'Botpress', 'NoForm']) {
+  // A11 (2026-11-26): the article owns the facts of nine tools now (the first six names are the older comparison's, the rest are new); `anny` is a whole word
+  for (const vendor of ['Calendly', 'SimplyBook', 'Cal.ai', 'Cal.com', 'Botpress', 'NoForm', 'Famulor', 'SiteSpeak', 'Jotform', 'Housecall', 'meetergo', 'Acuity', 'Velaro']) {
     assert.ok(!text.includes(vendor), `the home page names ${vendor}`);
   }
+  assert.doesNotMatch(text, /\banny\b/i, 'the home page names anny');
   for (const banned of ['EN-first', 'Custom build', 'Per voice config', 'Lead-qual only', 'Slot-pick page']) {
     assert.ok(!text.includes(banned), `the page still says «${banned}», which no vendor page backs`);
   }
@@ -447,6 +656,12 @@ test('dictionary: each class catches its mutants and lets its legal form through
   for (const c of CLAIM_CLASSES) {
     for (const m of c.mutants) assert.ok(countClaims(m)[c.id] > 0, `${c.id} (${c.name}) does not catch «${m}»`);
     assert.deepEqual(countClaims(c.legal), {}, `${c.id} (${c.name}) flags its own legal form «${c.legal}»`);
+    // the words that a class lets through on one page only: legal there, counted with no page and on any other page (a bound entry that is read everywhere is red)
+    for (const { page, text } of c.legalOn ?? []) {
+      assert.deepEqual(countClaims(text, page), {}, `${c.id} (${c.name}) flags its legal form on ${page}: «${text}»`);
+      assert.ok((countClaims(text)[c.id] ?? 0) > 0, `${c.id} (${c.name}): the form that is legal on ${page} is not counted with no page`);
+      assert.ok((countClaims(text, `${page}-other`)[c.id] ?? 0) > 0, `${c.id} (${c.name}): the form that is legal on ${page} is not counted on another page`);
+    }
   }
   assert.deepEqual(CLAIM_CLASSES.map((c) => c.id), Array.from({ length: 16 }, (_, i) => `K${i + 1}`));
 });
@@ -500,7 +715,7 @@ test('dictionary: the built HTML only holds the words the baseline lists, and on
   const current: Record<string, ClaimCounts> = {};
   for (const [path, body] of pages) {
     if (!path.endsWith('.html')) continue;
-    const found = countClaims(body);
+    const found = countClaims(body, path); // the page, so that the words a comparison pair leaves uncounted on its own pages (pageWords) are left only there
     if (Object.keys(found).length) current[path] = found;
   }
   const mode = process.env['CLAIMS_BASELINE'];

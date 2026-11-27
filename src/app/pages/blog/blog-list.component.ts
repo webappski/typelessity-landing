@@ -5,8 +5,9 @@ import { TranslationService } from '../../i18n/translation.service';
 import { SeoService } from '../../core/seo/seo.service';
 import { JsonLdService } from '../../core/seo/json-ld.service';
 import { blogLd } from '../../core/seo/schemas';
-import { BLOG_POSTS } from '../../lib/blog-manifest.generated';
+import { blogPaths } from '../../lib/lang';
 import type { BlogPost } from '../../lib/types';
+import { BLOG_DATA } from './blog-data';
 
 interface PostGroup {
   category: string;
@@ -26,38 +27,38 @@ interface PostGroup {
       <div class="blog-hero__inner">
         <div class="blog-hero__kicker">
           <span class="blog-hero__bar"></span>
-          <span>The Typelessity Journal</span>
+          <span>{{ t.t('list.kicker') }}</span>
         </div>
         <h1 class="blog-hero__title">
-          AI booking guides <em>and comparisons</em>
+          {{ t.t('list.h1') }} <em>{{ t.t('list.h1.em') }}</em>
         </h1>
         <p class="blog-hero__sub">{{ t.t('seo.blog.description') }}</p>
         <div class="blog-hero__stats">
-          <div><strong>{{ posts.length }}</strong><span>writeups</span></div>
-          <div><strong>{{ totalWords() | number }}</strong><span>words</span></div>
-          <div><strong>{{ totalReadMinutes() }}</strong><span>min total read</span></div>
+          <div><strong>{{ posts.length }}</strong><span>{{ t.plural('list.writeups', posts.length) }}</span></div>
+          <div><strong>{{ totalWords() | number }}</strong><span>{{ t.plural('list.words', totalWords()) }}</span></div>
+          <div><strong>{{ totalReadMinutes() }}</strong><span>{{ t.t('list.minTotal') }}</span></div>
         </div>
       </div>
     </section>
 
     @if (f) {
       <section class="blog-feature">
-        <a class="blog-feature__card" [routerLink]="'/blog/' + f.slug">
+        <a class="blog-feature__card" [routerLink]="paths.base + '/' + f.slug">
           <div class="blog-feature__eyebrow">
             <span class="blog-feature__pulse"></span>
-            <span>Featured · {{ f.category }}</span>
+            <span>{{ t.format('list.featured', { category: catLabel(f.category) }) }}</span>
           </div>
           <h2 class="blog-feature__title">{{ f.title }}</h2>
           <p class="blog-feature__desc">{{ f.description }}</p>
           <div class="blog-feature__meta">
             <time [attr.datetime]="f.publishedAt">{{ f.publishedAt | date:'longDate' }}</time>
             <span aria-hidden="true">·</span>
-            <span>{{ readingTime(f.body) }} min read</span>
+            <span>{{ t.format('blog.minRead', { n: readingTime(f.body) }) }}</span>
             <span aria-hidden="true">·</span>
             <span>{{ f.author }}</span>
           </div>
           <span class="blog-feature__cta">
-            <span>Read the comparison</span>
+            <span>{{ t.t('list.readComparison') }}</span>
             <span aria-hidden="true">→</span>
           </span>
         </a>
@@ -69,23 +70,23 @@ interface PostGroup {
         <div class="blog-archive__group">
           <header class="blog-archive__head">
             <span class="blog-archive__counter">{{ pad($index + 1) }}</span>
-            <h2 class="blog-archive__title">{{ group.category }}</h2>
-            <span class="blog-archive__count">{{ group.posts.length }} {{ group.posts.length === 1 ? 'piece' : 'pieces' }}</span>
+            <h2 class="blog-archive__title">{{ catLabel(group.category) }}</h2>
+            <span class="blog-archive__count">{{ group.posts.length }} {{ t.plural('list.pieces', group.posts.length) }}</span>
           </header>
 
           <ol class="blog-archive__list">
             @for (post of group.posts; track post.slug) {
               <li class="blog-row">
-                <a class="blog-row__link" [routerLink]="'/blog/' + post.slug">
+                <a class="blog-row__link" [routerLink]="paths.base + '/' + post.slug">
                   <time class="blog-row__date" [attr.datetime]="post.publishedAt">
                     {{ post.publishedAt | date:'MMM d, y' }}
                   </time>
                   <h3 class="blog-row__title">{{ post.title }}</h3>
                   <p class="blog-row__desc">{{ post.description }}</p>
                   <span class="blog-row__meta">
-                    <span>{{ readingTime(post.body) }} min</span>
+                    <span>{{ readingTime(post.body) }} {{ t.t('list.min') }}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{{ wordCount(post.body) | number }} words</span>
+                    <span>{{ wordCount(post.body) | number }} {{ t.plural('list.words', wordCount(post.body)) }}</span>
                     @for (tag of post.tags.slice(0, 2); track tag) {
                       <span aria-hidden="true">·</span>
                       <span class="blog-row__tag">{{ tag }}</span>
@@ -105,7 +106,9 @@ export class BlogListComponent implements OnInit, OnDestroy {
   protected readonly t = inject(TranslationService);
   private readonly seo = inject(SeoService);
   private readonly jsonLd = inject(JsonLdService);
-  protected readonly posts = BLOG_POSTS;
+  private readonly data = inject(BLOG_DATA);
+  protected readonly posts = this.data.posts;
+  protected readonly paths = blogPaths(this.data.lang);
 
   /** Featured = newest Comparison post, fallback to newest overall */
   protected readonly featured = computed<BlogPost | undefined>(() => {
@@ -146,12 +149,12 @@ export class BlogListComponent implements OnInit, OnDestroy {
     this.seo.apply({
       title: this.t.t('seo.blog.title'),
       description: this.t.t('seo.blog.description'),
-      path: '/blog',
+      path: this.paths.hub,
     });
     this.jsonLd.set('blog', blogLd({
       name: this.t.t('seo.blog.title'),
       description: this.t.t('seo.blog.description'),
-    }));
+    }, this.data.lang));
   }
 
   ngOnDestroy(): void {
@@ -165,6 +168,11 @@ export class BlogListComponent implements OnInit, OnDestroy {
 
   protected wordCount(body: string): number {
     return body.trim().split(/\s+/).length;
+  }
+
+  /** The name of a category in the language of the page; a category no map names is shown as the article file writes it. */
+  protected catLabel(category: string): string {
+    return this.t.tOr(`cat.${category}`, category);
   }
 
   protected pad(n: number): string {

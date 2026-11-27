@@ -136,6 +136,13 @@
       "continue": true
     },
     {
+      "src": "^/pl/blog/?$",
+      "headers": {
+        "Location": "/pl"
+      },
+      "status": 308
+    },
+    {
       "handle": "filesystem"
     },
     {

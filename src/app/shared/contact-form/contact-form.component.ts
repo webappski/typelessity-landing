@@ -44,9 +44,9 @@ const MAX_MESSAGE_IN_MAILTO = 1000;
           <label for="cf-plan">Plan you are asking about (optional)</label>
           <select id="cf-plan" name="plan" [(ngModel)]="model.plan">
             <option value="">Just a question, no plan yet</option>
-            <option value="starter">Starter (€39/mo)</option>
-            <option value="pro">Pro (€149/mo)</option>
-            <option value="enterprise">Enterprise (€399/mo)</option>
+            <option value="starter">Starter (€149/mo)</option>
+            <option value="pro">Pro (€369/mo)</option>
+            <option value="enterprise">Enterprise (€1,099/mo)</option>
           </select>
         </div>
         <div class="cf__row">
@@ -69,7 +69,7 @@ const MAX_MESSAGE_IN_MAILTO = 1000;
           <h3 id="cf-notice-h">Privacy notice for this form</h3>
           <p>
             <strong>Controller:</strong> Lizaveta Isayeuskaya, sole proprietorship (jednoosobowa działalność gospodarcza), the owner of webappski.com,
-            ul. Leona Staniszewskiego 19a, 81-603 Gdynia, Poland, VAT ID (EU): PL5862379862.
+            ul. Leona Staniszewskiego 19a, 81-603 Gdynia, Poland, NIP: 5862379862.
             Contact: <a href="mailto:info&#64;webappski.com">info&#64;webappski.com</a>.
           </p>
           <p>

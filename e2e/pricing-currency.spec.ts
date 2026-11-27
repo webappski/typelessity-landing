@@ -25,7 +25,7 @@ async function read(path: string): Promise<string> {
 
 test('the canonical tiers are priced in euro', () => {
   for (const tier of HOME.pricing.tiers) {
-    assert.match(tier.price, /^€\d+$/, `${tier.name} is priced "${tier.price}", not in euro`);
+    assert.match(tier.price, /^(?:from )?€\d{1,3}(?:,\d{3})*$/, `${tier.name} is priced "${tier.price}", not in euro`);
   }
 });
 

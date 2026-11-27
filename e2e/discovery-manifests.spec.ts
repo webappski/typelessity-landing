@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { readdirSync, readFileSync } from 'node:fs';
 import { LANDING_LANGUAGES, NOT_SUPPORTED_LANGUAGES } from './claims-dictionary';
+import { EN_PAIRS } from './comparison-pairs';
 import { loadRoutes } from './vercel-effective';
 
 // R42/R36 smoke for the discovery manifests (llms.txt / llms-full.txt). These are the first
@@ -181,7 +182,8 @@ test('L9(к) the blog titles printed in llms.txt and llms-full.txt are the title
     const rest = full.slice(at);
     const lines = rest.slice(0, rest.indexOf('\n---') > -1 ? rest.indexOf('\n---') : rest.length).split('\n').filter((l) => l.startsWith('- '));
     for (const l of lines) assert.ok([...titles.values()].some((t) => l.startsWith(`- ${t} — `)), `llms-full.txt line does not start with an article title: ${l.slice(0, 80)}`);
-    assert.equal(lines.length, 6, 'llms-full.txt lists a different number of selected posts than six');
+    // TYL pairs: the six selected posts and one line for each English pair of e2e/comparison-pairs.ts (the pointers are held by src/app/discovery/llms-vendor-comparison.spec.ts)
+    assert.equal(lines.length, 6 + EN_PAIRS.length, 'llms-full.txt lists a different number of selected posts than six and one for each English pair');
   });
 });
 
@@ -203,8 +205,9 @@ test('L10 every address of the sitemap is named by address in llms.txt and in ll
   assert.ok(paths.length >= 20, `the sitemap lists ${paths.length} addresses`);
   await withServer(async (base) => {
     const [[, short], [, full]] = await fetchManifests(base);
-    const missingShort = paths.filter((p) => !(p.startsWith('/blog/') && p !== COMPARISON)).filter((p) => !names(short, p));
-    const missingFull = paths.filter((p) => !p.startsWith('/blog/')).filter((p) => !names(full, p));
+    const isArticle = (p: string) => /^\/(pl\/)?blog\//.test(p);
+    const missingShort = paths.filter((p) => !(isArticle(p) && p !== COMPARISON)).filter((p) => !names(short, p));
+    const missingFull = paths.filter((p) => !isArticle(p)).filter((p) => !names(full, p));
     assert.deepEqual(missingShort, [], 'llms.txt does not name these pages of the sitemap');
     assert.deepEqual(missingFull, [], 'llms-full.txt does not name these pages of the sitemap');
   });

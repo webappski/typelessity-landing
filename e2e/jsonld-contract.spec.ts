@@ -4,9 +4,11 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import matter from 'gray-matter';
 import { countClaims } from './claims-dictionary';
+import { EN_ARTICLE_COUNT } from './comparison-pairs';
 import { HOME } from '../src/app/pages/home/home.content';
 import { PRICING_FAQ } from '../src/app/pages/pricing/pricing.content';
 import { FAQ_GROUPS } from '../src/app/pages/faq/faq.content';
+import { DECIDED_TIERS } from './price-decision-2026-11-25';
 
 // L2 «Разметка JSON-LD» — the contract of the structured data a crawler receives, read from the BUILT bytes
 // (run `npm run build` first). No mocks: every .html in dist, including 404.html and index.csr.html.
@@ -27,9 +29,9 @@ const SOFTWARE_ID = `${SITE}/#software`;
 // The node Webappski publishes about itself. This is the other side of the seam, so it is a literal:
 // webappka `src/app/core/aeo-platform/aeo-platform.config.ts:25`; live: `curl -sL https://webappski.com/en | grep -c '"@id":"https://webappski.com/#webappski-org"'` (4 on 2026-10-19).
 const WEBAPPSKI_ORG_ID = 'https://webappski.com/#webappski-org';
-// What the product charges: typelessity `packages/api/src/lib/developer-tiers.ts:47-51` (other repo, 2026-10-19: 0/39/149/399).
-// The name of the free tier there is different; only the numbers are compared with it.
-const TIERS: ReadonlyArray<readonly [string, number]> = [['Free Pilot', 0], ['Starter', 39], ['Pro', 149], ['Enterprise', 399]];
+// What the site sells since 2026-11-25 (TY-PRICE-CUT): 0/149/369/1099, typed once in e2e/price-decision-2026-11-25.ts — the founder's decision. The product's
+// own list (typelessity `packages/api/src/lib/developer-tiers.ts` TIER_DISPLAY) is held against the pages by e2e/pricing-faq-facts.spec.ts, not here.
+const TIERS: ReadonlyArray<readonly [string, number]> = DECIDED_TIERS.map((t) => [t.name, t.price] as const);
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -87,11 +89,16 @@ const HTML = new Map(walkHtml(DIST).map((f) => [relative(DIST, f).split('\\').jo
 const LD = new Map([...HTML].map(([rel, html]) => [rel, ldNodes(html)] as const));
 const ARTICLES = readdirSync(BLOG_DIR).filter((f) => f.endsWith('.mdx')).map((f) => f.replace(/\.mdx$/, '')).sort();
 const articlePage = (slug: string) => `blog/${slug}/index.html`;
+// TY-PL-SECTION: the Polish articles are the files of the sub-folder `pl` (the listing above is not recursive)
+const PL_ARTICLES = readdirSync(join(BLOG_DIR, 'pl')).filter((f) => f.endsWith('.mdx')).map((f) => f.replace(/\.mdx$/, '')).sort();
+const plArticlePage = (slug: string) => `pl/blog/${slug}/index.html`;
 const frontmatter = (slug: string) => matter(readFileSync(join(BLOG_DIR, `${slug}.mdx`), 'utf8'));
 
 const sortedUnique = (xs: string[]) => [...new Set(xs)].sort();
 
-test('J0 the doors map: which JSON-LD each of the 24 pages carries, both ways', async (t) => {
+// TYL pairs: the pages of dist are the 15 of the map below that are not articles, the English articles (the ten of L9 and one for each English pair of e2e/comparison-pairs.ts) and the Polish ones.
+const NON_ARTICLE_HTML = 15;
+test('J0 the doors map: which JSON-LD each of the pages carries, both ways', async (t) => {
   await t.test('every block of every page parses (a broken block is red, not skipped)', () => {
     const bad = [...LD].flatMap(([rel, ld]) => ld.errors.map((e) => `${rel}: ${e}`));
     assert.deepEqual(bad, []);
@@ -109,12 +116,14 @@ test('J0 the doors map: which JSON-LD each of the 24 pages carries, both ways', 
       'privacy/index.html': [],
       'faq/index.html': [],
       'blog/index.html': ['Blog'],
+      'pl/index.html': ['Blog'], // the Polish hub: its own Blog node (inLanguage pl), no SoftwareApplication
       'how-it-works/index.html': [],
       'install/index.html': [],
       '404.html': [],
       'index.csr.html': [],
     };
     for (const slug of ARTICLES) expected[articlePage(slug)] = ['Article'];
+    for (const slug of PL_ARTICLES) expected[plArticlePage(slug)] = ['Article'];
     const bad: string[] = [];
     for (const [rel, ld] of LD) {
       const got = sortedUnique(ld.top.flatMap(typesOf));
@@ -124,13 +133,13 @@ test('J0 the doors map: which JSON-LD each of the 24 pages carries, both ways', 
     }
     for (const rel of Object.keys(expected)) if (!LD.has(rel)) bad.push(`${rel}: in the map, not in dist`);
     assert.deepEqual(bad, []);
-    assert.equal(LD.size, 24, `${LD.size} .html files in dist`);
+    assert.equal(LD.size, NON_ARTICLE_HTML + EN_ARTICLE_COUNT + PL_ARTICLES.length, `${LD.size} .html files in dist`);
   });
 });
 
 test('J1 faqs: no article carries the key, the manifest does not hold it', async (t) => {
-  await t.test('no .mdx frontmatter has a faqs key (10 files, gdpr-compliance became /gdpr)', () => {
-    assert.equal(ARTICLES.length, 10);
+  await t.test('no .mdx frontmatter has a faqs key (the ten files of L9 and the English pairs, gdpr-compliance became /gdpr)', () => {
+    assert.equal(ARTICLES.length, EN_ARTICLE_COUNT);
     const bad = ARTICLES.filter((slug) => 'faqs' in frontmatter(slug).data);
     assert.deepEqual(bad, []);
   });
@@ -238,7 +247,7 @@ const visible = (html: string) => html.replace(/<script[\s\S]*?<\/script>/gi, ' 
 const tierTable = (): Array<[string, number]> => {
   const html = HTML.get('pricing/index.html')!;
   const names = [...html.matchAll(/class="tier__name"[^>]*>([^<]*)</g)].map((m) => m[1].trim());
-  const prices = [...html.matchAll(/class="tier__price"[^>]*>\s*€\s*(\d+)/g)].map((m) => Number(m[1]));
+  const prices = [...html.matchAll(/class="tier__price"[^>]*>\s*(?:<!--[^>]*-->\s*)*€\s*(\d[\d,]*)/g)].map((m) => Number(m[1].replace(/,/g, '')));
   assert.equal(names.length, prices.length, 'the tier names and prices on /pricing do not pair up');
   return names.map((n, i) => [n, prices[i]]);
 };
@@ -254,6 +263,9 @@ test('J5 offers: the visible table, the markup on /, /pricing and /for-ai-agents
       const list = offers as Obj[];
       assert.deepEqual(list.map((o) => [o['name'], Number(o['price'])]), TIERS.map(([n, p]) => [n, p]), `${rel}: offers differ from the table`);
       for (const o of list) {
+        // schema.org/price: digits and a point, no symbol, no grouping — «1099», not «1,099» and not «from 1099»; Number() alone would let «" 1099"» through
+        const spec = o['priceSpecification'];
+        for (const p of [String(o['price']), ...(isObj(spec) ? [String(spec['price'])] : [])]) assert.match(p, /^\d+(\.\d+)?$/, `${rel}: ${String(o['name'])} price "${p}" is not plain digits`);
         assert.equal(o['priceCurrency'], 'EUR', `${rel}: ${String(o['name'])} currency`);
         assert.equal(o['availability'], 'https://schema.org/InStock', `${rel}: ${String(o['name'])} availability`);
         assert.equal(o['url'], `${SITE}/pricing`, `${rel}: ${String(o['name'])} url`);
@@ -272,7 +284,8 @@ test('J5 offers: the visible table, the markup on /, /pricing and /for-ai-agents
       for (const n of offered) for (const o of (Array.isArray(n['offers']) ? n['offers'] : [n['offers']]) as Obj[]) {
         const p = String(o['price']);
         // the number needs a boundary: «€39» is also inside «€399»
-        if (!new RegExp(`€${p}(?![\\d.,])`).test(text)) bad.push(`${rel}: price €${p} (${String(o['name'])}) is not shown on the page`);
+        const shownP = Number(p).toLocaleString('en-US'); // the markup says 1099, the page says «€1,099»
+        if (!new RegExp(`€${shownP}(?![\\d.,])`).test(text)) bad.push(`${rel}: price €${p} (${String(o['name'])}) is not shown on the page`);
       }
     }
     if (JSON.stringify(withOffers.sort()) !== JSON.stringify([...THREE].sort())) bad.push(`pages with offers: [${withOffers}], want [${[...THREE].sort()}]`);
@@ -284,6 +297,11 @@ test('J5 offers: the visible table, the markup on /, /pricing and /for-ai-agents
   await t.test('(г) the period is visible ⇔ it is in the markup: a tier with «a month» on the page has priceSpecification unitCode MON (UN/CEFACT Rec 20: month), and only such a tier; no billingDuration anywhere', () => {
     const bad: string[] = [];
     for (const [rel, ld] of LD) for (const n of ld.all) if ('billingDuration' in n) bad.push(`${rel}: billingDuration`);
+    // no tier is a price range (founder 2026-11-25: «FROM 1099 не нужно - просто 1099»): nothing says minPrice, and the page names no ceiling, so nothing says maxPrice
+    for (const [rel, ld] of LD) for (const n of ld.all) {
+      if ('maxPrice' in n) bad.push(`${rel}: maxPrice — the page names no ceiling`);
+      if ('minPrice' in n) bad.push(`${rel}: minPrice on a ${String(n['@type'])} — every tier has one price, no «from»`);
+    }
     for (const [rel, ld] of LD) {
       const node = ld.top.find((n) => n['@id'] === SOFTWARE_ID);
       const offers = (node && Array.isArray(node['offers']) ? node['offers'] : []) as Obj[];
@@ -291,7 +309,7 @@ test('J5 offers: the visible table, the markup on /, /pricing and /for-ai-agents
       const cards = [...HTML.get(rel)!.matchAll(/<article\b[^>]*class="[^"]*\btier\b[^"]*"[\s\S]*?<\/article>/g)].map((m) => m[0]);
       const shown = new Set(cards.filter((c) => /class="tier__period"[^>]*>\s*\/\s*month/.test(c)).map((c) => c.match(/class="tier__name"[^>]*>\s*([^<]*?)\s*</)?.[1] ?? '?'));
       const text = pageText(rel);
-      for (const [name, price] of TIERS) if (new RegExp(`(?<![\\w])${name} €${price} a month`).test(text)) shown.add(name);
+      for (const t of DECIDED_TIERS) if (new RegExp(`(?<![\\w])${t.name} ${t.shown} a month`).test(text)) shown.add(t.name);
       const marked = new Set(offers.filter((o) => isObj(o['priceSpecification']) && o['priceSpecification']['unitCode'] === 'MON').map((o) => String(o['name'])));
       for (const o of offers) {
         const spec = o['priceSpecification'];
@@ -319,7 +337,7 @@ test('J6 the word dictionary reads every JSON-LD block of dist, not the source',
         try { const j = JSON.parse(raw.trim()); type = String((Array.isArray(j) ? j[0] : j)['@type']); } catch { /* J0 reports it */ }
         if (!pred(type)) return;
         const want = type === 'Article' ? EXCEPTIONS[rel] ?? {} : {};
-        const got = countClaims(raw);
+        const got = countClaims(raw, rel); // the page of the block: the words a comparison pair leaves uncounted on its own pages (pageWords) are left only there
         if (JSON.stringify(got) !== JSON.stringify(want)) out.push(`${rel} [${type}]: ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
       });
     }
@@ -428,7 +446,7 @@ test('J11 the questions stay on the page as plain text when their markup goes', 
     const text = pageText('pricing/index.html');
     assert.deepEqual(PRICING_FAQ.map((x) => squash(x.q)).filter((q) => !text.includes(q)), []);
   });
-  await t.test('each of the 10 articles has a visible h2 «FAQ»', () => {
+  await t.test('each English article (the ten of L9 and the pairs) has a visible h2 «FAQ»', () => {
     const bad = ARTICLES.filter((slug) => !/<h2[^>]*>\s*FAQ\s*<\/h2>/i.test(HTML.get(articlePage(slug))!));
     assert.deepEqual(bad, []);
   });
@@ -520,9 +538,9 @@ test('J15 BreadcrumbList ⇔ a visible breadcrumb chain, on every page of dist',
     }
     assert.deepEqual(bad, []);
   });
-  await t.test('the card pages: /gdpr, /for-ai-agents, /blog, /legal/security and the 10 articles carry no BreadcrumbList', () => {
+  await t.test('the card pages: /gdpr, /for-ai-agents, /blog, /legal/security and every English article (the ten of L9 and the pairs) carry no BreadcrumbList', () => {
     const rels = ['gdpr/index.html', 'for-ai-agents/index.html', 'blog/index.html', 'legal/security/index.html', ...ARTICLES.map(articlePage)];
-    assert.equal(rels.length, 14);
+    assert.equal(rels.length, 4 + EN_ARTICLE_COUNT);
     assert.deepEqual(rels.filter((rel) => /BreadcrumbList/.test(HTML.get(rel)!)), []);
   });
   await t.test('where a chain is shown, its link names are the names of the markup, in order', () => {

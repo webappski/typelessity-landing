@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import matter from 'gray-matter';
+import { EN_ARTICLE_COUNT } from './comparison-pairs';
 
 // L12 (2026-10-21), the text cards of the SEO page audit of 2026-10-20, as a crawler receives them (the built bytes; run `npm run build` first):
 //   C2  the promo of Webappski on `/` is wrapped in data-nosnippet (on the div, not on the aside)
@@ -40,8 +41,8 @@ function allHtml(): Array<[string, string]> {
   return out;
 }
 
-test('there are ten articles (the loops below are not empty)', () => {
-  assert.equal(SLUGS.length, 10);
+test('there are the ten articles of L9 and one more for each English pair (the loops below are not empty)', () => {
+  assert.equal(SLUGS.length, EN_ARTICLE_COUNT);
 });
 
 // ── C2 ──
@@ -164,7 +165,7 @@ test('C9 every article allows a large image preview once; no other page prints a
   const bad: string[] = [];
   for (const [rel, html] of allHtml()) {
     const tags = [...html.matchAll(/<meta[^>]*name="robots"[^>]*>/g)].map((m) => m[0]);
-    const isArticle = /^blog\/[^/]+\/index\.html$/.test(rel);
+    const isArticle = /^(pl\/)?blog\/[^/]+\/index\.html$/.test(rel);
     if (isArticle) { if (tags.length !== 1 || !/content="max-image-preview:large"/.test(tags[0])) bad.push(`${rel}: ${JSON.stringify(tags)}`); }
     else if (rel === '404.html') { if (tags.length !== 1 || !/content="noindex"/.test(tags[0])) bad.push(`${rel}: ${JSON.stringify(tags)}`); }
     else if (tags.length) bad.push(`${rel}: ${JSON.stringify(tags)}`);

@@ -396,18 +396,20 @@ for (const { slug } of POSTS) {
 // markup that allows it passed. A break happens where the line is full, and that place moves with the width of the window: the same
 // check is made at every width from 320 to 700 px in steps of 5, on every article, without reloading the page (the layout is
 // recomputed by the resize). The premise at 390 stays; this statement is the one that can see a separator that hangs.
-test('B1.9 sweep: on every article, at every window width from 320 to 700 px, no separator hangs at the end of a line', async ({ page }) => {
-  const hanging: string[] = [];
-  for (const { slug } of POSTS) {
+// One test per article (the sweep used to be one test over every article inside the default 30 s: with eighteen articles that budget ran out on the load of a full run, on a page that was fine, and a red
+// named no article). Each article is still swept at every width, the statement is the same.
+for (const { slug } of POSTS) {
+  test(`B1.9 sweep: /blog/${slug} at every window width from 320 to 700 px, no separator hangs at the end of a line`, async ({ page }) => {
+    const hanging: string[] = [];
     await openPost(page, slug);
     for (let width = 320; width <= 700; width += 5) {
       await page.setViewportSize({ width, height: 844 });
       const meta = await readMeta(page);
       for (const h of meta.hanging) hanging.push(`/blog/${slug} @${width}: ${h}`);
     }
-  }
-  expect(hanging.slice(0, 5), `${hanging.length} hanging separators`).toEqual([]);
-});
+    expect(hanging.slice(0, 5), `${hanging.length} hanging separators`).toEqual([]);
+  });
+}
 
 for (const scheme of ['light', 'dark'] as const) {
   test.describe(`${scheme} system theme, the article header`, () => {

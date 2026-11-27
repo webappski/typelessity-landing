@@ -2,10 +2,10 @@
 title: "A one-second latency target for AI booking"
 description: "How Typelessity plans a one-second booking turn: model call, enrichment, render. A target, not a measurement: what is built and what is not."
 publishedAt: "2026-05-21"
-updatedAt: "2026-11-15"
+updatedAt: "2026-11-18"
 author: "Alex Isa"
 category: "Engineering"
-tags: ["performance", "latency", "architecture", "gpt-5.4-mini"]
+tags: ["performance", "latency", "architecture", "gpt-6-luna"]
 ---
 
 <strong>A latency budget for conversational AI booking is an upper bound on user-perceived round-trip time, split across network, model call, enrichment APIs, and render. Typelessity designs the booking turn for one second — a target, not a measurement. What makes a budget like that reachable is architecture — one model call reads each message, not one call per field — rather than post-hoc optimization. Read <a href="/blog/single-gpt-call">the whole-message architecture</a>, and <a href="/how-it-works">how it works</a> for the four phases.</strong>
@@ -21,7 +21,7 @@ A latency budget is an upper bound on user-perceived round-trip time, allocated 
 ```
 Target:                1000 ms
   Network round-trip:   100 ms (user ↔ API)
-  Model call:           600 ms (OpenAI, currently gpt-5.4-mini)
+  Model call:           600 ms (OpenAI, currently gpt-6-luna)
   Enrichment APIs:      200 ms
   Render and paint:     100 ms
                        --------
@@ -110,10 +110,12 @@ For the whole-message extraction architecture, see [Replacing a booking form wit
 
 ## What changed in this article
 
+> **Updated 2026-11-18 — what changed:** the article names the model the conversation runs on now, OpenAI gpt-6-luna, a newer model than the one it named before; the older notes below now date the model they name ("as of 2026-09-25"). The figures in the budget table are still targets, not measurements.
+
 > **Updated 2026-11-15 — what changed:** the article no longer says that the call count is fixed. One model call reads each message; an extra call can run when the visitor names a choice with no exact match in a list fetched from the business's system, or when such a list comes back empty. The latency of those turns is still not measured.
 
 > **Updated 2026-10-21 — what changed:** this list of changes now stands at the end of the article, not at its top, and the author's name in the header links to the About page. The text of the article is otherwise unchanged.
 
 > **Updated 2026-10-20 — what changed:** two sentences we had no measurement for are now marked as hypotheses or softened: the retry count, and the cost of one analytics script.
 
-> **Updated 2026-09-25 — what changed:** the conversation runs on OpenAI (currently gpt-5.4-mini), a newer model than the one this post named, and voice is transcribed by OpenAI gpt-4o-mini-transcribe, not Whisper. The one-second figure is a target, not a measurement; the latency table this post used to show was not our measurement and is removed. So are claims the code does not back: streamed responses, enrichment running in parallel with the render, an in-house analytics endpoint.
+> **Updated 2026-09-25 — what changed:** the conversation runs on OpenAI (gpt-5.4-mini as of 2026-09-25), a newer model than the one this post named, and voice is transcribed by OpenAI gpt-4o-mini-transcribe, not Whisper. The one-second figure is a target, not a measurement; the latency table this post used to show was not our measurement and is removed. So are claims the code does not back: streamed responses, enrichment running in parallel with the render, an in-house analytics endpoint.

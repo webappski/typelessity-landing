@@ -164,7 +164,7 @@ const LINKS = (): string[] => [
 test('C2(f) what the redesign took away is gone from the prerender; what it adds is linked', () => {
   const body = visible(home);
   const counts: Record<string, number> = {
-    vendors: (home.match(/Calendly|SimplyBook|Cal\.ai|Cal\.com|Botpress|NoForm/g) ?? []).length,
+    vendors: (home.match(/Calendly|SimplyBook|Cal\.ai|Cal\.com|Botpress|NoForm|Famulor|SiteSpeak|Jotform|Housecall|meetergo|Acuity|Velaro|\banny\b/g) ?? []).length,
     'twenty-five-plus': (home.match(/25\+/g) ?? []).length,
     'configured-for': (home.match(/Configured for/g) ?? []).length,
     tldr: (home.match(/TL;DR/g) ?? []).length,
@@ -218,7 +218,7 @@ test('C2(g) the FAQ preview is the six questions of D8, found on /faq by their t
     assert.equal(item.a, textOf(source.a), `the answer to «${item.q}» on / differs from the answer on /faq`);
     assert.ok(faqText.includes(item.q) && faqText.includes(item.a), `/faq (the built page) does not print «${item.q}» with that answer`);
   }
-  assert.doesNotMatch(items.map((i) => i.q + ' ' + i.a).join(' '), /Calendly|SimplyBook|Cal\.ai|Botpress|NoForm|25\+|webhook/i);
+  assert.doesNotMatch(items.map((i) => i.q + ' ' + i.a).join(' '), /Calendly|SimplyBook|Cal\.ai|Botpress|NoForm|Famulor|SiteSpeak|Jotform|Housecall|meetergo|Acuity|Velaro|\banny\b|25\+|webhook/i);
 });
 
 test('C2(h) the blog band: three articles, their titles and categories from the blog index, and the link to all of them', () => {
@@ -260,7 +260,7 @@ test('C2(j) the pilot plaque and the offers: 50 and the Starter price come from 
   const app = ld.find((d) => d['@type'] === 'SoftwareApplication') as { offers?: { price?: string | number; priceCurrency?: string }[] } | undefined;
   assert.ok(app?.offers, 'no SoftwareApplication with offers');
   assert.equal([...home.matchAll(/"offers"/g)].length, 1);
-  assert.deepEqual(app.offers.map((o) => Number(o.price)), tiers.map((t) => Number(t.price.replace('€', ''))), 'offers = the tiers');
+  assert.deepEqual(app.offers.map((o) => Number(o.price)), tiers.map((t) => Number(t.price.replace(/[^\d.]/g, ''))), 'offers = the tiers'); // «€1,099» → 1099
   // Google: do not mark up content that is not visible — every price of the markup is printed on the page as text
   for (const t of tiers) assert.ok(body.includes(t.price), `${t.price} (${t.name}) is in the markup and not visible as text on /`);
   assert.doesNotMatch(body, /\/ month/, 'a tier grid is back on /');

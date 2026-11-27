@@ -1,5 +1,6 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
 import { BLOG_SLUGS } from './lib/blog-manifest.generated';
+import { PL_SLUGS } from './lib/blog-slugs.generated';
 
 const STATIC_PAGES = [
   '',
@@ -25,6 +26,15 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Prerender,
     async getPrerenderParams() {
       return BLOG_SLUGS.map((slug) => ({ slug }));
+    },
+  },
+  // The Polish section (TY-PL-SECTION): the hub and the Polish articles, prerendered like the English ones. The slugs come from the thin generated file (a list, no bodies).
+  { path: 'pl', renderMode: RenderMode.Prerender },
+  {
+    path: 'pl/blog/:slug',
+    renderMode: RenderMode.Prerender,
+    async getPrerenderParams() {
+      return PL_SLUGS.map((slug) => ({ slug }));
     },
   },
   // External legal docs — 308 to webappski.com.

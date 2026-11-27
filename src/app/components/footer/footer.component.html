@@ -1,4 +1,4 @@
-<footer class="vc-footer">
+<footer class="vc-footer" [attr.lang]="t.shellLang()">
   <div class="vc-footer-giant" aria-hidden="true">Typelessity</div>
   <div class="vc-wrap vc-footer-grid">
     <div class="vc-footer-brand">
@@ -38,7 +38,7 @@
     <div>
       <h2 class="vc-footer-h">{{ t.t('footer.guides') }}</h2>
       <ul class="vc-footer-links">
-        <li><a routerLink="/blog/best-ai-booking-widgets-2026">Best AI booking widgets for websites in 2026</a></li>
+        <li><a routerLink="/blog/best-ai-booking-widgets-2026">Best AI booking widgets to embed in 2026</a></li>
         <li><a routerLink="/blog">{{ t.t('footer.allArticles') }}</a></li>
       </ul>
     </div>
@@ -52,6 +52,7 @@
         <li><a href="https://webappski.com/en/legal/dpa-typelessity" target="_blank" rel="noopener">{{ t.t('footer.privacy') }}</a></li>
         <li><a routerLink="/legal/security">{{ t.t('footer.security') }}</a></li>
         <li><a href="mailto:info&#64;webappski.com">{{ t.t('footer.contact') }}</a></li>
+        <li><a [routerLink]="switchLink().path" [attr.lang]="switchLink().lang" [attr.hreflang]="switchLink().lang">{{ switchLink().label }}</a></li>
       </ul>
     </div>
   </div>

@@ -1,7 +1,8 @@
 import { test, expect, type Page } from './fixtures';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import matter from 'gray-matter';
+import { EN_ARTICLE_COUNT } from '../comparison-pairs';
 
 // L2 (D6): the header of an article shows «Updated <date>» as a second <time> next to the date of publication, and it
 // is the date the structured data states (`dateModified`). Real SSR (`npm run build` first), then hydration.
@@ -22,12 +23,17 @@ const BLOG_SRC = join(process.cwd(), 'src', 'assets', 'content', 'blog');
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WIDTHS = [390, 1440];
 
+// The header draws «Updated <date>» only when the article was changed after the day it was published (blog-post.component.ts: `p.updatedAt > p.publishedAt`), and the switch of language («Czytaj po polsku»)
+// only when the article has a Polish twin (a file of the same name in pl/): both are read from the files, not from the page.
+const dateOf = (v: unknown): string => (v instanceof Date ? v.toISOString().slice(0, 10) : String(v));
 const POSTS = readdirSync(BLOG_SRC)
   .filter((f) => f.endsWith('.mdx'))
   .sort()
   .map((f) => {
-    const data = matter(readFileSync(join(BLOG_SRC, f), 'utf8')).data as { updatedAt: unknown };
-    return { slug: f.replace(/\.mdx$/, ''), updatedAt: String(data.updatedAt) };
+    const data = matter(readFileSync(join(BLOG_SRC, f), 'utf8')).data as { publishedAt: unknown; updatedAt: unknown };
+    const publishedAt = dateOf(data.publishedAt);
+    const updatedAt = dateOf(data.updatedAt);
+    return { slug: f.replace(/\.mdx$/, ''), publishedAt, updatedAt, later: updatedAt > publishedAt, twin: existsSync(join(BLOG_SRC, 'pl', f)) };
   });
 
 /** `2026-10-03` → `Oct 3, 2026` */
@@ -43,23 +49,30 @@ async function open(page: Page, slug: string): Promise<void> {
   await page.waitForFunction(() => document.querySelectorAll('[ngh]').length === 0);
 }
 
-test('the fixture reads the 11 articles', () => {
-  expect(POSTS).toHaveLength(10);
+test('the fixture reads every English article: the ten of L9 and the pairs', () => {
+  expect(POSTS).toHaveLength(EN_ARTICLE_COUNT);
   for (const p of POSTS) expect(p.updatedAt, p.slug).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(POSTS.some((p) => p.later), 'an article that was changed after its publication day: the second <time> is held by nothing without one').toBe(true);
 });
 
-for (const { slug, updatedAt } of POSTS) {
+for (const { slug, publishedAt, updatedAt, later, twin } of POSTS) {
+  // the items of the meta line in document order: category, date(s), reading time, author, and the switch of language when there is a twin
+  const ORDER = [...(later ? ['cat', 'sep', 'time', 'sep', 'time', 'sep', 'readtime', 'sep', 'text'] : ['cat', 'sep', 'time', 'sep', 'readtime', 'sep', 'text']), ...(twin ? ['sep', 'text'] : [])];
   for (const width of WIDTHS) {
-    test(`B1 ${slug} @${width}: two <time>, the second is «Updated» = updatedAt, in the written order`, async ({ page }) => {
+    test(`B1 ${slug} @${width}: ${later ? 'two <time>, the second is «Updated» = updatedAt' : 'one <time> (published and last changed on one day), no «Updated»'}, in the written order`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await open(page, slug);
       const times = page.locator('.blog-post__meta time');
       const n = await times.count();
-      expect.soft(n, 'B1: <time> in the header meta').toBe(2);
-      if (n !== 2) return;
-      await expect.soft(times.nth(1), 'B1: the second <time> is visible').toBeVisible();
-      await expect.soft(times.nth(1), 'B1: its datetime is updatedAt').toHaveAttribute('datetime', updatedAt);
-      await expect.soft(times.nth(1), 'B1: its text').toHaveText(`Updated ${mediumDate(updatedAt)}`);
+      expect.soft(n, 'B1: <time> in the header meta').toBe(later ? 2 : 1);
+      if (!later) await expect.soft(times.first(), 'B1: the one <time> is the date of publication').toHaveAttribute('datetime', publishedAt);
+      if (!later) await expect.soft(page.locator('.blog-post__meta'), 'B1: no «Updated» on an article of one day').not.toContainText('Updated');
+      if (n !== (later ? 2 : 1)) return;
+      if (later) {
+        await expect.soft(times.nth(1), 'B1: the second <time> is visible').toBeVisible();
+        await expect.soft(times.nth(1), 'B1: its datetime is updatedAt').toHaveAttribute('datetime', updatedAt);
+        await expect.soft(times.nth(1), 'B1: its text').toHaveText(`Updated ${mediumDate(updatedAt)}`);
+      }
       // L3 (D8): the separator is glued to the item after it, so the items may sit in a wrapper of their own. The order is read
       // from the meaningful descendants in document order — a wrapper is walked through, not counted.
       const order = await page.locator('.blog-post__meta').evaluate((meta) => {
@@ -82,10 +95,11 @@ for (const { slug, updatedAt } of POSTS) {
         walk(meta);
         return out;
       });
-      expect.soft(order, 'B1: the items of the meta line, in document order').toEqual(['cat', 'sep', 'time', 'sep', 'time', 'sep', 'readtime', 'sep', 'text']);
+      expect.soft(order, `B1: the items of the meta line, in document order${twin ? ' (with the switch of language)' : ''}`).toEqual(ORDER);
     });
 
-    test(`B2 ${slug} @${width}: «Updated» on one line, inside the window, looks like the date of publication${width >= 1000 ? ', the line in one row' : ''}`, async ({ page }) => {
+    // «Updated» exists only on an article changed after its publication day; an article of one day has nothing to measure here (B1 holds that it shows no «Updated»)
+    if (later) test(`B2 ${slug} @${width}: «Updated» on one line, inside the window, looks like the date of publication${width >= 1000 ? ', the line in one row' : ''}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await open(page, slug);
       const times = page.locator('.blog-post__meta time');

@@ -1,0 +1,228 @@
+---
+title: "Famulor czy Typelessity: czat rezerwacji na stronie www – porównanie"
+description: "Famulor i Typelessity porównane: kanały, zakończenie rezerwacji, dane i RODO, jednostki cen. Na podstawie stron producentów sprawdzonych 24.11.2026."
+publishedAt: "2026-11-27"
+updatedAt: "2026-11-27"
+author: "Alex Isa"
+category: "Comparison"
+tags: ["porównanie", "famulor", "rezerwacja wizyt online", "system rezerwacji online", "porównanie z Famulor"]
+---
+
+<strong>Famulor opisuje się jako platforma agentów głosowych AI do rozmów i WhatsAppa, a Typelessity to czat rezerwacji na Twojej stronie www. Wybierz Famulor do telefonu, WhatsAppa i rozmowy głosowej. Wybierz Typelessity, gdy chcesz zastąpić wieloetapowy formularz i zostać przy własnym systemie rezerwacji online. Stan faktów: strony producentów z 24.11.2026.</strong>
+
+To zestawienie przygotował zespół Typelessity – producent jednego z porównywanych narzędzi. Ma charakter promocyjny, nie jest niezależnym testem ani rankingiem. Kolumna Typelessity to nasz własny opis, a kolumna Famulor cytuje dokumentację, cennik, Trust Center i strony producenta, każdą z datą. Typelessity tworzy firma Webappski ([dane usługodawcy](https://typelessity.com/privacy)); uwagi i poprawki przyjmujemy pod adresem info@webappski.com.
+
+Szukasz sposobu na rezerwację wizyt online na własnej stronie, a w wynikach pojawiła się nazwa Famulor? Zacznij od pytania o kanał: telefon i WhatsApp to inne zadanie niż czat na stronie. Poniżej rozdzielamy te zadania i piszemy, kiedy wybrać każde z narzędzi.
+
+## Czy Typelessity to alternatywa dla platformy Famulor?
+
+Typelessity jest alternatywą dla platformy Famulor w jednym zadaniu, czacie rezerwacyjnym na stronie www, a nie dla telefonu ani WhatsAppa.
+
+Dokumentacja Famulor opisuje, że automatyzacja przypisana asystentowi „is available in voice, web chat, messaging, and email conversations”. Typelessity to okno czatu na Twojej stronie: odwiedzający może pisać albo mówić, a mowa jest zamieniana na tekst. Jeśli musisz odbierać telefony, prowadzić rozmowy na WhatsAppie albo pozwolić odwiedzającemu rozmawiać głosem w przeglądarce, wskazuje to na platformę Famulor.
+
+## Czy Typelessity to system rezerwacji online?
+
+Nie, Typelessity nie jest systemem rezerwacji online: zastępuje formularz czatem, a zgłoszenie trafia do Twojego systemu albo na e-mail.
+
+System rezerwacji online prowadzi kalendarz terminów i przyjmuje rezerwacje od klientów. Typelessity tego nie robi: odwiedzający opisuje rezerwację w czacie, a Ty dostajesz ustrukturyzowane zgłoszenie na e-mail albo jako JSON na swój adres (REST POST). Jeśli nie masz żadnego systemu ani skrzynki, punktem wyjścia jest platforma rezerwacyjna, bo Typelessity zastępuje formularze, nie zaplecze.
+
+Według naszego opisu każda firma ma własną konfigurację, a przykłady to salony fryzjerskie, warsztaty samochodowe i szkoły jazdy. Konfigurację firmy ustawiasz w portalu Webappski, a kod osadzenia bierzesz z kroku Install.
+
+## Czym różni się Famulor od Typelessity?
+
+Różnią się kanałami, sposobem zakończenia rezerwacji i jednostką ceny; źródła w tabeli mają datę sprawdzenia 24.11.2026.
+
+<table>
+  <thead>
+    <tr>
+      <th>Aspekt</th>
+      <th>Famulor, wg własnych stron producenta</th>
+      <th>Typelessity, wg naszego opisu</th>
+      <th>Źródła (sprawdzone 24.11.2026)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Czat lub głos na stronie</td>
+      <td>„visitors click a button and talk to the assistant in the browser (no phone or app required) or type in a chat with the same assistant”; widżet można ustawić na sam głos, sam czat albo oba tryby</td>
+      <td>Odwiedzający może pisać albo mówić; mowa jest zamieniana na tekst.</td>
+      <td><a href="https://docs.famulor.io/web-widget">dokumentacja widżetu Famulor</a>; <a href="https://typelessity.com/llms.txt">Typelessity llms.txt</a></td>
+    </tr>
+    <tr>
+      <td>Inne kanały</td>
+      <td>Tytuł strony: „AI Voice Agent Platform for Calls &amp; WhatsApp”; przypisana asystentowi automatyzacja „is available in voice, web chat, messaging, and email conversations”</td>
+      <td>Okno czatu na Twojej stronie.</td>
+      <td><a href="https://www.famulor.io/">strona główna Famulor</a>; <a href="https://docs.famulor.io/api/tools-and-webhooks">dokumentacja narzędzi Famulor</a>; <a href="https://typelessity.com/llms.txt">Typelessity llms.txt</a></td>
+    </tr>
+    <tr>
+      <td>Jak kończy się rezerwacja</td>
+      <td>Zewnętrzny system rezerwacji (w dokumentacji: Acuity Scheduling, Cal.com, Calendly, eTermin, HighLevel, meetergo) jest połączony i przypisany do asystenta, „and the assistant automatically gets booking tools”; wbudowany silnik rezerwacji nie wymaga zewnętrznego konta („No external account required.”). Changelog z 23.11.2026 opisuje też opcję „Requires confirmation” (zob. niżej).</td>
+      <td>Dostajesz ustrukturyzowane zgłoszenie rezerwacji, a nie potwierdzoną rezerwację. Trafia ono na Twój e-mail albo jako JSON na Twój adres.</td>
+      <td><a href="https://docs.famulor.io/assistants/calendar-booking">dokumentacja rezerwacji Famulor</a>; <a href="https://docs.famulor.io/changelog">changelog Famulor</a>; <a href="https://typelessity.com/llms.txt">Typelessity llms.txt</a></td>
+    </tr>
+    <tr>
+      <td>Własne API</td>
+      <td>„API tools call an HTTP endpoint during a conversation”; metoda <code>GET</code> służy do „a lookup, an availability check”, a <code>POST</code> do „an order, a ticket, a booking”</td>
+      <td>Zgłoszenie trafia na Twój adres jako REST POST.</td>
+      <td><a href="https://docs.famulor.io/api/tools-and-webhooks">dokumentacja narzędzi Famulor</a>; <a href="https://typelessity.com/llms.txt">Typelessity llms.txt</a></td>
+    </tr>
+    <tr>
+      <td>Języki</td>
+      <td>„All standard widget controls, form prompts, verification screens and error messages support 86 languages.” Strona dokumentacji widżetu nie wymienia tych języków z nazwy; strona główna Famulor ma „Polish” na liście języków, ale nie mówi, czego ta lista dotyczy, a changelog – na liście języków asystentów głosowych „Explore the 60 languages” (odczyt 26.11.2026). Jak polski działa w czacie na stronie, nie sprawdzaliśmy.</td>
+      <td>Okno czatu jest w 25 językach, w tym po polsku; asystent odpowiada w języku ustawionym dla firmy.</td>
+      <td><a href="https://docs.famulor.io/web-widget">dokumentacja widżetu Famulor</a>; <a href="https://typelessity.com/llms.txt">Typelessity llms.txt</a></td>
+    </tr>
+    <tr>
+      <td>Gdzie działa AI</td>
+      <td>Ustawienie przestrzeni roboczej „AI inference region” ma wartości Global, EU lub US. Ta sama strona zastrzega: „Selecting EU in your workspace does not by itself keep the entire workflow in the EU.”</td>
+      <td>Usługa i baza danych działają w UE; OpenAI i Resend przetwarzają dane w USA na podstawie standardowych klauzul umownych z 2021 r. Pełny opis, w tym 30 dni przechowywania, jest w sekcji o danych.</td>
+      <td><a href="https://docs.famulor.io/support/trust-center">Trust Center Famulor</a>; <a href="https://typelessity.com/llms.txt">Typelessity llms.txt</a></td>
+    </tr>
+    <tr>
+      <td>Jednostka ceny</td>
+      <td>Minuty i kredyty: wiadomości czatu są rozliczane kredytami za wiadomość; ceny w EUR, w tabeli niżej</td>
+      <td>Plany różnią się liczbą zgłoszeń rezerwacji w miesiącu i liczbą stron.</td>
+      <td><a href="https://www.famulor.io/pricing">cennik Famulor</a>; <a href="https://docs.famulor.io/web-widget">dokumentacja widżetu Famulor</a>; <a href="https://typelessity.com/pricing">cennik Typelessity</a></td>
+    </tr>
+  </tbody>
+</table>
+
+Changelog Famulor z 23.11.2026 opisuje opcję „Requires confirmation”: po jej włączeniu „a booking from your booking page, an assistant or the API becomes a request”, a właściciel zatwierdza ją linkiem w e-mailu. Przy Famulor to, czy rezerwacja jest od razu potwierdzona, zależy więc od ustawienia typu wydarzenia. Typelessity zwraca zgłoszenie rezerwacji, nie potwierdzoną rezerwację.
+
+## Ile kosztuje Famulor i dlaczego nie zestawiamy cen wprost?
+
+Famulor liczy ceny w euro za minuty i kredyty, a plany Typelessity różnią się liczbą zgłoszeń i stron, więc cen nie zestawiamy wprost.
+
+<table>
+  <thead>
+    <tr>
+      <th>Plan Famulor</th>
+      <th>Cena w EUR, tak jak na stronie (bez przeliczenia na złote)</th>
+      <th>Jednostka</th>
+      <th>Sprawdzono</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Pay as you go</td>
+      <td>„€0 to start”, „800 credits included to start”, „Then €0.15 per minute”</td>
+      <td>kredyty na start, potem EUR za minutę</td>
+      <td>24.11.2026</td>
+    </tr>
+    <tr>
+      <td>Plus</td>
+      <td>„Plus €27 /mo billed yearly”</td>
+      <td>EUR za miesiąc przy rozliczeniu rocznym</td>
+      <td>24.11.2026</td>
+    </tr>
+    <tr>
+      <td>Pro</td>
+      <td>„Pro €103 /mo billed yearly”; „667 min incl.”; „€0.13/min Additional minutes cost”</td>
+      <td>EUR za miesiąc przy rozliczeniu rocznym; minuty w planie i EUR za dodatkową minutę</td>
+      <td>24.11.2026</td>
+    </tr>
+    <tr>
+      <td>Agency</td>
+      <td>„Agency €215.83 /mo billed yearly”; „1,667 min incl.”; „€0.11/min Additional minutes cost”</td>
+      <td>EUR za miesiąc przy rozliczeniu rocznym; minuty w planie i EUR za dodatkową minutę</td>
+      <td>24.11.2026</td>
+    </tr>
+    <tr>
+      <td>Czat na stronie (tabela „Usage per action”)</td>
+      <td>„Web chat inbound 1 /msg”, „Web chat outbound 5 /msg”</td>
+      <td>kredyty za wiadomość</td>
+      <td>24.11.2026</td>
+    </tr>
+  </tbody>
+</table>
+
+Źródło: [cennik Famulor](https://www.famulor.io/pricing), a dla czatu także [dokumentacja widżetu](https://docs.famulor.io/web-widget) („plain text chat messages sent and received bill credits per message”). Strona cennika zawiera zdanie „Pricing changed on August 15, 2026.” Pod blokiem cen Famulor zamieszcza adnotację „Prices exclude VAT”; strona nie precyzuje, do których cen się odnosi, więc przepisujemy ceny tak, jak są podane, bez doliczania podatku. Strona pokazuje ceny przy rozliczeniu rocznym („billed yearly”); cen przy płatności miesięcznej w pobranym kodzie strony nie odczytaliśmy.
+
+Cennik Typelessity jest na [typelessity.com/pricing](https://typelessity.com/pricing) (strona po angielsku); tu jego cen nie podajemy. Porównaj oba cenniki na własnym miesięcznym wolumenie: ile rozmów telefonicznych i wiadomości czatu miałaby obsłużyć platforma Famulor, a ile zgłoszeń rezerwacji miesięcznie przyjmuje Twoja strona.
+
+## Kiedy wybrać Famulor, a kiedy Typelessity?
+
+Wybierz Famulor do telefonu, WhatsAppa, rozmowy głosowej i wpisów w kalendarzu; Typelessity, gdy problemem jest formularz rezerwacji.
+
+**Wybierz Famulor, gdy:**
+
+- **Klienci umawiają się telefonicznie lub przez WhatsApp.** Tytuł strony Famulor wymienia „Calls & WhatsApp”. Typelessity nie obejmuje telefonu ani WhatsAppa.
+- **Chcesz, by odwiedzający rozmawiał z asystentem głosem w przeglądarce.** Dokumentacja widżetu opisuje rozmowę po kliknięciu przycisku. Typelessity zamienia mowę na tekst, co nie jest rozmową głosową.
+- **Chcesz, by asystent sam zapisywał rezerwację w kalendarzu.** Dokumentacja Famulor opisuje integracje z kalendarzami i wbudowany silnik rezerwacji z „a public, embeddable booking page”. Typelessity wysyła zgłoszenie rezerwacji i nie potwierdza terminu.
+- **Chcesz ustawić region przetwarzania AI, w tym EU.** Trust Center Famulor mówi, że „AI inference region” przyjmuje wartości Global, EU lub US, i zastrzega, że wybór EU „does not by itself keep the entire workflow in the EU”. Przeczytaj to zastrzeżenie, zanim oprzesz się na tym ustawieniu.
+- **Wolisz płacić za użycie.** Plan Pay as you go zaczyna się od „€0 to start” (cennik, 24.11.2026), a minuty i kredyty liczone są tak, jak w tabeli cen.
+
+**Wybierz Typelessity, gdy:**
+
+- **Masz wieloetapowy formularz rezerwacji i chcesz go zastąpić czatem.** Typelessity zastępuje formularz, nie Twój system rezerwacji.
+- **Twoje rezerwacje trafiają do systemu przyjmującego żądanie REST albo na e-mail.** Zgłoszenie idzie na Twoją skrzynkę lub jako JSON na Twój adres.
+- **Czat tekstowy na stronie to całe zadanie.** Okno czatu jest w 25 językach, w tym po polsku, a asystent odpowiada w języku ustawionym dla firmy.
+- **Chcesz skonfigurować czat dla jednej firmy w portalu.** Konfigurację ustawiasz w portalu Webappski, a kod osadzenia bierzesz z kroku Install.
+
+## Gdzie Typelessity się nie sprawdzi?
+
+Typelessity nie przyjmuje płatności, nie układa grafiku i nie obsługuje rezerwacji medycznych; zwraca zgłoszenie, a nie potwierdzoną rezerwację.
+
+Nie jest platformą rezerwacyjną i nie odbiera telefonów. Dane dotyczące zdrowia należą do szczególnych kategorii danych w art. 9 RODO, a DPA Typelessity ich nie dopuszcza, więc rejestracja wizyt online w gabinecie lekarskim jest poza zakresem produktu.
+
+## Co RODO oznacza przy wyborze widżetu rezerwacji?
+
+Przed wdrożeniem widżetu poproś dostawcę o umowę DPA i listę podprocesorów, bo art. 28 ust. 3 RODO wymaga umowy z podmiotem przetwarzającym.
+
+RODO (rozporządzenie (UE) 2016/679) w art. 4 pkt 7 i 8 odróżnia administratora, który ustala cele i sposoby przetwarzania, od podmiotu przetwarzającego, który przetwarza dane „w imieniu administratora”. Art. 28 ust. 3 stanowi, że „przetwarzanie przez podmiot przetwarzający odbywa się na podstawie umowy lub innego instrumentu prawnego”. Przy widżecie rezerwacji dane klientów przetwarza więc w Twoim imieniu dostawca narzędzia, a pytania do niego są konkretne:
+
+- **Czy jest umowa DPA i w jakim języku?** Pełny tekst DPA Typelessity jest po angielsku (stan na 24.11.2026).
+- **Kto jest podprocesorem i w jakim kraju przetwarza dane?** Typelessity wymienia podprocesorów w Appendix B swojego DPA; platforma Famulor w Trust Center.
+- **Czy wybór regionu obejmuje cały przepływ?** Famulor zastrzega, że wybór EU nie obejmuje całego przepływu (cytat niżej).
+- **Jak długo dostawca przechowuje rozmowy?** Typelessity podaje dla OpenAI do 30 dni (opis niżej).
+- **Czy widżet prosi o zgodę przed rozmową?** Obaj producenci opisują krok przed rozmową (niżej).
+
+To nie jest porada prawna.
+
+## Co producenci piszą o danych?
+
+Famulor zastrzega, że wybór regionu EU nie obejmuje całego przepływu; Typelessity korzysta z OpenAI w USA na podstawie klauzul SCC z 2021 r.
+
+Famulor: Trust Center mówi, że producent „hosts its application and database in Frankfurt”, a „The region for live conversations and model requests depends on the services and routing in use.” Wśród dostawców modeli wymienia m.in. OpenAI przez „Microsoft Ireland (Azure)” w „EU regions (Sweden Central) / US, depending on the AI inference region workspace setting”. Dodaje: „Selecting EU in your workspace does not by itself keep the entire workflow in the EU.” Dla większości przestrzeni roboczych dostawcę modelu językowego ustawia platforma, a wybór per asystent wymaga dodatku „AI Safety & Control”. Trust Center jest według własnego opisu „a living annex to our Data Processing Addendum (DPA)”.
+
+Typelessity: według naszego opisu usługa i baza danych działają w UE, a OpenAI i Resend przetwarzają dane w USA na podstawie standardowych klauzul umownych z 2021 r. OpenAI przechowuje treść rozmów do 30 dni w celu wykrywania nadużyć; dłuższe przechowywanie dopuszcza w dwóch przypadkach, gdy wymaga tego prawo albo gdy chodzi o ochronę jego usługi lub innych osób przed szkodą. Zgodnie z DPA Typelessity nie trenuje modeli na treści rozmów. Według [naszej strony o danych](https://typelessity.com/gdpr) to firma jest administratorem, a Typelessity podmiotem przetwarzającym na podstawie DPA (art. 28 RODO). Podprocesorów wymienia Appendix B w [DPA Typelessity](https://webappski.com/en/legal/dpa-typelessity).
+
+Obaj producenci opisują krok przed rozmową. Typelessity pyta o zgodę, zanim rozpocznie się czat. Famulor: dokumentacja widżetu wymienia opcjonalny formularz przed czatem oraz teksty o ujawnieniu AI i o prywatności, a strona funkcji widżetu według producenta oferuje tryb GDPR z „a consent banner”. Nie testowaliśmy przepływu danych żadnego z producentów; piszemy to, co każdy z nich publikuje. Na stronie [GDPR](https://typelessity.com/gdpr) pokazujemy, co publikujemy my.
+
+## Jak sprawdzaliśmy to porównanie?
+
+Przeczytaliśmy dokumentację, cennik, Trust Center i changelog Famulor 24.11.2026 i nie uruchamialiśmy jego procesu rezerwacji.
+
+Korzystaliśmy z publicznych stron producenta, bez rejestracji i bez wprowadzania danych osobowych. Każdy wiersz o Famulor pochodzi z dokumentacji, cennika lub strony producenta i ma datę w tabeli. Kolumna Typelessity to nasz własny opis z typelessity.com/llms.txt, pobrany 24.11.2026. Nie sprawdzaliśmy działania żadnego z narzędzi w praktyce, jakości odpowiedzi ani położenia serwerów poza tym, co producent podaje. Zestawienie obejmuje wybrane cechy dwóch narzędzi, nie cały rynek.
+
+Changelog Famulor jest aktywny: wpisy z 23 i 24.11.2026 dotyczą rezerwacji, więc wiersz może się zmienić. Przed decyzją sprawdź źródło jeszcze raz; po 24.12.2026 traktuj nasze dane jako nieaktualne. Widzisz błąd? Napisz na info@webappski.com, a poprawimy go z widoczną datą zmiany.
+
+## FAQ
+
+**Famulor czy Typelessity: co wybrać do rezerwacji wizyt na stronie www?**
+To zależy od zadania. Typelessity zastępuje formularz rezerwacji czatem i wysyła zgłoszenie na e-mail albo do Twojego systemu, a platforma Famulor według własnych stron obsługuje rozmowy telefoniczne, WhatsApp i rozmowę głosową. Wybieraj najpierw według kanału, a dopiero potem porównuj ceny.
+
+**Jaki system rezerwacji wizyt online wybrać dla małej firmy usługowej?**
+Jeśli potrzebujesz kalendarza terminów, szukaj systemu rezerwacji online; Typelessity nim nie jest. Typelessity pasuje, gdy masz już system albo skrzynkę i chcesz zastąpić wieloetapowy formularz czatem. Dokumentacja Famulor opisuje wbudowany silnik rezerwacji z „a public, embeddable booking page”.
+
+**Jak dodać kalendarz rezerwacji na stronę www, żeby klienci sami umawiali wizyty?**
+Typelessity nie jest kalendarzem: odwiedzający opisuje rezerwację w czacie, a zgłoszenie trafia na Twój e-mail albo do systemu przyjmującego REST POST. Kalendarz rezerwacji opisuje dokumentacja Famulor: wbudowany silnik albo integracje (w dokumentacji: Acuity Scheduling, Cal.com, Calendly, eTermin, HighLevel, meetergo). Nie testowaliśmy żadnego z tych rozwiązań.
+
+**Czy Typelessity odbiera telefony lub obsługuje WhatsApp?**
+Nie. Typelessity to okno czatu na Twojej stronie; odwiedzający może pisać albo mówić, a mowa jest zamieniana na tekst. Telefon i WhatsApp wymienia strona Famulor („Calls & WhatsApp”).
+
+**Czy Typelessity nadaje się do rejestracji wizyt online w gabinecie lekarskim?**
+Nie. Dane dotyczące zdrowia należą do szczególnych kategorii danych w art. 9 RODO, a DPA Typelessity ich nie dopuszcza. Rezerwacje medyczne są więc poza zakresem produktu.
+
+**Gdzie Typelessity przetwarza dane?**
+Usługa i baza danych działają w UE; OpenAI i Resend przetwarzają dane w USA na podstawie standardowych klauzul umownych z 2021 r. OpenAI przechowuje treść rozmów do 30 dni w celu wykrywania nadużyć; dłuższe przechowywanie dopuszcza w dwóch przypadkach, gdy wymaga tego prawo albo gdy chodzi o ochronę jego usługi lub innych osób przed szkodą. Zgodnie z DPA Typelessity nie trenuje modeli na treści rozmów.
+
+## Podsumowanie
+
+Według swoich stron Famulor obejmuje telefon, WhatsApp i rozmowę głosową; Typelessity zastępuje formularz rezerwacji na stronie. Wybierz według kanału, a potem według tego, co ma się stać z rezerwacją: wpis w kalendarzu zrobiony przez asystenta albo zgłoszenie wysłane do systemu, który już prowadzisz.
+
+Kroki wdrożenia Typelessity opisuje strona [Install](/install): najpierw konfiguracja strony w portalu Webappski, potem kod osadzenia. Co dostaje firma po rozmowie na czacie, pokazuje [demo](/demo) z wymyślonymi firmami, a cztery fazy czatu rezerwacyjnego opisuje [How it works](/how-it-works); obie strony są po angielsku.
+
+---
+
+— *Alex Isa, założyciel Typelessity. Także założyciel Webappski i TypelessForm.*

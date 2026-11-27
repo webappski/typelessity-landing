@@ -204,10 +204,12 @@ test('sitemap: a page is not dated before its last edit (the formula of D7: page
     ['/for-ai-agents', 'for-ai-agents', 'forAiAgents'], ['/faq', 'faq', 'faq'],
     ['/about', 'about', 'about'], ['/blog', 'blog', 'blog'], ['/demo', 'demo', 'demo'],
     ['/privacy', 'privacy'], ['/legal/security', 'legal'],
+    // TY-PL-SECTION: the hub is the component of the blog folder plus the routes of the Polish section and the Polish map; blogLd (schemas.ts) draws its JSON-LD
+    ['/pl', 'blog', undefined, ['src/app/pages/pl', 'src/app/i18n/translations.pl.ts']],
   ];
   const bad: string[] = [];
   // the pages whose JSON-LD is built in schemas.ts by what their component calls (Р3); /faq and /how-it-works are not in the list (L9 added /blog: blogLd)
-  const SCHEMA_PAGES = new Set(['/', '/pricing', '/gdpr', '/for-ai-agents', '/about', '/blog', '/legal/security']);
+  const SCHEMA_PAGES = new Set(['/', '/pricing', '/gdpr', '/for-ai-agents', '/about', '/blog', '/legal/security', '/pl']);
   const nameDates = (dir: string, where: string): string[] => {
     const names = schemaNamesOf(dir);
     const dated = names.map((n) => [n, schemaNameDate(n)] as const);
@@ -218,7 +220,8 @@ test('sitemap: a page is not dated before its last edit (the formula of D7: page
     return dated.map(([, d]) => d);
   };
   for (const [path, dir, key, extra] of pages) {
-    const dates = [git('log', '-1', '--format=%cs', '--', `src/app/pages/${dir}/`), ...(extra ?? []).map((f) => git('log', '-1', '--format=%cs', '--', f))];
+    // a unit spec that stands in the page's folder (home.content.spec.ts) is not the page: an edit of the spec alone does not move the date of the page (dbfc219 edited one on 2026-11-26 and the home page, unchanged, was «dated before its last edit»)
+    const dates = [git('log', '-1', '--format=%cs', '--', `src/app/pages/${dir}/`, ':(exclude,glob)**/*.spec.ts'), ...(extra ?? []).map((f) => git('log', '-1', '--format=%cs', '--', f))];
     if (SCHEMA_PAGES.has(path)) {
       if (['/', '/pricing', '/for-ai-agents', '/about'].includes(path)) assert.ok(schemaNamesOf(dir).length > 0, `${path}: no schemas.ts function derived from src/app/pages/${dir}/`);
       dates.push(...nameDates(dir, path));

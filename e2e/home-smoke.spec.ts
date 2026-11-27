@@ -72,6 +72,6 @@ test('home page renders the hero of the redesign and no vendor comparison (L4)',
     const body = await (await fetch(`${base}/`)).text();
     assert.ok(body.includes('Customers just say it.'), 'the H1 of the hero must render');
     assert.ok(body.includes('data-ty-demo'), 'the demo stage must render');
-    assert.ok(!/Cal\.ai|Cal\.com|Calendly|SimplyBook|Botpress|NoForm/.test(body), 'the home page must not print a vendor comparison');
+    assert.ok(!/Cal\.ai|Cal\.com|Calendly|SimplyBook|Botpress|NoForm|Famulor|SiteSpeak|Jotform|Housecall|meetergo|Acuity|Velaro|\banny\b/i.test(body), 'the home page must not print a vendor comparison');
   });
 });

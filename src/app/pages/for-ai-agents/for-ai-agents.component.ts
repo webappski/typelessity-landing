@@ -32,7 +32,7 @@ export class ForAiAgentsComponent implements OnInit {
 
   /**
    * The four prices as visible text (C7): the `offers` of `#software` are printed on this page too, and a price in the markup is a price
-   * on the page. Built from the tiers, in the words of the FAQ answer of `/` («Free Pilot €0 (50 booking requests a month), Starter €39 a month»):
+   * on the page. Built from the tiers, in the words of the FAQ answer of `/` («Free Pilot €0 (50 booking requests a month), Starter €149 a month»):
    * the free tier prints its limit (a comma right after «€0» would read as a decimal comma), the paid ones the month.
    */
   protected readonly priceLine = HOME.pricing.tiers

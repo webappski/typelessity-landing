@@ -8,13 +8,13 @@
  * updated …», pricing-page.component.ts) and the `<lastmod>` of /pricing in tools/build-sitemap.ts. e2e/sitemap-contract.spec.ts holds that the
  * two are the same day in the built bytes, and that a page is not dated before its last edit; edit anything in this folder, move this date.
  */
-export const PRICING_LAST_UPDATED = '2026-10-27';
+export const PRICING_LAST_UPDATED = '2026-11-27';
 
 export const PRICING_PAGE = {
   kicker: 'Pricing',
-  h1: 'Typelessity pricing: free pilot, then from €39',
+  h1: 'Typelessity pricing: free pilot, then from €149',
   capsule:
-    'Free Pilot €0 (up to 50 booking requests a month), Starter €39 (500), Pro €149 (2,000) and Enterprise €399 (6,000) a month. Every plan starts with the free pilot. 1, 5, 10 or unlimited sites, by plan.',
+    'Free Pilot €0 (up to 50 booking requests a month), Starter €149 (500), Pro €369 (2,000) and Enterprise €1,099 (6,000) a month. Every plan starts with the free pilot. 1, 5, 10 or unlimited sites, by plan.',
   pilotLine: 'Free pilot: 50 booking requests a month, no time limit.',
   // Counted from the product: confirm/route.ts (a confirmed request is +1), session.repository.ts (a practice run in the
   // portal has no key and is not counted), developer-key.repository.ts (the month resets on the 1st), confirm-integration.ts

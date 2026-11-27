@@ -2,15 +2,15 @@
 title: "25 interface languages, one booking prompt"
 description: "The chat window comes in 25 languages; the assistant replies in the language you set and reads what customers write. One prompt, no per-language code."
 publishedAt: "2026-05-21"
-updatedAt: "2026-11-15"
+updatedAt: "2026-11-18"
 author: "Alex Isa"
 category: "Engineering"
-tags: ["i18n", "prompts", "architecture", "gpt-5.4-mini"]
+tags: ["i18n", "prompts", "architecture", "gpt-6-luna"]
 ---
 
-<strong>The Typelessity chat window comes in 25 languages with one English-language prompt template, one per-business config, and about 150 translated widget strings per locale. There is no per-language codepath, no language-detection branch, and no regex grammar. The model — OpenAI, currently gpt-5.4-mini — handles normalization and extraction in one model call. The assistant replies in the language set for the business; the customer can write in another language, and we have not measured extraction quality per language. Adding a new language is a translation of widget strings. See <a href="/how-it-works">how it works</a> for the four phases.</strong>
+<strong>The Typelessity chat window comes in 25 languages with one English-language prompt template, one per-business config, and about 150 translated widget strings per locale. There is no per-language codepath, no language-detection branch, and no regex grammar. The model — OpenAI, currently gpt-6-luna — handles normalization and extraction in one model call. The assistant replies in the language set for the business; the customer can write in another language, and we have not measured extraction quality per language. Adding a new language is a translation of widget strings. See <a href="/how-it-works">how it works</a> for the four phases.</strong>
 
-When engineers hear that the Typelessity chat window comes in 25 languages, the next question is always the same: *"How big is your i18n team?"* Zero. There is no i18n team. There is one prompt template and per-business configs. Languages are an emergent property of the model (OpenAI, currently gpt-5.4-mini), not a feature built per market.
+When engineers hear that the Typelessity chat window comes in 25 languages, the next question is always the same: *"How big is your i18n team?"* Zero. There is no i18n team. There is one prompt template and per-business configs. Languages are an emergent property of the model (OpenAI, currently gpt-6-luna), not a feature built per market.
 
 ## What is the trap of per-language code?
 
@@ -88,10 +88,12 @@ For the whole-message extraction architecture, see [Replacing a booking form wit
 
 ## What changed in this article
 
+> **Updated 2026-11-18 — what changed:** the article names the model the conversation runs on now, OpenAI gpt-6-luna, a newer model than the one it named before; the older notes below now date the model they name ("as of 2026-09-25"). Nothing else changed.
+
 > **Updated 2026-11-15 — what changed:** the round-trip wording became "one model call": an extra call can run when the visitor names a choice with no exact match in a list fetched from the business's system. The linked article has a new title.
 
 > **Updated 2026-10-21 — what changed:** this list of changes now stands at the end of the article, not at its top, and the author's name in the header links to the About page. The text of the article is otherwise unchanged.
 
 > **Updated 2026-10-20 — what changed:** the language count no longer carries a plus sign: the chat window has 25 languages, the assistant replies in the language the business sets, and we have not measured extraction quality per language. The string count is "about 150" (it was "about 146"). The config is described as one per business, not one per industry.
 
-> **Updated 2026-09-27 — what changed:** the config example is an auto repair shop, not a clinic — health data is not permitted under the Typelessity DPA — and the claims about the size of a clinic config and the time it takes to add a new vertical are gone: we did not measure either. A config is stored on our side, not a JSON file per client. On 2026-09-25: extraction runs on OpenAI (currently gpt-5.4-mini), a newer model than the one this post named. The reply language is the one set in the configuration — it is not detected from the user, and the model returns no language tag. The widget strings are about 146 per locale in a TypeScript module, not 80 in JSON files, and the engine has no phone- or date-parsing library. Latency per language is not measured, so its figures are gone.
+> **Updated 2026-09-27 — what changed:** the config example is an auto repair shop, not a clinic — health data is not permitted under the Typelessity DPA — and the claims about the size of a clinic config and the time it takes to add a new vertical are gone: we did not measure either. A config is stored on our side, not a JSON file per client. On 2026-09-25: extraction runs on OpenAI (gpt-5.4-mini as of 2026-09-25), a newer model than the one this post named. The reply language is the one set in the configuration — it is not detected from the user, and the model returns no language tag. The widget strings are about 146 per locale in a TypeScript module, not 80 in JSON files, and the engine has no phone- or date-parsing library. Latency per language is not measured, so its figures are gone.

@@ -550,6 +550,25 @@ async function bringUnderCard(page: Page, sel: string) {
   return spot;
 }
 
+/**
+ * F-782: after the consent the widget puts the cursor into its own input row itself (APG «Dialog (Modal)»: the keyboard goes back; `#followConsentFocus` of the product),
+ * and while the cursor is in the widget the card of the tip steps aside (L13). The two tests below are about the OTHER start: the cursor is outside the widget and the card
+ * stands over the row, so a tap on the row must go through the card. They take the cursor out first. Where it stands right after the consent is the product's call,
+ * not asserted here. Without this the tests began with the cursor already in the widget: the first one failed on «the card is visible», the second one went green
+ * with a card that takes the tap (a hidden card takes no tap at all).
+ */
+async function takeCursorOutOfWidget(page: Page): Promise<void> {
+  await page.evaluate(() => ((document.querySelector('typelessity-widget') as HTMLElement).shadowRoot!.activeElement as HTMLElement | null)?.blur());
+}
+
+/** The start of a tap on the part of the row under the card: the cursor is outside the widget, the card is on and visible. Asked again right before the tap. */
+async function expectCursorOutsideCardVisible(page: Page): Promise<void> {
+  await expect.poll(() => page.evaluate(() => {
+    const tip = document.querySelector('[data-tip]') as HTMLElement;
+    return { focusInWidget: !!(document.querySelector('typelessity-widget') as HTMLElement).shadowRoot!.activeElement, on: tip.classList.contains('is-on'), visibility: getComputedStyle(tip).visibility };
+  }), { message: 'before the tap the cursor is outside the widget and the card is on and visible' }).toEqual({ focusInWidget: false, on: true, visibility: 'visible' });
+}
+
 const L14_FRAMES = process.env['L14_FRAMES'];
 for (const scheme of ['light', 'dark'] as const) {
   test.describe(`L14 tips on a phone, 390px, ${scheme}`, () => {
@@ -630,11 +649,13 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.evaluate(() => window.scrollBy({ top: document.querySelector('.demo__frame')!.getBoundingClientRect().top - 105, behavior: 'instant' }));
       await stageSettled(page, true);
       await settleAnimations(page);
+      await takeCursorOutOfWidget(page);
       const tipState = () => page.evaluate(() => { const tip = document.querySelector('[data-tip]') as HTMLElement; return { on: tip.classList.contains('is-on'), visibility: getComputedStyle(tip).visibility }; });
       expect(await tipState(), 'a tip is on and visible before the cursor goes to the widget').toEqual({ on: true, visibility: 'visible' });
       await expect(page.locator('typelessity-widget .pill-input')).toBeEnabled();
       const spot = await bringUnderCard(page, '.pill-input');
       expect(spot.covered, `the card lies over the input row (row centre ${Math.round(spot.rowY)}, card centre ${Math.round(spot.tipY)})`).toBe(true);
+      await expectCursorOutsideCardVisible(page);
       await page.mouse.click(spot.x, spot.y);
       await expect.poll(() => page.evaluate(() => !!(document.querySelector('typelessity-widget') as HTMLElement).shadowRoot!.activeElement), { message: 'a click on the part of the row the card lies over put the cursor in the widget (a card that takes the tap leaves it outside)' }).toBe(true);
       expect((await tipState()).visibility, 'while the cursor is in the widget the card is out of the way').toBe('hidden');
@@ -658,10 +679,12 @@ for (const scheme of ['light', 'dark'] as const) {
         await page.evaluate(() => window.scrollBy({ top: document.querySelector('.demo__frame')!.getBoundingClientRect().top - 105, behavior: 'instant' }));
         await stageSettled(page, true);
         await settleAnimations(page);
+        await takeCursorOutOfWidget(page);
         await expect(page.locator('typelessity-widget .pill-voice')).toBeEnabled({ timeout: 10_000 });
         const spot = await bringUnderCard(page, '.pill-voice');
         expect(spot.covered, `the card lies over the microphone button (button centre ${Math.round(spot.rowY)}, card centre ${Math.round(spot.tipY)})`).toBe(true);
         await page.mouse.move(spot.x, spot.y);
+        await expectCursorOutsideCardVisible(page);
         await page.mouse.down();
         await expect.poll(() => page.evaluate(() => {
           const tip = document.querySelector('[data-tip]') as HTMLElement;

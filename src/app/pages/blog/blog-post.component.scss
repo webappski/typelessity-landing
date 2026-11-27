@@ -337,6 +337,10 @@
     background-repeat: no-repeat;
     transition: background-size 0.18s ease;
     padding-bottom: 1px;
+    // A URL printed as the text of its own link has no place to break and pushed the page sideways on a 320 px phone (meetergo's legal page in the meetergo pair). It wraps where the line is full;
+    // a link that fits is not touched. `break-word`, not `anywhere`: `anywhere` counts its break points into the min-content width, so in a table cell made of a quoted sentence inside a link the column
+    // was squeezed and the words were cut in the middle («recommen|ds»); `break-word` keeps the column and its words, and the table scrolls inside its own box (code-review CR-5, 26.11).
+    overflow-wrap: break-word;
 
     &:hover {
       background-size: 100% calc(100% - 2px);
@@ -666,6 +670,15 @@
       flex-direction: column;
       align-items: center;
       > .vc-cta-note { order: 0; flex-basis: auto; }
+    }
+    // CRO H1 (26.11): the Polish label of the second button is long, so the two buttons wrap into two rows at about 560px and under, and the line (order 2) then stands under the SECOND button.
+    // The same column of C1, from 700px down, on the Polish pages only (the English labels fit one row): the line stands right under the orange button, the second button below it.
+    &:lang(pl) {
+      @media (max-width: 700px) {
+        flex-direction: column;
+        align-items: center;
+        > .vc-cta-note { order: 0; flex-basis: auto; }
+      }
     }
   }
 

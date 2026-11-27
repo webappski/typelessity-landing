@@ -95,7 +95,7 @@ function configFor(id: string, lang: string): Record<string, unknown> {
     id: CONFIG_ID_PREFIX + id, organizationId: orgIdFor(id), version: 1, isActive: true, createdAt: t, updatedAt: t, fields,
     integration: { requestOnly: true, endpoint: '', method: 'POST', headers: {}, fieldMapping: {}, timeoutMs: 0, retryConfig: { maxRetries: 0, retryableStatuses: [] } },
     // the PUBLIC config of the product (config.service.ts toPublicConfig): `ai.customInstructions` is blanked, `integration` is publicIntegration()
-    ai: { model: 'gpt-5.4-mini', temperature: 0.7, customInstructions: '' },
+    ai: { model: 'gpt-6-luna', temperature: 0.7, customInstructions: '' },
     ui: {
       brandName: s.brand, tagline: c.tagline, locale: s.lang, primaryColor: '#F97316', welcomeMessage: s.welcome,
       confirmationMessage: c.confirmation, successMessage: c.success, errorMessage: c.error, confirmButtonText: c.button,

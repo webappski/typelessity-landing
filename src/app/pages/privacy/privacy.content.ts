@@ -15,11 +15,12 @@
 // between a business and its processor. This page is neither.
 
 export const CONTROLLER_SENTENCE =
-  'Lizaveta Isayeuskaya, sole proprietorship (jednoosobowa działalność gospodarcza), the owner of webappski.com, ul. Leona Staniszewskiego 19a, 81-603 Gdynia, Poland, VAT ID (EU): PL5862379862';
+  'Lizaveta Isayeuskaya, sole proprietorship (jednoosobowa działalność gospodarcza), the owner of webappski.com, ul. Leona Staniszewskiego 19a, 81-603 Gdynia, Poland, NIP: 5862379862';
 
 /** The date of the page: printed under the heading and the `lastmod` of /privacy in the sitemap (tools/build-sitemap.ts imports it) — one constant, as PRICING_LAST_UPDATED. */
 // 22.10 (L17, legal L17-3): the paragraph about the Webappski strip on the home page (the browser reads where the visitor came from; the link carries a campaign marker)
-export const PRIVACY_LAST_UPDATED = '2026-10-22';
+// 26.11 (TYL fix-pass, ad-law AL-1; decision 26 of 09.11): the controller line says «NIP: 5862379862», not a VAT number with the prefix PL — the seller has no EU VAT registration (VIES: INVALID)
+export const PRIVACY_LAST_UPDATED = '2026-11-27';
 
 export const PRIVACY = {
   title: 'Privacy on typelessity.com',

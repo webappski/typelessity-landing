@@ -5,6 +5,7 @@ import { homedir } from 'node:os';
 import { join, relative } from 'node:path';
 import { INSTALL } from '../src/app/pages/install/install.content';
 import { EN } from '../src/app/i18n/translations.en';
+import { PL } from '../src/app/i18n/translations.pl';
 
 // TY-INSTALL (founder 26.10: «Ни в коем случае мы не должны показывать, что эти только две строчки. Сначала перед этими двумя
 // строчками надо написать, что обязательно надо сделать конфиг для вашего сайта»). The classes of the guard, by the number the
@@ -68,9 +69,21 @@ before(() => {
 // The one exception is by slug: designing-for-ai-agents quotes Google's page («Two lines from Google's page …»), a different two lines.
 const TWO_LINES = /[^.<>]{0,80}\b(?:two|2)[ -]lines?\b[^.<>]{0,80}/gi;
 const K1_EXEMPT_PREFIX = 'blog/designing-for-ai-agents';
+// «Two lines» of a vendor's documentation, said by a comparison article about the vendor's chat («Two lines of the same documentation describe where the booking goes»): lines of text, not our embed.
+// By the exact words, on the page that says them (not the whole page: a pair that later calls our embed «two lines» stays red), and held against the page: a page that no longer says them is red here.
+const K1_OTHER_TWO_LINES: Readonly<Record<string, string>> = {
+  'blog/typelessity-vs-velaro/index.html': 'Two lines in the same guide',
+};
 
 function twoLinesWithoutConfig(body: string): string[] {
   return [...body.matchAll(TWO_LINES)].map((m) => m[0].trim()).filter((s) => !/\bconfig\b/i.test(s));
+}
+/** The page with its own «other two lines» words cut out (see K1_OTHER_TWO_LINES); the page that does not carry its words is a failure, not a silent pass. */
+function withoutOtherTwoLines(path: string, body: string): string {
+  const words = K1_OTHER_TWO_LINES[path];
+  if (!words) return body;
+  assert.ok(body.includes(words), `${path}: the words «${words}» of K1_OTHER_TWO_LINES are not on the page (a stale entry)`);
+  return body.split(words).join(' ');
 }
 
 test('[K1] the checker catches «two lines» without the config and lets the config sentence through', () => {
@@ -86,13 +99,19 @@ test('[K1] the checker catches «two lines» without the config and lets the con
     'your config is published; then paste two lines of HTML',
     '<b>2 ways</b><span>To set up your site’s config: yourself in the Webappski portal, or with us for free</span>',
   ]) assert.deepEqual(twoLinesWithoutConfig(legal), [], `K1 flags the legal form «${legal}»`);
+  // a vendor's two lines pass on their own page, by their exact words; the same words on another page, and our embed called «two lines» on the same page, stay red
+  const [page, words] = Object.entries(K1_OTHER_TWO_LINES)[0]!;
+  assert.deepEqual(twoLinesWithoutConfig(withoutOtherTwoLines(page, `<p>${words} describe where the booking goes.</p>`)), [], 'the vendor\'s two lines on their own page');
+  assert.ok(twoLinesWithoutConfig(withoutOtherTwoLines('install/index.html', `<p>${words} describe where the booking goes.</p>`)).length > 0, 'the same words on another page');
+  assert.ok(twoLinesWithoutConfig(withoutOtherTwoLines(page, `<p>${words} describe it.</p><p>Typelessity is two lines of HTML.</p>`)).length > 0, 'our embed called «two lines» on the same page');
+  assert.throws(() => withoutOtherTwoLines(page, '<p>no such words</p>'), /stale entry/, 'a page without its words is a stale entry');
 });
 
 test('[K1] no page, post, llms file or structured data says «two lines» of the embed without the config', () => {
   const offenders: string[] = [];
   for (const [path, body] of pages) {
     if (path.startsWith(K1_EXEMPT_PREFIX)) continue;
-    for (const s of twoLinesWithoutConfig(body)) offenders.push(`${path}: «${s}»`);
+    for (const s of twoLinesWithoutConfig(withoutOtherTwoLines(path, body))) offenders.push(`${path}: «${s}»`);
   }
   assert.deepEqual(offenders, [], 'a place sells the install as «two lines» and does not say the site needs its config first');
 });
@@ -164,9 +183,15 @@ test('[K5] the note is true: the embed carries only api-url, and the product ans
 // Founder 26.10: «всегда, когда юзер нажимает на get it free, надо объяснять юзеру, что мы сейчас перенаправим его на админку, ему надо создать кабинет,
 // если у него еще нету». The portal is webappski.com/en/portal/login (pilotSignupUrl); the line stands in the same section as the button, after it.
 const NOTE = EN['nav.getStartedNote'];
+// On a Polish page the shell (the header) is English and carries NOTE; the buttons of the Polish text carry the Polish line of the block of the next step (blog.cta.note: «Konto w portalu Webappski ... →
+// ... → dostajesz kod osadzenia»). A text link is read by its label alone, as on the English pages (code-review CR-3, 26.11: the paragraph around a link says nothing about where the link leads; no Polish text link into the portal exists now,
+// the hub carries the button and its line). On a Polish page the label may name the account in Polish: the word «konto» in its forms, whole (not «kontakt», «kontekst»).
+const PL_NOTE = PL['blog.cta.note']!;
 const PORTAL = /href="https:\/\/webappski\.com\/en\/portal\/login/;
+// «konto» in the cases it takes (konto, konta, kontu, kontem, koncie), a whole word: «kontakt» and «kontekst» are other words
+const PL_ACCOUNT = /(?<![\p{L}\p{N}])(?:kont(?:o|a|u|em)|koncie)(?![\p{L}\p{N}])/iu;
 
-function portalLinksWithoutTheirLine(html: string): string[] {
+function portalLinksWithoutTheirLine(html: string, polish = false): string[] {
   const out: string[] = [];
   for (const m of html.matchAll(/<a\b[^>]*>/gi)) {
     if (!PORTAL.test(m[0])) continue;
@@ -174,8 +199,9 @@ function portalLinksWithoutTheirLine(html: string): string[] {
     const label = visibleText(after.slice(0, Math.max(after.indexOf('</a>'), 0))).trim();
     if (/class="[^"]*\b(?:vc-btn|btn)\b/.test(m[0])) {
       const end = after.search(/<\/(?:section|header)>/);
-      if (!visibleText(end < 0 ? after : after.slice(0, end)).includes(NOTE)) out.push(`«${label}» has no line after it`);
-    } else if (!/account/i.test(label)) {
+      const line = visibleText(end < 0 ? after : after.slice(0, end));
+      if (!line.includes(NOTE) && !(polish && line.includes(PL_NOTE))) out.push(`«${label}» has no line after it`);
+    } else if (!/account/i.test(label) && !(polish && PL_ACCOUNT.test(label))) {
       out.push(`the text link «${label}» does not name the account`);
     }
   }
@@ -194,6 +220,19 @@ test('[K3] the checker catches a button into the portal with no line after it an
     `<header>${button}<span class="vc-sr-only">${NOTE}</span></header>`,
     `<section><a href="https://webappski.com/en/portal/login?start=typelessity">Create a free account in the Webappski portal</a></section>`,
   ]) assert.deepEqual(portalLinksWithoutTheirLine(legal), [], `K3 flags the legal form «${legal}»`);
+  // a Polish page: the Polish line after the button and the account in the paragraph of a text link are the same rule; without them, and on an English page, they are red
+  const plButton = '<a class="vc-btn vc-btn-primary" href="https://webappski.com/en/portal/login?start=typelessity">Wypróbuj Free Pilot</a>';
+  const plLink = '<a href="https://webappski.com/en/portal/login?start=typelessity">Wypróbuj Free Pilot</a>';
+  for (const mutant of [`<section>${plButton}</section>`, `<section>${plButton}<p class="vc-cta-note">Zaloguj się</p></section>`]) assert.ok(portalLinksWithoutTheirLine(mutant, true).length > 0, `K3 does not catch the Polish «${mutant}»`);
+  assert.ok(portalLinksWithoutTheirLine(`<section>${plButton}<p class="vc-cta-note">${PL_NOTE}</p></section>`, false).length > 0, 'the Polish line does not count on an English page');
+  assert.deepEqual(portalLinksWithoutTheirLine(`<section>${plButton}<p class="vc-cta-note">${PL_NOTE}</p></section>`, true), [], 'the Polish line after the button');
+  // CR-3 (code-review, 26.11): a text link is read by its label alone, as on the English pages; the paragraph around it says nothing about where the link leads. «kontakt» and «kontekst» are not «konto».
+  assert.ok(portalLinksWithoutTheirLine(`<p>${plLink}: zapisz się.</p>`, true).length > 0, 'a Polish text link with no account in its label');
+  assert.ok(portalLinksWithoutTheirLine(`<p>${plLink}: konto zakładasz w portalu Webappski.</p>`, true).length > 0, 'a Polish text link whose PARAGRAPH names the account is still a link that does not say where it leads');
+  for (const label of ['Kontakt z nami', 'Zobacz kontekst', 'W kontakcie z nami', 'Kontaktuj się']) assert.ok(portalLinksWithoutTheirLine(`<p><a href="https://webappski.com/en/portal/login?start=typelessity">${label}</a></p>`, true).length > 0, `the label «${label}» is no word «konto»`);
+  for (const label of ['Załóż konto w portalu Webappski', 'Konto w portalu', 'Utwórz konto', 'Logowanie do konta w portalu', 'Zaloguj się na swoim koncie', 'Create a free account in the Webappski portal'])
+    assert.deepEqual(portalLinksWithoutTheirLine(`<p><a href="https://webappski.com/en/portal/login?start=typelessity">${label}</a></p>`, true), [], `a Polish text link whose label names the account: «${label}»`);
+  assert.ok(portalLinksWithoutTheirLine('<p><a href="https://webappski.com/en/portal/login?start=typelessity">Załóż konto w portalu</a></p>', false).length > 0, 'the Polish word does not count on an English page');
 });
 
 test('[K3] every button into the portal, on every page, has the line after it in its section or its header', () => {
@@ -202,7 +241,7 @@ test('[K3] every button into the portal, on every page, has the line after it in
   for (const [path, html] of pages) {
     if (!path.endsWith('.html')) continue;
     buttons += [...html.matchAll(/<a\b[^>]*>/gi)].filter((m) => PORTAL.test(m[0])).length;
-    for (const o of portalLinksWithoutTheirLine(html)) offenders.push(`${path}: ${o}`);
+    for (const o of portalLinksWithoutTheirLine(html, path.startsWith('pl/'))) offenders.push(`${path}: ${o}`);
   }
   assert.ok(buttons >= 30, `expected the buttons of the whole site (header on every page), found ${buttons}`);
   assert.deepEqual(offenders, [], 'a button into the portal does not say where it leads');

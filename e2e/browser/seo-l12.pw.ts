@@ -68,7 +68,7 @@ for (const scheme of ['light', 'dark'] as const) {
         await expect(item).toHaveCount(1);
         const expected = HOME.pricing.tiers.map((t) => `${t.name} ${t.price}${'period' in t ? ' a month' : ` (${PILOT_REQUESTS} booking requests a month)`}`).join(', ');
         await expect(item).toContainText(expected);
-        await expect(item).toContainText('Free Pilot €0 (50 booking requests a month), Starter €39 a month, Pro €149 a month, Enterprise €399 a month');
+        await expect(item).toContainText('Free Pilot €0 (50 booking requests a month), Starter €149 a month, Pro €369 a month, Enterprise €1,099 a month');
         await expectSurface(page, scheme);
         await noSideScroll(page);
         await shot(page, `after-for-ai-agents-prices-${width}-${scheme}`);
@@ -104,9 +104,11 @@ for (const scheme of ['light', 'dark'] as const) {
         await page.goto('/blog/best-ai-booking-widgets-2026');
         const body = page.locator('.blog-post__body markdown');
         await expect(body.locator('> *').first()).toHaveJSProperty('tagName', 'P');
-        await expect(body.locator('> *').first().locator('strong').first()).toContainText('The best AI booking widget in 2026 depends on the category fit');
+        // A11 (2026-11-26): the first block is the answer of the ten-tool text
+        await expect(body.locator('> *').first().locator('strong').first()).toContainText('Which booking widget can you embed on your own website, with text and voice');
         await expect(body.locator('> blockquote').first(), 'the notes follow the heading at the end').toHaveCount(1);
-        const author = page.locator('.blog-post__meta a.blog-post__author');
+        // the byline: the link to /about (the switch of language of an article with a Polish twin carries the same class, so the class alone names two links)
+        const author = page.locator('.blog-post__meta a.blog-post__author[href="/about"]');
         await expect(author).toHaveText('Alex Isa');
         await expect(author).toHaveAttribute('href', '/about');
         const top = await body.locator('> *').first().evaluate((el) => el.getBoundingClientRect().top);

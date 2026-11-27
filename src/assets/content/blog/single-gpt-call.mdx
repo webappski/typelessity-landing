@@ -2,13 +2,13 @@
 title: "Replacing a booking form with one sentence"
 description: "One model call reads the customer's whole sentence and fills the details it states; the chat asks for the rest. When an extra call runs, and the limits."
 publishedAt: "2026-05-21"
-updatedAt: "2026-11-15"
+updatedAt: "2026-11-18"
 author: "Alex Isa"
 category: "Engineering"
-tags: ["architecture", "gpt-5.4-mini", "conversion"]
+tags: ["architecture", "gpt-6-luna", "conversion"]
 ---
 
-<strong>Whole-message booking extraction is an AI architecture in which one model call — OpenAI, currently gpt-5.4-mini — reads a free-form user message and fills the booking fields it states, replacing multi-step forms and wizard chatbots. Typelessity uses one prompt built from the configuration, a review step before anything is sent, and a one-second latency target (a target, not a measurement). An extra model call can run in a few cases, listed below. Read <a href="/how-it-works">how it works</a> for the four phases end to end.</strong>
+<strong>Whole-message booking extraction is an AI architecture in which one model call — OpenAI, currently gpt-6-luna — reads a free-form user message and fills the booking fields it states, replacing multi-step forms and wizard chatbots. Typelessity uses one prompt built from the configuration, a review step before anything is sent, and a one-second latency target (a target, not a measurement). An extra model call can run in a few cases, listed below. Read <a href="/how-it-works">how it works</a> for the four phases end to end.</strong>
 
 The traditional booking form is the slowest part of most booking surfaces. Eight fields, three dropdowns, a calendar with disabled dates, a "Submit" button — and a user who has already composed the sentence in their head before the third field. Conversational interfaces compress that sentence into one message. It changes the shape of the conversation: one sentence instead of eight fields.
 
@@ -18,7 +18,7 @@ We rebuilt our entire booking surface around one idea: **the user types a senten
 
 Whole-message booking extraction is an AI pattern where one model call reads one free-form user message and returns the booking fields the message states as structured JSON. There is no wizard, no per-field prompt, no multi-turn state machine. Code orchestrates; GPT decides semantics.
 
-Most "AI form" products bolt a chatbot on top of an existing form: the bot asks one question, fills one field, asks the next question. It is a wizard with extra steps. Typelessity does the opposite — one call to OpenAI (currently gpt-5.4-mini) reads whatever the user typed and fills every field the message states at once.
+Most "AI form" products bolt a chatbot on top of an existing form: the bot asks one question, fills one field, asks the next question. It is a wizard with extra steps. Typelessity does the opposite — one call to OpenAI (currently gpt-6-luna) reads whatever the user typed and fills every field the message states at once.
 
 **Bottom line:** whole-message extraction replaces N field-prompts with one model call that reads each message; the user states intent in one breath, code asks only for what is missing.
 
@@ -84,7 +84,7 @@ Avoid it when the use case is open-ended advisory dialogue, scoped to a single l
 ## FAQ
 
 **What is whole-message booking extraction?**
-One model call reads one free-form user message and returns the booking fields the message states. Follow-ups only happen for missing fields. An extra call can run when the visitor names a choice that has no exact match in a list fetched from your system, or when such a list comes back empty. Typelessity uses OpenAI (currently gpt-5.4-mini) with one prompt built from the configuration.
+One model call reads one free-form user message and returns the booking fields the message states. Follow-ups only happen for missing fields. An extra call can run when the visitor names a choice that has no exact match in a list fetched from your system, or when such a list comes back empty. Typelessity uses OpenAI (currently gpt-6-luna) with one prompt built from the configuration.
 
 **Why not a multi-turn wizard chatbot?**
 The wizard has the per-field bottleneck of a form. Whole-message extraction replaces N field-prompts with one model call that reads the message and keeps the turn inside the latency budget.
@@ -106,10 +106,12 @@ For the full architecture, see [How it works](/how-it-works). For latency, see [
 
 ## What changed in this article
 
+> **Updated 2026-11-18 — what changed:** the article names the model the conversation runs on now, OpenAI gpt-6-luna, a newer model than the one it named before; the older notes below now date the model they name ("as of 2026-09-25"). Nothing else changed.
+
 > **Updated 2026-11-15 — what changed:** the title and the body no longer give a fixed number of model calls. One model call reads each message; an extra call can run when the visitor names a choice that has no exact match in a list fetched from your system, or when such a list comes back empty (the new section lists the cases). The old name of the architecture is replaced by "whole-message extraction", and the review step is described as the visitor verifying the fields with inline editing. The URL is unchanged.
 
 > **Updated 2026-10-21 — what changed:** this list of changes now stands at the end of the article, not at its top, and the author's name in the header links to the About page. The text of the article is otherwise unchanged.
 
 > **Updated 2026-10-20 — what changed:** a claim about funnel lift, which we never measured, is gone; the 25-language line says 25. The pointers to scheduling and chatbot tools now lead to the comparison article instead of naming vendors here.
 
-> **Updated 2026-09-27 — what changed:** the example booking is a car service, not a clinic appointment: health data is not permitted under the Typelessity DPA. On 2026-09-25: the extraction call runs on OpenAI (currently gpt-5.4-mini), a newer model than the one this post named. The latency and prompt-size figures are gone: they were targets, not measurements, and the prompt grows with the configuration. The `_meta.mf` section is corrected — the engine logs that list, it does not drop fields by it — and so are two mechanics the code does not have: a date-parsing library and a separate FAQ flow.
+> **Updated 2026-09-27 — what changed:** the example booking is a car service, not a clinic appointment: health data is not permitted under the Typelessity DPA. On 2026-09-25: the extraction call runs on OpenAI (gpt-5.4-mini as of 2026-09-25), a newer model than the one this post named. The latency and prompt-size figures are gone: they were targets, not measurements, and the prompt grows with the configuration. The `_meta.mf` section is corrected — the engine logs that list, it does not drop fields by it — and so are two mechanics the code does not have: a date-parsing library and a separate FAQ flow.

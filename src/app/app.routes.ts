@@ -62,6 +62,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/blog/blog-post.component').then((m) => m.BlogPostComponent),
   },
+  {
+    // The Polish section (TY-PL-SECTION): the hub /pl and /pl/blog/:slug. Lazy, never a static import: the Polish map and the Polish article bodies stay out of every English page's chunk (P9).
+    // /pl/ and /pl/blog are 308 to /pl by vercel.json; here only the two addresses of the section exist, anything else under /pl falls to '**' (the 404 screen).
+    path: 'pl',
+    loadChildren: () => import('./pages/pl/pl.routes').then((m) => m.PL_ROUTES),
+  },
   // External legal docs — handled at SSR layer with 308 (see app.routes.server.ts).
   // Client routes exist only so SSR engine validates path matches; component is never rendered for these paths in production.
   { path: 'legal/privacy', loadComponent: () => import('./pages/legal/legal-page.component').then((m) => m.LegalPageComponent) },

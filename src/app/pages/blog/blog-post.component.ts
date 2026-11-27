@@ -21,8 +21,9 @@ import { JsonLdService } from '../../core/seo/json-ld.service';
 import { SeoService } from '../../core/seo/seo.service';
 import { NOT_FOUND_SEO } from '../../core/seo/not-found-seo';
 import { articleLd } from '../../core/seo/schemas';
-import { getBlogPostBySlug } from '../../lib/blog-manifest.generated';
-import { pilotSignupUrl } from '../home/home.content';
+import { EN_SLUGS, PL_SLUGS } from '../../lib/blog-slugs.generated';
+import { type Lang, SITE_ORIGIN, absoluteUrl, alternatesFor, blogPaths } from '../../lib/lang';
+import { BLOG_DATA, blogSignupUrl } from './blog-data';
 
 const JOURNAL_HEADING = /\n(?=## What changed in this article\s*\n)/;
 
@@ -46,22 +47,26 @@ export function splitJournal(body: string): { text: string; journal: string } {
     <div class="blog-progress" [style.--read-progress.%]="progress()" aria-hidden="true"></div>
 
     <article class="blog-post" #articleEl>
-      <a class="blog-post__back" routerLink="/blog">
+      <a class="blog-post__back" [routerLink]="paths.hub">
         <span aria-hidden="true">←</span>
-        <span>Back to blog</span>
+        <span>{{ t.t('blog.back') }}</span>
       </a>
 
       @if (p) {
         <header class="blog-post__head">
           <!-- D8 (FL-14): the separator is glued to the item after it (white-space: nowrap), so a wrapped line never ends on « · ». -->
           <div class="blog-post__meta">
-            <span class="blog-post__cat">{{ p.category }}</span>
+            <span class="blog-post__cat">{{ t.tOr('cat.' + p.category, p.category) }}</span>
             &ngsp;<span class="blog-post__item"><span class="blog-post__sep" aria-hidden="true">·</span><time [attr.datetime]="p.publishedAt">{{ p.publishedAt | date:'mediumDate' }}</time></span>
             @if (p.updatedAt && p.updatedAt > p.publishedAt) {
-              &ngsp;<span class="blog-post__item"><span class="blog-post__sep" aria-hidden="true">·</span><time [attr.datetime]="p.updatedAt">Updated {{ p.updatedAt | date:'mediumDate' }}</time></span>
+              &ngsp;<span class="blog-post__item"><span class="blog-post__sep" aria-hidden="true">·</span><time [attr.datetime]="p.updatedAt">{{ t.t('blog.updated') }} {{ p.updatedAt | date:'mediumDate' }}</time></span>
             }
-            &ngsp;<span class="blog-post__item"><span class="blog-post__sep" aria-hidden="true">·</span><span class="blog-post__readtime">{{ readingTime(p.body) }} min read</span></span>
+            &ngsp;<span class="blog-post__item"><span class="blog-post__sep" aria-hidden="true">·</span><span class="blog-post__readtime">{{ t.format('blog.minRead', { n: readingTime(p.body) }) }}</span></span>
             &ngsp;<span class="blog-post__item"><span class="blog-post__sep" aria-hidden="true">·</span><a class="blog-post__author" routerLink="/about">{{ p.author }}</a></span>
+            <!-- TY-PL-SECTION: the switch of language is here only when the article has a twin (the same list as the hreflang of the head). The label is Polish on both sides (lang="pl"), the target is the other language (hreflang). -->
+            @if (twin(); as tw) {
+              &ngsp;<span class="blog-post__item"><span class="blog-post__sep" aria-hidden="true">·</span><a class="blog-post__author" [routerLink]="tw.path" [attr.hreflang]="tw.lang" lang="pl">{{ t.t(tw.lang === 'pl' ? 'switch.articleToPl' : 'switch.articleToEn') }}</a></span>
+            }
           </div>
           <h1 class="blog-post__title">{{ p.title }}</h1>
           <p class="blog-post__lede">{{ p.description }}</p>
@@ -73,11 +78,11 @@ export function splitJournal(body: string): { text: string; journal: string } {
 
         <!-- L14 (CRO 4): the end of the text is a next step. The same block as /faq, /pricing, /install and /gdpr, above the list of changes, which stays last (C3). -->
         <section class="blog-post__cta how-cta" data-article-cta aria-labelledby="blog-cta-title">
-          <h2 id="blog-cta-title">Try it free on your website</h2>
+          <h2 id="blog-cta-title">{{ t.t('blog.cta.title') }}</h2>
           <div class="how-cta__actions">
-            <a class="vc-btn vc-btn-primary vc-btn-lg" [href]="signupUrl('blog', 'free-pilot')">Get it free</a>
-            <p class="vc-cta-note">{{ t.t('nav.getStartedNote') }}</p>
-            <a class="vc-btn vc-btn-ghost vc-btn-lg" routerLink="/how-it-works">See how it works</a>
+            <a class="vc-btn vc-btn-primary vc-btn-lg" [href]="signupUrl('blog', 'free-pilot')">{{ t.t('blog.cta.button') }}</a>
+            <p class="vc-cta-note">{{ t.t('blog.cta.note') }}</p>
+            <a class="vc-btn vc-btn-ghost vc-btn-lg" routerLink="/how-it-works">{{ t.t('blog.cta.how') }}</a>
           </div>
         </section>
 
@@ -88,7 +93,7 @@ export function splitJournal(body: string): { text: string; journal: string } {
         }
 
         <footer class="blog-post__footer">
-          <a class="blog-post__footer__back" routerLink="/blog">← All posts</a>
+          <a class="blog-post__footer__back" [routerLink]="paths.hub">← {{ t.t('blog.allPosts') }}</a>
           <div class="blog-post__footer__share">
             <a [href]="shareUrl('twitter', p.title, p.slug)" target="_blank" rel="noopener">Twitter</a>
             <a [href]="shareUrl('linkedin', p.title, p.slug)" target="_blank" rel="noopener">LinkedIn</a>
@@ -96,13 +101,15 @@ export function splitJournal(body: string): { text: string; journal: string } {
           </div>
         </footer>
       } @else {
-        <p>Post not found. <a routerLink="/blog">Back to blog</a>.</p>
+        <p>{{ t.t('blog.notFound') }} <a [routerLink]="paths.hub">{{ t.t('blog.back') }}</a>.</p>
       }
     </article>
   `,
 })
 export class BlogPostComponent implements AfterViewInit {
   protected readonly t = inject(TranslationService);
+  private readonly data = inject(BLOG_DATA);
+  protected readonly paths = blogPaths(this.data.lang);
   private readonly route = inject(ActivatedRoute);
   private readonly seo = inject(SeoService);
   private readonly jsonLd = inject(JsonLdService);
@@ -114,13 +121,27 @@ export class BlogPostComponent implements AfterViewInit {
     { initialValue: '' },
   );
 
-  protected readonly post = computed(() => getBlogPostBySlug(this.slug()));
+  protected readonly post = computed(() => this.data.bySlug(this.slug()));
+  /** The hreflang records of this article: its twin in the other language is named only if the article exists in both under one slug. ONE list for the `<head>` and for the switch, so they cannot differ. */
+  private readonly alts = computed(() => {
+    const p = this.post();
+    return p ? alternatesFor(`${this.paths.base}/${p.slug}`, EN_SLUGS, PL_SLUGS) : [];
+  });
+  /** The twin of the article in the other language (path on the site and its language), or null: no twin, no switch. */
+  protected readonly twin = computed((): { path: string; lang: Lang } | null => {
+    const lang: Lang = this.data.lang === 'pl' ? 'en' : 'pl';
+    const a = this.alts().find((x) => x.hreflang === lang);
+    return a ? { path: a.href.slice(SITE_ORIGIN.length), lang } : null;
+  });
   protected readonly progress = signal(0);
-  protected readonly signupUrl = pilotSignupUrl;
+  /** CRO U1: the Polish articles say `utm_campaign=pl` on the link into the portal, the English ones carry no such key (blogSignupUrl). */
+  protected readonly signupUrl = (medium: string, content: string): string => blogSignupUrl(this.data.lang, medium, content);
   /** The text of the article and, apart, its list of changes («## What changed in this article», always the last section): the block «Try it free» stands between them. */
   protected readonly parts = computed(() => splitJournal(this.post()?.body ?? ''));
 
   constructor() {
+    // The Article node belongs to the page that shows the article: a client-side step to another page must not leave it in the <head> (the Polish hub removes its Blog node the same way).
+    this.destroyRef.onDestroy(() => this.jsonLd.remove('article'));
     effect(() => {
       const p = this.post();
       if (!p) {
@@ -132,16 +153,19 @@ export class BlogPostComponent implements AfterViewInit {
       this.seo.apply({
         title: p.title,
         description: p.description,
-        path: `/blog/${p.slug}`,
+        path: `${this.paths.base}/${p.slug}`,
         ogImage: p.ogImage ? `https://typelessity.com${p.ogImage}` : undefined,
         type: 'article',
+        // A title that already says the brand (the English «Famulor or Typelessity: …» of a pair, the Polish «…porównanie z Typelessity») is not given « — Typelessity» again; the other English titles do not carry the word «Typelessity» (the check is case-sensitive, «typelessity.com» does not count) and keep the suffix.
+        ...(p.title.includes('Typelessity') ? { titleHasBrand: true as const } : {}),
         publishedAt: p.publishedAt,
         updatedAt: p.updatedAt,
         author: p.author,
         // Google, «Image SEO best practices» / Discover: a large preview needs the tag (L12, C9). SeoService removes it on every other page.
         robots: 'max-image-preview:large',
+        alternates: this.alts(),
       });
-      this.jsonLd.set('article', articleLd(p));
+      this.jsonLd.set('article', articleLd(p, this.data.lang));
     });
   }
 
@@ -163,7 +187,7 @@ export class BlogPostComponent implements AfterViewInit {
   }
 
   protected shareUrl(network: 'twitter' | 'linkedin' | 'hn', title: string, slug: string): string {
-    const url = `https://typelessity.com/blog/${slug}`;
+    const url = absoluteUrl(`${this.paths.base}/${slug}`);
     const t = encodeURIComponent(title);
     const u = encodeURIComponent(url);
     switch (network) {

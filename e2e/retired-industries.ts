@@ -116,18 +116,23 @@ export const RETIRED_TERMS: string[] = [
   ...RETIRED_PHRASES,
 ].map((s) => s.toLowerCase());
 
-/** The twelve static paths of the sitemap (home, demo, how-it-works, install, pricing, gdpr, privacy, for-ai-agents, faq, about, blog, security). */
-export const STATIC_PATH_COUNT = 12;
+/** The thirteen static paths of the sitemap (home, demo, how-it-works, install, pricing, gdpr, privacy, for-ai-agents, faq, about, blog, security and the Polish hub /pl). */
+export const STATIC_PATH_COUNT = 13;
 
 /** Posts the site publishes: one `.mdx` file each in src/assets/content/blog (counted on disk, not from the generated manifest). */
 export function postCount(): number {
   return readdirSync(join(process.cwd(), 'src', 'assets', 'content', 'blog')).filter((f) => f.endsWith('.mdx')).length;
 }
 
-/** Addresses in sitemap.xml: the eleven static paths and the posts. */
+/** The Polish articles: one `.mdx` file each in src/assets/content/blog/pl (counted on disk; the English count above does not read the sub-folder). */
+export function plPostCount(): number {
+  return readdirSync(join(process.cwd(), 'src', 'assets', 'content', 'blog', 'pl')).filter((f) => f.endsWith('.mdx')).length;
+}
+
+/** Addresses in sitemap.xml: the static paths, the English posts and the Polish posts. */
 export function expectedSitemapCount(): number {
-  return STATIC_PATH_COUNT + postCount();
+  return STATIC_PATH_COUNT + postCount() + plPostCount();
 }
 
 /** Floor for the text files of dist (every sitemap address is a prerendered page; the 404 shell and the txt files come on top). */
-export const EXPECTED_PAGES = STATIC_PATH_COUNT + postCount();
+export const EXPECTED_PAGES = STATIC_PATH_COUNT + postCount() + plPostCount();

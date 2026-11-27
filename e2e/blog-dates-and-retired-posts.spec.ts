@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile, readdir, access } from 'node:fs/promises';
 import { readdirSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import matter from 'gray-matter';
 import { loadRoutes, matching, respond } from './vercel-effective';
+import { EN_ARTICLE_COUNT, isEnPair } from './comparison-pairs';
 
 // A45d (c8 2026-09-25/27, founder: «decide by best practice»).
 //  - what-we-got-wrong (a history of «three GTM pivots» that predates the repo) and
@@ -94,15 +96,31 @@ test('the article gdpr-compliance became /gdpr: no page, no sitemap URL, no link
   assert.ok(answer.status === 301 || answer.status === 308, `the redirect must be permanent, the status is ${answer.status}`);
 });
 
+// TYL pairs (2026-11-26): the ten articles of L9 were all dated the day they first appeared in this repo (FIRST_PUBLISHED, the result of `git log --diff-filter=A`) and keep that rule as it was.
+// A pair article is dated by its own text (publishedAt of its frontmatter), and the class of A45d holds for it the way it was written: a date is not earlier than the day the file first appeared
+// in this repo (the first commit that added it, Warsaw time, the mechanics of L9(з) in blog-articles.spec.ts), and not earlier than FIRST_PUBLISHED; the header date, datePublished and the
+// frontmatter agree (the test below). A pair text frozen on a day before it was committed is red here until the day of the push sets its dates.
+const ROOT_PATH = new URL('../', import.meta.url).pathname;
+/** The day (Warsaw) of the first commit that added the article file; '' when git has no such commit (no history, the file is not committed yet), as in L9(з). */
+function firstAdded(slug: string): string {
+  try {
+    const days = execFileSync('/usr/bin/git', ['log', '--diff-filter=A', '--date=format-local:%F', '--format=%cd', '--', `src/assets/content/blog/${slug}.mdx`], { cwd: ROOT_PATH, env: { ...process.env, TZ: 'Europe/Warsaw' } }).toString().trim().split('\n').filter(Boolean);
+    return days.at(-1) ?? '';
+  } catch { return ''; }
+}
 test('every post: the date in the header is the date in the structured data, and it is real', async () => {
   const posts = (await readdir(new URL('blog/', DIST), { withFileTypes: true })).filter((e) => e.isDirectory());
-  assert.ok(posts.length >= 10, `expected the 10 posts under dist/blog, found ${posts.length}`);
+  assert.ok(posts.length >= EN_ARTICLE_COUNT, `expected the ${EN_ARTICLE_COUNT} posts under dist/blog, found ${posts.length}`);
   for (const { name } of posts) {
     const body = await read(new URL(`blog/${name}/index.html`, DIST));
     const shown = body.match(/<time[^>]*datetime="([0-9-]+)"/)?.[1];
     const published = body.match(/"datePublished":\s*"([0-9-]+)"/)?.[1];
     const modified = body.match(/"dateModified":\s*"([0-9-]+)"/)?.[1];
-    assert.equal(shown, FIRST_PUBLISHED, `${name}: header date ${shown}`);
+    if (isEnPair(name)) {
+      assert.ok(shown !== undefined && shown >= FIRST_PUBLISHED, `${name}: header date ${shown} is before the first day of the repo (${FIRST_PUBLISHED})`);
+      const added = firstAdded(name);
+      if (added) assert.ok(shown! >= added, `${name}: header date ${shown} is before the day the file first appeared in this repo (${added})`);
+    } else assert.equal(shown, FIRST_PUBLISHED, `${name}: header date ${shown}`);
     assert.equal(published, shown, `${name}: datePublished ${published} ≠ header ${shown}`);
     assert.ok(modified && modified >= published!, `${name}: dateModified ${modified} before datePublished ${published}`);
   }
@@ -147,13 +165,21 @@ const metaTimes = (html: string): Array<{ datetime: string; text: string }> => {
   }));
 };
 
-test('every article header: exactly two <time>, the first is publication', async (t) => {
-  assert.equal(SLUGS.length, 10);
-  await t.test('two <time> in .blog-post__meta', async () => {
+// The header draws «Updated <date>» as a second <time> only when the article was changed after the day it was published (blog-post.component.ts: `p.updatedAt > p.publishedAt`): an article that is
+// published and last changed on the same day has one <time>. The rule is read from the component, so a change of it makes this guard say so; the number of <time> of an article follows from its file.
+const updatedLater = (slug: string): boolean => fm(slug).updatedAt > fm(slug).publishedAt;
+const COMPONENT = readFileSync(new URL('../src/app/pages/blog/blog-post.component.ts', import.meta.url), 'utf8');
+
+test('every article header: the first <time> is publication, a second one («Updated») only when the article was changed after the day it was published', async (t) => {
+  assert.equal(SLUGS.length, EN_ARTICLE_COUNT);
+  await t.test('the number of <time> in .blog-post__meta follows updatedAt > publishedAt', async () => {
+    assert.match(COMPONENT, /@if \(p\.updatedAt && p\.updatedAt > p\.publishedAt\)/, 'the rule of the component is not the one this guard reads');
+    assert.ok(SLUGS.some(updatedLater), 'no article was changed after its publication day: the second <time> is held by nothing');
     const bad: string[] = [];
     for (const slug of SLUGS) {
       const n = metaTimes(await read(new URL(`blog/${slug}/index.html`, DIST))).length;
-      if (n !== 2) bad.push(`${slug}: ${n} <time> in the header meta`);
+      const want = updatedLater(slug) ? 2 : 1;
+      if (n !== want) bad.push(`${slug}: ${n} <time> in the header meta, ${want} expected (published ${fm(slug).publishedAt}, updated ${fm(slug).updatedAt})`);
     }
     assert.deepEqual(bad, []);
   });
@@ -183,24 +209,28 @@ test('every article: dateModified and article:modified_time are updatedAt of the
   assert.deepEqual(bad, []);
 });
 
-test('every article header shows «Updated <date>» as the second <time>, the date the structured data states', async (t) => {
-  await t.test('the second <time> datetime = updatedAt = dateModified', async () => {
+test('every article header shows «Updated <date>» as the second <time> when it was changed after its publication day, the date the structured data states; the others state the same date in the structured data only', async (t) => {
+  await t.test('the second <time> datetime = updatedAt = dateModified (an article of one day: no second <time>, dateModified = updatedAt)', async () => {
     const bad: string[] = [];
     for (const slug of SLUGS) {
       const html = await read(new URL(`blog/${slug}/index.html`, DIST));
-      const second = metaTimes(html)[1];
+      const times = metaTimes(html);
       const modified = html.match(/"dateModified":\s*"([0-9-]+)"/)?.[1];
       const want = fm(slug).updatedAt;
-      if (second?.datetime !== want || modified !== want) bad.push(`${slug}: second <time> ${second?.datetime ?? '(none)'}, dateModified ${modified}, updatedAt ${want}`);
+      if (updatedLater(slug)) {
+        if (times[1]?.datetime !== want || modified !== want) bad.push(`${slug}: second <time> ${times[1]?.datetime ?? '(none)'}, dateModified ${modified}, updatedAt ${want}`);
+      } else if (times.length !== 1 || modified !== want) bad.push(`${slug}: ${times.length} <time>, dateModified ${modified}, updatedAt ${want} (an article of one day shows one <time>)`);
     }
     assert.deepEqual(bad, []);
   });
-  await t.test('its text is «Updated » + the medium date of updatedAt', async () => {
+  await t.test('its text is «Updated » + the medium date of updatedAt (an article of one day shows no «Updated»)', async () => {
     const bad: string[] = [];
     for (const slug of SLUGS) {
-      const second = metaTimes(await read(new URL(`blog/${slug}/index.html`, DIST)))[1];
-      const want = `Updated ${mediumDate(fm(slug).updatedAt)}`;
-      if (second?.text !== want) bad.push(`${slug}: «${second?.text ?? '(none)'}», want «${want}»`);
+      const times = metaTimes(await read(new URL(`blog/${slug}/index.html`, DIST)));
+      if (updatedLater(slug)) {
+        const want = `Updated ${mediumDate(fm(slug).updatedAt)}`;
+        if (times[1]?.text !== want) bad.push(`${slug}: «${times[1]?.text ?? '(none)'}», want «${want}»`);
+      } else if (times.some((x) => /Updated/.test(x.text))) bad.push(`${slug}: shows «Updated» although it was changed on its publication day`);
     }
     assert.deepEqual(bad, []);
   });

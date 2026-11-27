@@ -1,5 +1,6 @@
 import { SITE_URL, SITE_NAME, canonicalUrl } from './seo.service';
 import { HOME } from '../../pages/home/home.content';
+import { type Lang, blogPaths } from '../../lib/lang';
 
 type Json = Record<string, unknown>;
 
@@ -67,12 +68,20 @@ export function websiteLd(): Json {
   };
 }
 
+/** The number of a price as the page shows it, in plain digits: «€149» → «149», «€1,099» → «1099» (schema.org/price: no symbol, no grouping). */
+function priceDigits(shown: string): string {
+  return shown.replace(/[^\d.]/g, '');
+}
+
 /**
  * The one product node (`#software`). Every page that prints it (`/`, `/pricing`, `/for-ai-agents`) prints the same
  * `offers`: the four tiers of HOME.pricing.tiers, and `priceSpecification` with `unitCode: 'MON'` on the tiers that have a
  * period (the paid ones). `MON` = month, UN/CEFACT Recommendation 20. The three pages show the prices as visible text
- * («Starter €39 a month» in the FAQ answer of `/`, the tier cards of `/pricing`, the price line of `/for-ai-agents`);
+ * («Starter €149 a month» in the FAQ answer of `/`, the tier cards of `/pricing`, the price line of `/for-ai-agents`);
  * e2e/jsonld-contract.spec.ts J3 compares the three nodes with `offers` included, J5 holds the visible side (L12, C7).
+ *
+ * A price on the page is written with a thousands separator («€1,099», Enterprise, TY-PRICE-CUT); the markup says the number in plain digits (`"1099"`: no «€»,
+ * no separator — schema.org/price). No tier is a range: the page names one price per tier (founder 2026-11-25: «from 1099 не нужно — просто 1099»), so there is no `minPrice`.
  */
 export function softwareApplicationLd(): Json {
   return {
@@ -97,7 +106,7 @@ export function softwareApplicationLd(): Json {
     offers: HOME.pricing.tiers.map((tier) => ({
       '@type': 'Offer',
       name: tier.name,
-      price: tier.price.replace('€', ''),
+      price: priceDigits(tier.price),
       priceCurrency: 'EUR',
       url: canonicalUrl('/pricing'),
       availability: 'https://schema.org/InStock',
@@ -105,7 +114,7 @@ export function softwareApplicationLd(): Json {
         ? {
             priceSpecification: {
               '@type': 'UnitPriceSpecification',
-              price: tier.price.replace('€', ''),
+              price: priceDigits(tier.price),
               priceCurrency: 'EUR',
               unitCode: 'MON',
             },
@@ -139,7 +148,7 @@ export function articleLd(post: {
   category: string;
   tags: readonly string[] | string[];
   body?: string;
-}): Json {
+}, lang: Lang = 'en'): Json {
   const wordCount = post.body
     ? post.body.split(/\s+/).filter(Boolean).length
     : undefined;
@@ -151,25 +160,25 @@ export function articleLd(post: {
     image: post.ogImage ? `${SITE_URL}${post.ogImage}` : `${SITE_URL}/og-image.jpg`,
     datePublished: post.publishedAt,
     dateModified: post.updatedAt ?? post.publishedAt,
-    inLanguage: 'en',
+    inLanguage: lang,
     ...(wordCount !== undefined ? { wordCount } : {}),
     author: PERSON_ALEX_ISA,
     publisher: orgRef(),
-    mainEntityOfPage: canonicalUrl(`/blog/${post.slug}`),
+    mainEntityOfPage: canonicalUrl(`${blogPaths(lang).base}/${post.slug}`),
     articleSection: post.category,
     keywords: Array.isArray(post.tags) ? post.tags.join(', ') : '',
   };
 }
 
-export function blogLd(page: { name: string; description: string }): Json {
+export function blogLd(page: { name: string; description: string }, lang: Lang = 'en'): Json {
   return {
     '@context': 'https://schema.org',
     '@type': 'Blog',
-    '@id': `${canonicalUrl('/blog')}#blog`,
-    url: canonicalUrl('/blog'),
+    '@id': `${canonicalUrl(blogPaths(lang).hub)}#blog`,
+    url: canonicalUrl(blogPaths(lang).hub),
     name: page.name,
     description: page.description,
-    inLanguage: 'en',
+    inLanguage: lang,
     publisher: orgRef(),
   };
 }

@@ -43,6 +43,9 @@ for (const scheme of ['light', 'dark'] as const) {
         await expect(page.locator('main .tier__period')).toHaveCount(3);
         await expect(page.locator('main .tier__period')).toHaveText(['/ month', '/ month', '/ month']);
         await expect(page.locator('main article.tier').first().locator('.tier__period')).toHaveCount(0);
+        // TY-PRICE-CUT (founder 2026-11-25 ≈14:05, «FROM 1099 не нужно - просто 1099»): no card says or draws «from»; the Enterprise card reads «€1,099 / month», nothing before the price
+        await expect(page.locator('main .tier__from')).toHaveCount(0);
+        await expect(page.locator('main article.tier').last().locator('.tier__price')).toHaveText(/^\s*€1,099\s*\/ month\s*$/);
         await expect(page.locator('main')).toContainText(WHAT_COUNTS);
         await expect(page.locator('main')).toContainText(AFTER_LIMIT);
         await expect(page.locator('main a[href="/install"]').first()).toBeVisible();

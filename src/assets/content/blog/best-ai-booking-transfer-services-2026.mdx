@@ -2,7 +2,7 @@
 title: "AI booking widget for transfer services 2026"
 description: "What a chauffeur or airport-transfer company needs from online booking, and how dispatch platforms differ from a booking chat on its own site."
 publishedAt: "2026-05-21"
-updatedAt: "2026-11-15"
+updatedAt: "2026-11-25"
 author: "Alex Isa"
 category: "Comparison"
 tags: ["comparison", "transfer", "chauffeur", "taxi", "ai-booking"]
@@ -58,7 +58,7 @@ With a configuration that has the fields a transfer needs, Typelessity extracts 
 
 **Data:** service and database in the EU; OpenAI processes in the US under SCCs. You are the controller, we are your processor under a DPA. See [GDPR and an AI booking widget](/gdpr).
 
-**Pricing:** Four published tiers, each starting with the free pilot: Free Pilot €0 (up to 50 booking requests a month), Starter €39/mo, Pro €149/mo and Enterprise €399/mo (up to 6,000 booking requests a month, unlimited sites; a named contact is agreed by contract, on request; no availability SLA in the standard terms yet). You set it up yourself in the Webappski portal. See [Pricing](/pricing).
+**Pricing:** Four published tiers, each starting with the free pilot: Free Pilot €0 (up to 50 booking requests a month), Starter €149/mo, Pro €369/mo and Enterprise €1,099/mo (up to 6,000 booking requests a month, unlimited sites; a named contact is agreed by contract, on request; no availability SLA in the standard terms yet). You set it up yourself in the Webappski portal. See [Pricing](/pricing).
 
 **Weakness:** Typelessity is a younger entrant in the transfer category specifically. It does not include dispatch, billing, a driver app or fleet management — it is the customer-facing booking front end. For an operator with no dispatch system at all, it is the wrong starting point: start with a dispatch platform and add a booking chat later.
 
@@ -131,10 +131,14 @@ There is no public demo of a transfer setup yet; the TransEdge demo shows freigh
 
 ## What changed in this article
 
+> **Updated 2026-11-25 — what changed:** the Pricing line names the prices of the paid tiers now: Starter €149/mo, Pro €369/mo and Enterprise €1,099/mo (they were €39, €149 and €399). The free pilot, the limits and the number of sites are unchanged.
+
+> **Updated 2026-11-18 — what changed:** the older notes below now date the model they name ("as of 2026-09-25") instead of saying "currently": the conversation model has changed since. The text of the article is otherwise unchanged.
+
 > **Updated 2026-11-15 — what changed:** the article no longer fixes the number of model calls and no longer says that the review lists all the fields. One model call reads each message, and an extra call can run for a list fetched from the business's system; the visitor verifies the fields with inline editing. The linked article has a new title.
 
 > **Updated 2026-10-21 — what changed:** this list of changes now stands at the end of the article, not at its top, and the author's name in the header links to the About page. The preview picture of the article is the common picture of the site; it used to be the one of the comparison article. The text of the article is otherwise unchanged.
 
 > **Updated 2026-10-20 — what changed:** the vendor-by-vendor "Yes/No" rows are gone, because we had no source and no date for them; the tool types are named with examples, and dated vendor facts live in the comparison article. The Typelessity column says what the code does: places are taken as the customer wrote them, availability comes through your dispatch system's API if it has one, and the booking request goes by email or as JSON. We removed the address-lookup and local-time claims from Typelessity's side: the code does not do the first and we have not checked the second. There is no public transfer demo yet; the TransEdge demo shows freight pickups.
 
-> **Updated 2026-10-03 — what changed:** the Pricing line now lists the four published tiers (Free Pilot, Starter, Pro, Enterprise); it used to describe a pilot for a few first customers and a quote-only top tier. And enrichment is described as a call to your own endpoint, not as real-time availability. Earlier, on 2026-09-27: the claim that Typelessity converts better is gone — we have no measurement behind it — and the comparison with a clinic now uses a repair shop: health data is not permitted under the Typelessity DPA. On 2026-09-25: Typelessity's voice input is transcribed by OpenAI gpt-4o-mini-transcribe, not Whisper, and the conversation runs on OpenAI (currently gpt-5.4-mini). The latency line now says what it is: a one-second target, not a measurement.
+> **Updated 2026-10-03 — what changed:** the Pricing line now lists the four published tiers (Free Pilot, Starter, Pro, Enterprise); it used to describe a pilot for a few first customers and a quote-only top tier. And enrichment is described as a call to your own endpoint, not as real-time availability. Earlier, on 2026-09-27: the claim that Typelessity converts better is gone — we have no measurement behind it — and the comparison with a clinic now uses a repair shop: health data is not permitted under the Typelessity DPA. On 2026-09-25: Typelessity's voice input is transcribed by OpenAI gpt-4o-mini-transcribe, not Whisper, and the conversation runs on OpenAI (gpt-5.4-mini as of 2026-09-25). The latency line now says what it is: a one-second target, not a measurement.

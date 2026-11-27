@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { BLOG_POSTS } from '../src/app/lib/blog-manifest.generated';
+import { BLOG_POSTS_PL } from '../src/app/lib/blog-manifest.pl.generated';
 import { PRICING_LAST_UPDATED } from '../src/app/pages/pricing/pricing.content';
 import { PRIVACY_LAST_UPDATED } from '../src/app/pages/privacy/privacy.content';
 
@@ -34,7 +35,9 @@ const STATIC_PATHS: Url[] = [
   // L17 (2026-10-22): the language row of the demo and its tooltip, the Webappski strip after the demo (text by the visitor's source), the fallback font Montserrat Fallback.
   // TY-INSTALL (2026-10-27): the stat «2 lines of code» became «2 ways to set up the config»; the note above the code in the band; the line under «Get it free»; the feature line of the markup says the embed comes after the config.
   // TYL-NO-SETUP-FOR-YOU-COPY (2026-11-15): the stat «2 ways to set up the config» became «Config first»: you set it up, our team helps if you ask.
-  { path: '/', lastmod: '2026-11-15' },
+  // TYL-MODEL-LUNA-TEXT (2026-11-18): the faq answers and the mock config of the hero demo name the model the product runs on now.
+  // TY-PRICE-CUT (2026-11-25): the answer about the price names the four tiers: Free Pilot €0, Starter €149, Pro €369, Enterprise €1,099 a month (no «from»). Home page date fell behind by the commit c48fe98; raised again here (D7).
+  { path: '/', lastmod: '2026-11-27' },
   // TY-DEMO (2026-10-25): new — four made-up businesses and what a booking looks like on each (what the visitor says, what the widget asks, the request the business gets).
   // TY-INSTALL (2026-10-27): the strip says to set up the config first; the line under «Get it free».
   // TYL-DEMO-LIVE (2026-10-28): every scenario card carries the preview of its demo site and the button «Open the demo site».
@@ -46,24 +49,31 @@ const STATIC_PATHS: Url[] = [
   // TY-INSTALL (2026-10-27): the page starts with the config of the site (two ways, the form of /pricing, the note above the code); the description and the lines under «Get it free».
   // TY-F111 (2026-11-05): the owner's email is «New booking request from <brand>», a row is named by the field's label, Reply goes to the customer when the form has one email field.
   // TYL-NO-SETUP-FOR-YOU-COPY (2026-11-15): no «we set it up with you for free»: you set the config up, the card says «Need a hand setting up?» / «Ask our team»; the description and the form line follow.
-  { path: '/install', lastmod: '2026-11-15' },
+  // TYL fix-pass (2026-11-26, ad-law AL-1): the privacy notice of the question form names the controller by the NIP, not by a VAT number (the form is on this page and on /pricing; its file is in src/app/shared/, which the date rule D7 does not read, so the literal is raised by hand).
+  { path: '/install', lastmod: '2026-11-27' },
   // L11 (2026-10-20): the select of the question form is a short list of business types, and the SoftwareApplication markup says it adapts to any business.
   // L12 (2026-10-21): the page prints «Page last updated» with the date below; one source (pricing.content.ts) for the line and for this lastmod.
+  // TYL fix-pass (2026-11-26, ad-law AL-1): the notice of the question form names the controller by the NIP, not by a VAT number; PRICING_LAST_UPDATED moved with it.
   { path: '/pricing', lastmod: PRICING_LAST_UPDATED },
   // L12 (2026-10-21): the page no longer carries BreadcrumbList (no breadcrumb is shown).
   // TY-INSTALL (2026-10-27): the line under «Get it free» in the closing strip.
   { path: '/gdpr', lastmod: '2026-10-27' },
   // L13 (2026-10-21): new — the notice for a visitor of this website (legal L-2, G-3); a draft for the lawyer. The page prints «Page last updated <date>» with the same constant.
+  // TYL fix-pass (2026-11-26, ad-law AL-1): the controller line names the NIP, not a VAT number; PRIVACY_LAST_UPDATED moved with it.
   { path: '/privacy', lastmod: PRIVACY_LAST_UPDATED },
   // L11 (2026-10-20): the definition and the feature list say «any business that takes bookings»; one link fewer.
   // L12 (2026-10-21): no BreadcrumbList; the product node has its four offers; a price line in the list of resources.
   // TY-INSTALL (2026-10-27): the line about /install names the config first; the feature line of the markup.
   // TYL-F332-CLAIMS (2026-11-15): no «a single AI call»; the enrichment timeout line says that the lists a field loads itself are fixed at 10 s.
-  { path: '/for-ai-agents', lastmod: '2026-11-15' },
+  // TYL-MODEL-LUNA-TEXT (2026-11-18): extraction_model and the lead name the model the product runs on now.
+  // TY-PRICE-CUT (2026-11-25): the price line and the product node name Starter €149, Pro €369, Enterprise €1,099 a month (no «from»).
+  { path: '/for-ai-agents', lastmod: '2026-11-25' },
   // L14 (2026-10-21): the answers about retention, the DPA, the network of Vercel and OpenAI's 30 days were corrected.
   // TY-INSTALL (2026-10-27): the answer about setup starts with the config (yourself or with us); the line under «Get it free».
   // TYL-NO-SETUP-FOR-YOU-COPY (2026-11-15): the answer about setup says «ask our team», not «we set it up with you for free».
-  { path: '/faq', lastmod: '2026-11-15' },
+  // TYL-MODEL-LUNA-TEXT (2026-11-18): the answers about the model and about speed name the model the product runs on now.
+  // TY-PRICE-CUT (2026-11-25): the answers about the price name the four tiers: €0, €149, €369, €1,099 a month (no «from»).
+  { path: '/faq', lastmod: '2026-11-25' },
   // TYL-F332-CLAIMS (2026-11-15): «single-call extraction» became «whole-message extraction»; no «one AI call per turn».
   { path: '/about', lastmod: '2026-11-15' },
   // L9 (2026-10-20): the h1, the subtitle, the title and description of the list and its Blog markup changed.
@@ -71,7 +81,17 @@ const STATIC_PATHS: Url[] = [
   // TY-INSTALL (2026-10-27): the closing strip of an article carries the line under «Get it free» (the folder of the page holds the post component).
   // SEO24-TYL-2 (2026-10-28): the post component answers an unknown slug with the head of the 404 screen (the folder of the page holds the post component).
   // TYL-F332-CLAIMS (2026-11-15): the title and description of the architecture article (the card of the list) changed.
-  { path: '/blog', lastmod: '2026-11-15' },
+  // TYL-MODEL-LUNA-TEXT (2026-11-18): the tag badge of the architecture article names the model the product runs on now.
+  // TY-PL-SECTION (2026-11-25, C3a): the list and the article name their strings by key and draw their data, links and JSON-LD language from the language of the blog (no change on the page).
+  // TY-PL-SECTION (2026-11-26, C3b-2b): the article (`blog-post.component.ts`) names its twin in the other language: the switch in its head and the hreflang records, both from one list (an article that exists in both languages under one slug carries the switch and the three hreflang records in each language; an article with no twin carries neither).
+  // TYL pairs (2026-11-26): the list names the first pair article (Famulor, English). The date of the list is the day of that change, 2026-11-26, the date it already had: D7 reads the page folder and the seo.blog keys, which that change does not touch.
+  { path: '/blog', lastmod: '2026-11-27' },
+  // TY-PL-SECTION (2026-11-25): new — the Polish hub: the meaning of the home page in Polish (what it is, three steps, the four prices, the next step) and the list of the Polish articles.
+  // TY-PL-SECTION (2026-11-26, C3b-2b): D7 dates the hub by the blog folder too, and the article component changed (see /blog); the hub itself now names its English twin (hreflang).
+  // TYL fix-pass (2026-11-26, A1 + B2): the four prices of the hub are printed the Polish way («149 €», «1099 €») and the three paid ones say «netto» (the hub file and translations.pl.ts moved; the literal was already the day of the commit).
+  // TYL fix-pass (2026-11-26, A6): one word for the product and one for the account: «widżet» (not «widget») and «portal Webappski» (not «panel») in the strings of the hub (translations.pl.ts).
+  // TYL fix-pass (2026-11-26, A10): the title of the Polish article, which the hub lists as a card, no longer says «alternatywa do rezerwacji» (the article is dated by its own file: its updatedAt is not moved, it is not published yet).
+  { path: '/pl', lastmod: '2026-11-27' },
   // Only /legal/security is a page on this domain. The other legal documents live on
   // webappski.com and are 308-redirected there by vercel.json, so listing them here
   // would advertise redirects as indexable URLs — see src/app/discovery/legal-redirects.spec.ts.
@@ -86,6 +106,7 @@ export function lastmodForPost(post: { publishedAt: string; updatedAt?: string }
 
 const dynamicPaths = (): Url[] => [
   ...BLOG_POSTS.map((p): Url => ({ path: `/blog/${p.slug}`, lastmod: lastmodForPost(p) })),
+  ...BLOG_POSTS_PL.map((p): Url => ({ path: `/pl/blog/${p.slug}`, lastmod: lastmodForPost(p) })),
 ];
 
 function urlFor(path: string): string {
@@ -115,7 +136,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const browserDir = join(ROOT, 'dist', projectName, 'browser');
 
   const xml = buildSitemap();
-  const urlCount = STATIC_PATHS.length + BLOG_POSTS.length;
+  const urlCount = STATIC_PATHS.length + BLOG_POSTS.length + BLOG_POSTS_PL.length;
   writeFileSync(join(browserDir, 'sitemap.xml'), xml, 'utf8');
 
   console.log(`✓ sitemap: ${urlCount} URLs → ${browserDir.replace(ROOT, '')}/sitemap.xml`);

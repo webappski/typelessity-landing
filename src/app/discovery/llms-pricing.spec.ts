@@ -2,6 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { HOME } from '../pages/home/home.content';
+import { PRICING_FAQ, PRICING_PAGE } from '../pages/pricing/pricing.content';
+import { FAQ_GROUPS } from '../pages/faq/faq.content';
+import { TAX_LABEL_EN } from '../../../e2e/price-decision-2026-11-25';
 
 // Discovery files (llms.txt / llms-full.txt) are served verbatim from public/ and are
 // what AI crawlers read alongside the deployed JSON-LD schema. They must NOT drift from
@@ -43,4 +46,26 @@ test('llms files carry no 2-tier or pre-launch markers', () => {
       `${name} still describes Typelessity as not yet launched`,
     );
   }
+});
+
+// B2 (founder 2026-11-26, variant A): the English surfaces that print our prices say no «VAT», «net», «netto» next to them (the Polish pages say «netto»: the hub, and the Polish articles, which src/app/lib/price-labels.spec.ts holds).
+// The sources that feed them: the llms files, the cards and sentences of the home page, /pricing and its questions, /faq. The built pages and their JSON-LD are read by
+// e2e/price-decision.spec.ts with the same pattern.
+test('no English price surface carries a tax label: no VAT, net, gross, netto (B2)', () => {
+  const surfaces: Record<string, string> = {
+    'llms.txt': llms,
+    'llms-full.txt': llmsFull,
+    'home.content.ts': JSON.stringify(HOME),
+    'pricing.content.ts': JSON.stringify([PRICING_PAGE, PRICING_FAQ]),
+    'faq.content.ts': JSON.stringify(FAQ_GROUPS),
+  };
+  for (const [name, text] of Object.entries(surfaces)) {
+    assert.ok(text.length > 500, `${name}: the surface read is empty`);
+    assert.doesNotMatch(text, TAX_LABEL_EN, `${name} carries a tax label next to the prices`);
+  }
+  // self-check: the pattern catches the label in the forms a writer would use, and lets the plain price sentence through
+  for (const bad of ['All prices are net.', 'Prices exclude VAT', 'Starter €149 netto', 'net prices', 'Prices are exclusive of VAT', 'Preise inkl. НДС', 'excluding taxes'])
+    assert.match(bad, TAX_LABEL_EN, bad);
+  for (const ok of ['Starter €149 a month', 'Pro €369 a month, Enterprise €1,099 a month', 'an Internet connection', 'the network of Vercel'])
+    assert.doesNotMatch(ok, TAX_LABEL_EN, ok);
 });

@@ -1,0 +1,55 @@
+// ══════════════════════════════════════════════════════════════════════
+//  Polish hub /pl — the one block that is not in the list stylesheet (blog-list.component.scss, shared with the English /blog)
+// ══════════════════════════════════════════════════════════════════════
+// A2+B1 (founder 2026-11-26, «А — блок после цен»): the block «Wypróbuj Typelessity na Twojej stronie» of the end of a Polish article (blog-post.component.scss, `.blog-post__cta`),
+// the same rules and the same class names, copied here so that the stylesheet of the English /blog (and with it its build output) does not change. No new look: when the block of the
+// article changes, this copy changes with it.
+
+:host {
+  --measure-body: 680px;
+}
+
+.blog-post__cta {
+  max-width: var(--measure-body);
+  margin: 56px auto 40px;
+  padding: 44px 0 8px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 4vw, 36px);
+    letter-spacing: -0.02em;
+    margin: 0 0 24px;
+    color: var(--text-primary);
+  }
+
+  .how-cta__actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    // C1 (CRO 27.10): the line stands under «Get it free» — a line of its own under the row, between the buttons in a column.
+    > .vc-cta-note { order: 2; flex-basis: 100%; margin: 0; }
+    @media (max-width: 380px) {
+      flex-direction: column;
+      align-items: center;
+      > .vc-cta-note { order: 0; flex-basis: auto; }
+    }
+    // CRO H1 (26.11): the Polish label of the second button is long, so the two buttons wrap into two rows at about 560px and under, and the line (order 2) then stands under the SECOND button.
+    // The same column of C1, from 700px down, on the Polish pages only (the English labels fit one row): the line stands right under the orange button, the second button below it.
+    &:lang(pl) {
+      @media (max-width: 700px) {
+        flex-direction: column;
+        align-items: center;
+        > .vc-cta-note { order: 0; flex-basis: auto; }
+      }
+    }
+  }
+
+  @media (max-width: 700px) { margin-top: 40px; padding-top: 32px; }
+}
+
+@media print {
+  .blog-post__cta { display: none; }
+}

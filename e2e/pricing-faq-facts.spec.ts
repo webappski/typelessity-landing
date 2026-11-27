@@ -67,7 +67,7 @@ const plain = (s: string) => decode(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, 
 test('every tier card on /pricing says the price, the booking requests a month and the sites of the product', () => {
   for (const t of tiers()) {
     const c = plain(card('pricing/index.html', t.name));
-    assert.ok(new RegExp(`€${t.price}(?![\\d.,])`).test(c), `${t.name}: the card does not say €${t.price}`);
+    assert.ok(new RegExp(`€${fmt(t.price)}(?![\\d.,])`).test(c), `${t.name}: the card does not say €${fmt(t.price)}`);
     assert.ok(c.includes(`Up to ${fmt(t.calls)} booking requests a month`), `${t.name}: the card does not say «Up to ${fmt(t.calls)} booking requests a month»`);
     assert.ok(c.includes(sites(t.domains)), `${t.name}: the card does not say «${sites(t.domains)}»`);
     const raw = card('pricing/index.html', t.name);
@@ -84,21 +84,21 @@ test('no price or request count on /pricing and /faq is a number the product doe
   const bad: string[] = [];
   for (const rel of ['pricing/index.html', 'faq/index.html']) {
     const t = mainText(rel);
-    for (const m of t.matchAll(/€\s?(\d[\d,]*)/g)) if (!prices.has(m[1]!.replace(/,$/, ''))) bad.push(`${rel}: €${m[1]}`);
+    for (const m of t.matchAll(/€\s?(\d[\d,]*)/g)) if (!prices.has(m[1]!.replace(/,$/, '').replace(/,/g, ''))) bad.push(`${rel}: €${m[1]}`); // «€1,099» is the price 1099
     for (const m of t.matchAll(/(\d[\d,]*)\s+booking requests/g)) if (!counts.has(m[1]!)) bad.push(`${rel}: ${m[1]} booking requests`);
     for (const m of t.matchAll(/[Uu]p to (\d+) sites/g)) if (!sitesN.has(m[1]!)) bad.push(`${rel}: up to ${m[1]} sites`);
   }
   assert.deepEqual(bad, []);
 });
 
-test('the <title> and description of /pricing carry the lowest paid and the highest price of the product', () => {
+test('the <title> of /pricing carries the lowest paid price of the product and the description every price of it', () => {
   const ts = tiers();
   const paid = ts.filter((t) => t.price > 0).map((t) => t.price);
   const h = html('pricing/index.html');
   const title = decode(h.match(/<title>([^<]*)<\/title>/)?.[1] ?? '');
   const description = decode(h.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '');
-  assert.ok(title.includes(`€${Math.min(...paid)}–€${Math.max(...paid)}`), `the title of /pricing does not say €${Math.min(...paid)}–€${Math.max(...paid)}: ${title}`);
-  for (const t of ts) assert.ok(description.includes(`€${t.price}`), `the description of /pricing does not say €${t.price}`);
+  assert.ok(title.includes(`from €${fmt(Math.min(...paid))}`), `the title of /pricing does not say «from €${fmt(Math.min(...paid))}»: ${title}`); // TY-PRICE-CUT: the title names the floor, not the range
+  for (const t of ts) assert.ok(description.includes(`€${fmt(t.price)}`), `the description of /pricing does not say €${fmt(t.price)}`);
 });
 
 test('the languages /faq lists are the 25 locales of the product', () => {

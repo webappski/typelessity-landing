@@ -25,7 +25,7 @@ const PRICING = {
   title: 'Simple, Transparent Pricing',
   sub: 'Choose the plan that fits your business needs.',
   // The numbers are the product's (packages/api/src/lib/developer-tiers.ts: 50/500/2000/6000 booking requests a month,
-  // 1/5/10/unlimited sites, 0/39/149/399 €); e2e/pricing-faq-facts.spec.ts reads that file and compares. `period` is
+  // 1/5/10/unlimited sites, 0/149/369/1099 €); e2e/pricing-faq-facts.spec.ts reads that file and compares. `period` is
   // drawn on /pricing only; the home page draws the pilot plaque (50 and the Starter price come from here) and no tier grid (L4, D9).
   tiers: [
     {
@@ -41,7 +41,7 @@ const PRICING = {
       cta: 'Start free pilot', slug: 'free-pilot',
     },
     {
-      name: 'Starter', price: '€39', period: '/ month', sub: 'Perfect for small businesses.',
+      name: 'Starter', price: '€149', period: '/ month', sub: 'Perfect for small businesses.',
       comingSoon: false,
       bullets: [
         'Up to 500 booking requests a month',
@@ -52,7 +52,7 @@ const PRICING = {
       cta: 'Start with the free pilot', slug: 'starter',
     },
     {
-      name: 'Pro', price: '€149', period: '/ month', sub: 'For growing companies with higher volume.',
+      name: 'Pro', price: '€369', period: '/ month', sub: 'For growing companies with higher volume.',
       comingSoon: false,
       bullets: [
         'Up to 2,000 booking requests a month',
@@ -63,7 +63,7 @@ const PRICING = {
       cta: 'Start with the free pilot', slug: 'pro',
     },
     {
-      name: 'Enterprise', price: '€399', period: '/ month', sub: 'For large organizations with high volume and contract terms.',
+      name: 'Enterprise', price: '€1,099', period: '/ month', sub: 'For large organizations with high volume and contract terms.',
       comingSoon: false,
       bullets: [
         'Up to 6,000 booking requests a month',
