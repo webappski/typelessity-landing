@@ -423,11 +423,18 @@ test.describe('B2 the show', () => {
     test(`(e) ${width} px: after the request of «table» is sent, the show moves on to «${next}»${width <= 720 ? ' — the hidden Freight is skipped' : ''}`, async ({ page }) => {
       await openHome(page, { width, height: 900 });
       await play(page, 'ready', ready, 30_000);
-      // the show plays only while the stage is in the window (threshold 0.2); a click that scrolls the tab to the foot of a 900 px window leaves the stage out of it
-      await page.evaluate(() => document.querySelector('[data-ty-demo]')!.scrollIntoView({ block: 'start' }));
+      // The show plays only while the stage is in the window (threshold 0.2): a pick made while the stage is out of it mounts nothing until the stage comes back, and a mount made just
+      // before the stage leaves it is stopped (demo-controller.ts play() and the observer). The page scrolls SMOOTHLY (typography.scss: html { scroll-behavior: smooth }), so a plain
+      // scrollIntoView is still moving when stageSettled answers, and it ends with the row of tabs under the sticky header: the click is refused by <app-header> («intercepts pointer
+      // events», the trace of the red run), Playwright scrolls the page on its own to find a free point and the page rests with less than 20 % of the stage in the window (on a busy
+      // machine, 2 of 24 runs: «table: success: not reached in 110000 ms of clock», the widget still the salon one or the table one that was stopped; the same header as FL-56/FL-101).
+      // So: the scroll is instant, the tab is cleared of the header before the click (as for a card of the show), and the click is held to its result at once.
+      await page.evaluate(() => document.querySelector('[data-ty-demo]')!.scrollIntoView({ block: 'start', behavior: 'instant' }));
       await stageSettled(page, true);
-      await tab(page, 'table').click();
       const { script } = await demo();
+      await clearOfHeader(tab(page, 'table'));
+      await tab(page, 'table').click();
+      await expect.poll(async () => (await snap(page)).configId, { message: 'the click on the tab reached the controller with the stage in the window: the widget is the one of «table» at once', timeout: 5_000 }).toBe(`${script.CONFIG_ID_PREFIX}table`);
       const t = await play(page, 'table: success', (s) => reachedSuccess(s) && s.configId === `${script.CONFIG_ID_PREFIX}table`, 110_000);
       expect(t.last.configId, 'the business that played is «table»').toBe(`${script.CONFIG_ID_PREFIX}table`);
       expect(await tab(page, 'freight').evaluate((e) => e.getClientRects().length > 0), 'Freight is drawn at 1440 only').toBe(width > 720);
