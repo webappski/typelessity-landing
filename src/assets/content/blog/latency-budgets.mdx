@@ -2,7 +2,7 @@
 title: "A one-second latency target for AI booking"
 description: "How Typelessity plans a one-second booking turn: model call, enrichment, render. A target, not a measurement: what is built and what is not."
 publishedAt: "2026-05-21"
-updatedAt: "2026-11-18"
+updatedAt: "2026-11-27"
 author: "Alex Isa"
 category: "Engineering"
 tags: ["performance", "latency", "architecture", "gpt-6-luna"]
@@ -110,7 +110,7 @@ For the whole-message extraction architecture, see [Replacing a booking form wit
 
 ## What changed in this article
 
-> **Updated 2026-11-18 — what changed:** the article names the model the conversation runs on now, OpenAI gpt-6-luna, a newer model than the one it named before; the older notes below now date the model they name ("as of 2026-09-25"). The figures in the budget table are still targets, not measurements.
+> **Updated 2026-11-27 — what changed:** the article names the model the conversation runs on now, OpenAI gpt-6-luna, a newer model than the one it named before; the older notes below now date the model they name ("as of 2026-09-25"). The figures in the budget table are still targets, not measurements.
 
 > **Updated 2026-11-15 — what changed:** the article no longer says that the call count is fixed. One model call reads each message; an extra call can run when the visitor names a choice with no exact match in a list fetched from the business's system, or when such a list comes back empty. The latency of those turns is still not measured.
 

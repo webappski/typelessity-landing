@@ -2,7 +2,7 @@
 title: "Replacing a booking form with one sentence"
 description: "One model call reads the customer's whole sentence and fills the details it states; the chat asks for the rest. When an extra call runs, and the limits."
 publishedAt: "2026-05-21"
-updatedAt: "2026-11-18"
+updatedAt: "2026-11-27"
 author: "Alex Isa"
 category: "Engineering"
 tags: ["architecture", "gpt-6-luna", "conversion"]
@@ -106,7 +106,7 @@ For the full architecture, see [How it works](/how-it-works). For latency, see [
 
 ## What changed in this article
 
-> **Updated 2026-11-18 — what changed:** the article names the model the conversation runs on now, OpenAI gpt-6-luna, a newer model than the one it named before; the older notes below now date the model they name ("as of 2026-09-25"). Nothing else changed.
+> **Updated 2026-11-27 — what changed:** the article names the model the conversation runs on now, OpenAI gpt-6-luna, a newer model than the one it named before; the older notes below now date the model they name ("as of 2026-09-25"). Nothing else changed.
 
 > **Updated 2026-11-15 — what changed:** the title and the body no longer give a fixed number of model calls. One model call reads each message; an extra call can run when the visitor names a choice that has no exact match in a list fetched from your system, or when such a list comes back empty (the new section lists the cases). The old name of the architecture is replaced by "whole-message extraction", and the review step is described as the visitor verifying the fields with inline editing. The URL is unchanged.
 

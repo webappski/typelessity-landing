@@ -67,13 +67,13 @@ const STATIC_PATHS: Url[] = [
   // TYL-F332-CLAIMS (2026-11-15): no «a single AI call»; the enrichment timeout line says that the lists a field loads itself are fixed at 10 s.
   // TYL-MODEL-LUNA-TEXT (2026-11-18): extraction_model and the lead name the model the product runs on now.
   // TY-PRICE-CUT (2026-11-25): the price line and the product node name Starter €149, Pro €369, Enterprise €1,099 a month (no «from»).
-  { path: '/for-ai-agents', lastmod: '2026-11-25' },
+  { path: '/for-ai-agents', lastmod: '2026-11-27' },
   // L14 (2026-10-21): the answers about retention, the DPA, the network of Vercel and OpenAI's 30 days were corrected.
   // TY-INSTALL (2026-10-27): the answer about setup starts with the config (yourself or with us); the line under «Get it free».
   // TYL-NO-SETUP-FOR-YOU-COPY (2026-11-15): the answer about setup says «ask our team», not «we set it up with you for free».
   // TYL-MODEL-LUNA-TEXT (2026-11-18): the answers about the model and about speed name the model the product runs on now.
   // TY-PRICE-CUT (2026-11-25): the answers about the price name the four tiers: €0, €149, €369, €1,099 a month (no «from»).
-  { path: '/faq', lastmod: '2026-11-25' },
+  { path: '/faq', lastmod: '2026-11-27' },
   // TYL-F332-CLAIMS (2026-11-15): «single-call extraction» became «whole-message extraction»; no «one AI call per turn».
   { path: '/about', lastmod: '2026-11-15' },
   // L9 (2026-10-20): the h1, the subtitle, the title and description of the list and its Blog markup changed.
