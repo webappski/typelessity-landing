@@ -6,15 +6,15 @@ import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import matter from 'gray-matter';
 import { loadRoutes, matching, respond } from './vercel-effective';
-import { EN_ARTICLE_COUNT, isEnPair } from './comparison-pairs';
+import { EN_ARTICLE_COUNT, EN_SLUGS_ALL, L9_SLUGS } from './comparison-pairs';
 
 // A45d (c8 2026-09-25/27, founder: «decide by best practice»).
 //  - what-we-got-wrong (a history of «three GTM pivots» that predates the repo) and
 //    forms-vs-conversation-study (a «study» with no study behind it) are taken down: no page,
 //    no sitemap URL, no link to them; each old URL answered 301 → /blog; since L13 (C11, seo-lead page audit F-17) it answers
 //    410 (vercel.json — there is no local Vercel, so the rule is read as the platform's own library reads it, not requested).
-//  - Every post is dated the day it first appeared in this repo, 2026-05-21 (`git log
-//    --diff-filter=A`); the older dates were earlier than the product. Google Search Central,
+//  - A post is dated no earlier than the day it first appeared in this repo (`git log
+//    --diff-filter=A`; the ten posts of the first day keep 2026-05-21); the older dates were earlier than the product. Google Search Central,
 //    «publication dates»: the visible date and the date in structured data must match, and a
 //    date must be a real one — so datePublished equals the <time> in the header, and
 //    dateModified is never earlier than it.
@@ -97,7 +97,7 @@ test('the article gdpr-compliance became /gdpr: no page, no sitemap URL, no link
 });
 
 // TYL pairs (2026-11-26): the ten articles of L9 were all dated the day they first appeared in this repo (FIRST_PUBLISHED, the result of `git log --diff-filter=A`) and keep that rule as it was.
-// A pair article is dated by its own text (publishedAt of its frontmatter), and the class of A45d holds for it the way it was written: a date is not earlier than the day the file first appeared
+// Every article that came later (a pair, the article of the comparison video of 03.12: all that is not one of the ten) is dated by its own text (publishedAt of its frontmatter), and the class of A45d holds for it the way it was written: a date is not earlier than the day the file first appeared
 // in this repo (the first commit that added it, Warsaw time, the mechanics of L9(з) in blog-articles.spec.ts), and not earlier than FIRST_PUBLISHED; the header date, datePublished and the
 // frontmatter agree (the test below). A pair text frozen on a day before it was committed is red here until the day of the push sets its dates.
 const ROOT_PATH = new URL('../', import.meta.url).pathname;
@@ -111,12 +111,13 @@ function firstAdded(slug: string): string {
 test('every post: the date in the header is the date in the structured data, and it is real', async () => {
   const posts = (await readdir(new URL('blog/', DIST), { withFileTypes: true })).filter((e) => e.isDirectory());
   assert.ok(posts.length >= EN_ARTICLE_COUNT, `expected the ${EN_ARTICLE_COUNT} posts under dist/blog, found ${posts.length}`);
+  assert.deepEqual(posts.map((e) => e.name).sort(), [...EN_SLUGS_ALL].sort(), 'dist/blog and the list of the English articles (e2e/comparison-pairs.ts) differ');
   for (const { name } of posts) {
     const body = await read(new URL(`blog/${name}/index.html`, DIST));
     const shown = body.match(/<time[^>]*datetime="([0-9-]+)"/)?.[1];
     const published = body.match(/"datePublished":\s*"([0-9-]+)"/)?.[1];
     const modified = body.match(/"dateModified":\s*"([0-9-]+)"/)?.[1];
-    if (isEnPair(name)) {
+    if (!L9_SLUGS.includes(name)) {
       assert.ok(shown !== undefined && shown >= FIRST_PUBLISHED, `${name}: header date ${shown} is before the first day of the repo (${FIRST_PUBLISHED})`);
       const added = firstAdded(name);
       if (added) assert.ok(shown! >= added, `${name}: header date ${shown} is before the day the file first appeared in this repo (${added})`);

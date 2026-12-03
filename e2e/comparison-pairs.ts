@@ -188,8 +188,14 @@ export const COMPARISON_PAIRS: readonly ComparisonPair[] = [
   },
 ];
 
-/** The English articles that are not pairs: the nine-tool comparison of A11 and the nine older ones (the ten of card L9), and the article of the comparison video (03.12). A pair is counted on top of them. */
-export const BASE_EN_ARTICLES = 11;
+/** The ten articles of card L9: all first appeared in this repo on the same day, 2026-05-21, and are dated that day (e2e/blog-dates-and-retired-posts.spec.ts). Every other article is dated by its own text. */
+export const L9_SLUGS: readonly string[] = [
+  'best-ai-booking-widgets-2026', 'best-ai-booking-beauty-salons-2026', 'best-ai-booking-transfer-services-2026', 'pricing-ai-products', 'latency-budgets',
+  'designing-for-ai-agents', 'whisper-vs-webspeech', '25-languages-one-prompt', 'single-gpt-call', 'cascade-corrections',
+];
+/** The English articles that are not pairs: the ten of card L9 (the nine-tool comparison of A11 is one of them) and the article of the comparison video (03.12). A pair is counted on top of them. */
+export const BASE_EN_SLUGS: readonly string[] = [...L9_SLUGS, 'which-booking-widget-for-your-website-2026'];
+export const BASE_EN_ARTICLES = BASE_EN_SLUGS.length;
 /** The Polish articles that are not pairs: the Polish text of the nine-tool comparison. */
 export const BASE_PL_ARTICLES = 1;
 
@@ -219,10 +225,10 @@ export const BOTH_PAIRS: readonly ComparisonPair[] = COMPARISON_PAIRS.filter((p)
 export const POLISH_ONLY_PAIRS: readonly ComparisonPair[] = COMPARISON_PAIRS.filter((p) => p.hasPl && !p.hasEn);
 
 /** The English and Polish article files the site must hold: the base plus the pairs of the language. */
+export const EN_SLUGS_ALL: readonly string[] = [...BASE_EN_SLUGS, ...EN_PAIRS.map((p) => p.slug)];
 export const EN_ARTICLE_COUNT = BASE_EN_ARTICLES + EN_PAIRS.length;
 export const PL_ARTICLE_COUNT = BASE_PL_ARTICLES + PL_PAIRS.length;
 
-export const isEnPair = (slug: string): boolean => EN_PAIRS.some((p) => p.slug === slug);
 
 /**
  * Every vendor name that any guard of the landing knows: the nine tools of the A11 comparison, the vendors of the older comparison, the vendors the fit rules of llms.txt point to.

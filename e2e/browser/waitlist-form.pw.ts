@@ -12,15 +12,51 @@ import { CONTRAST_ENGINE } from './contrast-engine';
 // The industry the tests pick is one the select offers (L11: the list lives in waitlist-request.ts; the site has no industry pages).
 const INDUSTRY = { slug: BUSINESS_TYPES[0].value };
 
+// The two things a press waits for (batch run 03.12, the «seven values» test red with a filled form, Send in focus, no request and no message).
+// 1. Hydration. The form of the server's HTML is filled in by Angular when its script has run: what is typed before that is written over with the empty model.
+//    Event replay takes the `jsaction` mark off the form when the page is hydrated.
+// 2. A control that stands still. The site scrolls smoothly (html { scroll-behavior: smooth }). When the first try of a click finds the control moving,
+//    Playwright retries by scrolling it into view another way; that scroll is smooth too and is not waited for, so the point goes stale, the button leaves
+//    before mouseup and the browser gives the click to the form, not to the button: no submit. What moved the button on the first try: check() leaves the
+//    cursor on the box, Send is then brought under that cursor and `:hover` lifts it (translateY, a 0.15s transition). So the cursor is parked outside the
+//    form, the control is brought into view at once, and the press waits until neither the page nor the control's own box moves.
+async function openForm(page: Page, path = '/pricing') {
+  await page.goto(path);
+  await expect(page.locator('form.cf')).toHaveCount(1);
+  await expect(page.locator('form.cf')).not.toHaveAttribute('jsaction', /.*/);
+}
+
+async function atRest(page: Page, selector: string) {
+  const control = page.locator(selector);
+  await expect(control).toBeEnabled();
+  await page.mouse.move(0, 0);
+  await control.evaluate(async (el) => {
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const place = () => { const r = el.getBoundingClientRect(); return `${scrollY} ${r.x} ${r.y} ${r.width} ${r.height}`; };
+    for (let still = 0, last = place(); still < 5;) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const now = place();
+      if (now === last) still++;
+      else { still = 0; last = now; }
+    }
+  });
+  return control;
+}
+
+const CONSENT = 'input[name=consent]';
+const SEND = '.cf button[type=submit]';
+const tickConsent = async (page: Page) => (await atRest(page, CONSENT)).check();
+const pressSend = async (page: Page, selector = SEND) => (await atRest(page, selector)).click();
+
 async function fillAndSubmit(page: Page) {
-  await page.goto('/pricing');
+  await openForm(page);
   await page.fill('#cf-email', 'owner@clinic.example');
   await page.fill('#cf-website', 'https://clinic.example');
   await page.selectOption('#cf-plan', 'pro');
   await page.selectOption('#cf-industry', INDUSTRY.slug);
   await page.fill('#cf-message', 'Two locations, about 300 bookings a month.');
-  await page.check('input[name=consent]');
-  await page.click('.cf button[type=submit]');
+  await tickConsent(page);
+  await pressSend(page);
 }
 
 // TY-INSTALL (founder 26.10): /install carries the same form as /pricing («Questions before you start?»), the way «with us, for free» to the
@@ -31,13 +67,13 @@ test('the form of /install posts to /api/contact the way the form of /pricing do
     posts.push(route.request().postDataJSON());
     await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
   });
-  await page.goto('/install');
+  await openForm(page, '/install');
   await expect(page.locator('#setup-with-us form.cf')).toHaveCount(1);
   await page.fill('#cf-email', 'owner@salon.example');
   await page.fill('#cf-website', 'https://salon.example');
   await page.fill('#cf-message', 'Hair salon, bookings by phone today. Please set up the config with us.');
-  await page.check('input[name=consent]');
-  await page.click('#setup-with-us .cf button[type=submit]');
+  await tickConsent(page);
+  await pressSend(page, '#setup-with-us .cf button[type=submit]');
   await expect(page.locator('.cf__success')).toContainText('Thanks — we’ll reply by email.');
   expect(posts).toHaveLength(1);
   expect(posts[0]).toMatchObject({ email: 'owner@salon.example', consent: true, plan: '', type: 'waitlist_request' });
@@ -52,7 +88,7 @@ test('the send button stays off and nothing is posted until the consent box is t
     posts.push(route.request().postDataJSON());
     await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
   });
-  await page.goto('/pricing');
+  await openForm(page);
   await page.fill('#cf-email', 'owner@clinic.example');
   const send = page.locator('.cf button[type=submit]');
   await expect(page.locator('input[name=consent]')).not.toBeChecked();
@@ -63,9 +99,9 @@ test('the send button stays off and nothing is posted until the consent box is t
   await page.waitForTimeout(300);
   expect(posts, 'a request left without the consent box ticked').toHaveLength(0);
 
-  await page.check('input[name=consent]');
+  await tickConsent(page);
   await expect(send).toBeEnabled();
-  await send.click();
+  await pressSend(page);
   await expect(page.locator('.cf__success')).toBeVisible();
   expect(posts).toHaveLength(1);
   expect(posts[0]).toMatchObject({ email: 'owner@clinic.example', consent: true, plan: '', type: 'waitlist_request' });
@@ -80,7 +116,7 @@ test('an email that is not an address is stopped at the field: the reason shows,
     posts.push(route.request().postDataJSON());
     await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
   });
-  await page.goto('/pricing');
+  await openForm(page);
   const email = page.locator('#cf-email');
   const error = page.locator('#cf-email-error');
   const send = page.locator('.cf button[type=submit]');
@@ -97,7 +133,7 @@ test('an email that is not an address is stopped at the field: the reason shows,
   await expect(email).toHaveAttribute('pattern', EMAIL_PATTERN);
   for (const wrong of ['abc', 'abc@def', 'a\tb@c.co', 'a\u00a0b@c.co', 'a@b.c\u2028d']) {
     await email.fill(wrong);
-    await page.check('input[name=consent]'); // the focus leaves the field
+    await tickConsent(page); // the focus leaves the field
     await expect(error).toBeVisible();
     // GOV.UK error message: the sentence says what the format is, and a screen reader hears «Error:» before it (a visually hidden span).
     await expect(error).toHaveText('Error: Enter an email address in the correct format, like name@example.com');
@@ -112,16 +148,16 @@ test('an email that is not an address is stopped at the field: the reason shows,
     await page.press('#cf-email', 'Enter');
     await page.waitForTimeout(200);
     expect(posts, `a request left with «${wrong}» as the address`).toHaveLength(0);
-    await page.uncheck('input[name=consent]');
+    await (await atRest(page, CONSENT)).uncheck();
   }
 
   await email.fill('owner@clinic.example');
-  await page.check('input[name=consent]');
+  await tickConsent(page);
   await expect(error, 'the error goes as soon as the address is right').toHaveCount(0);
   await expect(email).not.toHaveAttribute('aria-invalid', /.*/);
   await expect(email).not.toHaveAttribute('aria-describedby', /.*/);
   await expect(send).toBeEnabled();
-  await send.click();
+  await pressSend(page);
   await expect(page.locator('.cf__success')).toBeVisible();
   expect(posts).toHaveLength(1);
   expect(posts[0]).toMatchObject({ email: 'owner@clinic.example', consent: true });
@@ -147,13 +183,13 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 test('a visitor with only a question needs no plan, and unticking the box switches the button off again', async ({ page }) => {
-  await page.goto('/pricing');
+  await openForm(page);
   await expect(page.locator('#cf-plan')).not.toHaveAttribute('required', /.*/);
   await expect(page.locator('label[for=cf-plan]')).not.toContainText('*');
   await page.fill('#cf-email', 'owner@clinic.example');
-  await page.check('input[name=consent]');
+  await tickConsent(page);
   await expect(page.locator('.cf button[type=submit]')).toBeEnabled();
-  await page.uncheck('input[name=consent]');
+  await (await atRest(page, CONSENT)).uncheck();
   await expect(page.locator('.cf button[type=submit]')).toBeDisabled();
 });
 
@@ -236,26 +272,26 @@ async function submitThroughRealHandler(page: Page, value: string, sent: string[
       if (saved === undefined) delete process.env['RESEND_API_KEY']; else process.env['RESEND_API_KEY'] = saved;
     }
   });
-  await page.goto('/pricing');
+  await openForm(page);
   await page.evaluate((v) => {
     const select = document.querySelector('#cf-industry') as HTMLSelectElement;
     if (![...select.options].some((o) => o.value === v)) select.append(new Option(v, v));
   }, value);
   await page.fill('#cf-email', 'owner@clinic.example');
   await page.selectOption('#cf-industry', value);
-  await page.check('input[name=consent]');
-  await page.click('.cf button[type=submit]');
+  await tickConsent(page);
+  await pressSend(page);
 }
 
 test('the seven values the select had before L11 are still choices, and the body posted carries each one', async ({ page }) => {
   const posted: string[] = [];
   await page.route('**/api/contact', (route) => { posted.push(String(JSON.parse(route.request().postData() ?? '{}').industry)); return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
   for (const value of SEVEN_SLUGS) {
-    await page.goto('/pricing');
+    await openForm(page);
     await page.fill('#cf-email', 'owner@clinic.example');
     await page.selectOption('#cf-industry', value);
-    await page.check('input[name=consent]');
-    await page.click('.cf button[type=submit]');
+    await tickConsent(page);
+    await pressSend(page);
     await expect(page.locator('.cf__success')).toBeVisible();
   }
   expect(posted).toEqual(SEVEN_SLUGS);

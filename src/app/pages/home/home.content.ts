@@ -162,7 +162,8 @@ export const HOME = {
     h2Grad: 'put on your website?',
     lead: 'Four kinds of booking tools, then three AI booking chats given the same kind of request.',
     note: 'Promotional video by Typelessity (made by Webappski), one of the three chats compared.',
-    privacy: 'Pressing play loads the player from YouTube (Google): see our ',
+    // ad-law P4 (founder 03.12 ≈14:0x, «replace»): the press is the consent, so the line under the player says so before the press — what Google gets, and that it may store data
+    privacy: "By pressing play you agree to load YouTube's player: Google then gets your IP address and may store data in your browser. See our ",
     privacyLink: 'privacy notice',
     watch: 'Watch on YouTube →',
     // founder 03.12: the second link of the row, to the article about the video

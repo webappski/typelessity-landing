@@ -1,19 +1,14 @@
 import { test, expect } from './fixtures';
-import { EN_PAIRS } from '../comparison-pairs';
+import { EN_SLUGS_ALL } from '../comparison-pairs';
 
 // L9 (2026-10-20): the twelve frames of the card each have their statement here (R59, R69 rev. 3), so the test holds what the eye would:
-//   /blog                  390/1440 × light/dark — the h1 of the card, the ten articles and the English pair articles linked inside <main>, nothing wider than the window;
+//   /blog                  390/1440 × light/dark — the h1 of the card, every English article of e2e/comparison-pairs.ts linked inside <main> (the ten of L9, the article of the
+//                          comparison video, the English pairs), nothing wider than the window;
 //   comparison             390/1440 × light/dark — (A11, 2026-11-26: four tables since the resync of the ten-tool text) the legend of the dashes stands right under each of the three
 //                          vendor tables and the note on credits under the fourth, each table fits the column (it scrolls inside its own box at 390 rather than widening the page);
 //   salon, transfer        390 × light/dark      — the table has three columns, the transfer article ends with the line about the demo.
 // Contrast of the texts is measured by gray-text-contrast.pw.ts, overflow at 320/390 on every page by width-overflow.pw.ts.
 
-// the ten articles of L9, then one for each English pair of e2e/comparison-pairs.ts
-const SLUGS = [
-  'best-ai-booking-widgets-2026', 'best-ai-booking-beauty-salons-2026', 'best-ai-booking-transfer-services-2026', 'pricing-ai-products',
-  'latency-budgets', 'designing-for-ai-agents', 'whisper-vs-webspeech', '25-languages-one-prompt', 'single-gpt-call', 'cascade-corrections',
-  ...EN_PAIRS.map((p) => p.slug),
-];
 const noWiderThanWindow = async (page: import('./fixtures').Page) => {
   const { scrollWidth, clientWidth } = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
   expect(scrollWidth, 'the page is wider than the window').toBeLessThanOrEqual(clientWidth);
@@ -26,13 +21,13 @@ for (const scheme of ['light', 'dark'] as const) {
   test.describe(`${scheme} theme`, () => {
     test.use({ colorScheme: scheme });
     for (const width of [390, 1440]) {
-      test(`[after-blog-list-${width}-${scheme}] /blog has the h1 of the card and links the ten articles and the English pairs`, async ({ page }) => {
+      test(`[after-blog-list-${width}-${scheme}] /blog has the h1 of the card and links every English article of the list`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto('/blog', { waitUntil: 'networkidle' });
         await expect(page.locator('h1')).toHaveText('AI booking guides and comparisons');
         await expect(page.locator('.blog-hero__sub')).toHaveText('Articles on booking by chat: how the engine works, how the pilot is priced, and how booking tools differ.');
         const hrefs = await page.locator('main a[href^="/blog/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-        expect([...new Set(hrefs)].sort()).toEqual(SLUGS.map((s) => `/blog/${s}`).sort());
+        expect([...new Set(hrefs)].sort()).toEqual(EN_SLUGS_ALL.map((s) => `/blog/${s}`).sort());
         await noWiderThanWindow(page);
         await shot(page, `after-blog-list-${width}-${scheme}`);
       });

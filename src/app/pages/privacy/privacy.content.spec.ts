@@ -46,7 +46,8 @@ test('the legal round: the host and the fonts, the log period, the right to obje
   const body = flat(PRIVACY.body);
   for (const part of [
     'sends no request to Google Fonts', // F-1
-    'does not let your browser fetch fonts or stylesheets from Google',
+    'does not let its pages or the demo fetch fonts or stylesheets from Google', // ad-law P2 (03.12): the policy of this site does not apply to the frame of the player
+    'so typelessity.com itself sends no request to Google Fonts', 'The YouTube player, once you press play, is YouTube\'s own page in a frame', 'it may load its typeface from Google',
     'kept for no longer than one day', // F-2 (the longest plan of the two the docs name: Hobby 1 hour, Pro 1 day)
     'only as long as it needs them for those purposes',
     'Your right to object', 'on grounds relating to your particular situation (GDPR Art. 21(1))', // F-3
@@ -117,14 +118,15 @@ test('what the notice says about the strip is true of its code: it reads referre
   for (const l of links) assert.match(l, /rel="noopener noreferrer"/, `a link of the strip without noreferrer: ${l.slice(0, 80)}`);
 });
 
-// TYL-VIDEO-COMPARE: the paragraph about the video on the home page (owner.md §3). Decided words, written here as the card wrote them.
-const VIDEO_PARAGRAPH = '**The video on the home page.** The home page shows our video from YouTube. Until you press play, the page shows a picture stored on this site, and your browser sends nothing to YouTube or Google. When you press play, your browser loads YouTube\'s embedded player from www.youtube-nocookie.com (YouTube\'s Privacy Enhanced Mode) and sends Google your IP address, your browser details and the address of this site (typelessity.com). This site uses YouTube API Services. YouTube\'s developer policies say that the player shares some basic user data with YouTube when it loads, and Google may store or read information in your browser. Google says that in this mode the view is not used to personalize your YouTube experience or the advertising shown to you outside this site, and that any ads served in the player are non-personalized. For users in the European Economic Area or Switzerland, Google names Google Ireland Limited as the controller; Google LLC (United States) states that it is certified under the EU-US Data Privacy Framework, and Google relies on Standard Contractual Clauses where no adequacy decision covers a transfer. What Google collects and how long it keeps it is set out in the [Google Privacy Policy](https://policies.google.com/privacy). We load the player only when you press play, and we treat that press as your consent (GDPR Art. 6(1)(a)); you can withdraw it by leaving or reloading the page, which does not undo what was already sent.';
+// TYL-VIDEO-COMPARE: the paragraph about the video (owner.md §3), in the wording of the legal review of the batch (ad-law P1 + P3, 03.12: both pages
+// that show the player, the purpose, who decides what, the settings of the browser, nothing comes back from the player). Written here as the verdict wrote it.
+const VIDEO_PARAGRAPH = '**The video on this site.** The home page and the article [Which booking widget for your website in 2026?](/blog/which-booking-widget-for-your-website-2026) show our video from YouTube. Until you press play, the page shows a picture stored on this site, and your browser sends nothing to YouTube or Google. When you press play, your browser loads YouTube\'s embedded player from www\\.youtube-nocookie.com (YouTube\'s Privacy Enhanced Mode) to play the video, and sends Google your IP address, your browser details and the address of this site (typelessity.com). We decide that the player loads only after a press and that your browser then sends these data to Google; what Google does with them after that, Google decides. This site uses YouTube API Services. YouTube\'s developer policies say that the player shares some basic user data with YouTube when it loads, and Google may store or read information in your browser; you can block or delete what is stored in your browser\'s settings. Google says that in this mode the view is not used to personalize your YouTube experience or the advertising shown to you outside this site, and that any ads served in the player are non-personalized. For users in the European Economic Area or Switzerland, Google names Google Ireland Limited as the controller; Google LLC (United States) states that it is certified under the EU-US Data Privacy Framework, and Google relies on Standard Contractual Clauses where no adequacy decision covers a transfer. What Google collects, why, and how long it keeps it is set out in the [Google Privacy Policy](https://policies.google.com/privacy). We receive nothing from the player. We load the player only when you press play, and we treat that press as your consent (GDPR Art. 6(1)(a)); you can withdraw it by leaving or reloading the page, which does not undo what was already sent.';
 
 test('the notice has the paragraph about the video, word for word, in the section about the browser, after the demo and before the form', () => {
   const browser = PRIVACY.body.slice(PRIVACY.body.indexOf('## What stays in your browser'), PRIVACY.body.indexOf('## The question form'));
   assert.ok(flat(browser).includes(VIDEO_PARAGRAPH), `the notice lost: ${VIDEO_PARAGRAPH.slice(0, 80)}`);
-  assert.ok(browser.indexOf('Once the page has painted') < browser.indexOf('**The video on the home page.**'), 'it stands after the paragraph about the demo');
-  const para = browser.slice(browser.indexOf('**The video on the home page.**'));
+  assert.ok(browser.indexOf('Once the page has painted') < browser.indexOf('**The video on this site.**'), 'it stands after the paragraph about the demo');
+  const para = browser.slice(browser.indexOf('**The video on this site.**'));
   // the name of the host holds the letters (youtube-nocookie.com), so it is taken out before the word is looked for
   assert.doesNotMatch(para.replaceAll('youtube-nocookie.com', ''), /cookie/i, 'Google says nothing about cookies in this mode, so the page does not');
   for (const part of ['Art. 6(1)(a)', 'Google Ireland Limited', 'Standard Contractual Clauses', 'policies.google.com/privacy', 'This site uses YouTube API Services']) {
@@ -143,7 +145,8 @@ test('the sentence about storage and the description do not claim more than is t
 // A sentence the code can contradict is only as good as the test that reads the code.
 test('what the notice says about the video is true of its code: the host it names, a picture stored on this site, nothing fetched before the press', () => {
   const host = new URL(HOME_VIDEO.embedUrl).host;
-  assert.ok(flat(PRIVACY.body).includes(`from ${host} (`), `the notice lost the YouTube host ${host}`);
+  // «www\\.» is the markdown escape that keeps the host name plain text (no http:// autolink, e2e/privacy-notice.spec.ts)
+  assert.ok(flat(PRIVACY.body).includes(`from ${host.replace(/^www\./, 'www\\.')} (`), `the notice lost the YouTube host ${host}, written so that it is not made a link`);
   for (const path of Object.values(HOME_VIDEO.poster)) {
     assert.match(path, /^\/video\//);
     assert.ok(readdirSync(join(ROOT, 'public/video')).includes(path.slice('/video/'.length)), `${path} is not a file of this site`);

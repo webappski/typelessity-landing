@@ -316,7 +316,7 @@ test('video D2: the prerendered / holds a link and no player, no request to Goog
     'Video · 6:26', 'Which booking widget should you put on your website?',
     'Four kinds of booking tools, then three AI booking chats given the same kind of request.',
     'Promotional video by Typelessity (made by Webappski), one of the three chats compared.',
-    'Pressing play loads the player from YouTube (Google): see our privacy notice', 'Watch on YouTube →', 'Read the article about this test →',
+    "By pressing play you agree to load YouTube's player: Google then gets your IP address and may store data in your browser. See our privacy notice", 'Watch on YouTube →', 'Read the article about this test →',
     'Free Pilot: €0, up to 50 booking requests a month, 1 site — see the plans →',
   ]) assert.ok(text.includes(part), `the block lost «${part}»: ${text}`);
   assert.match(section, /<a\b[^>]*href="\/privacy"[^>]*>\s*privacy notice\s*<\/a>/);

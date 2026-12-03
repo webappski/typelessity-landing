@@ -1,4 +1,5 @@
 import { test, expect, underPolicy, REDUCED_MOTION, type Page } from './fixtures';
+import { CONTRAST_ENGINE } from './contrast-engine';
 import { join } from 'node:path';
 import { HOME_VIDEO } from '../../src/app/pages/home/home-video';
 
@@ -13,7 +14,10 @@ const PATH = '/blog/which-booking-widget-for-your-website-2026';
 const TITLE = 'Which booking widget for your website in 2026?';
 const LINE = 'Promotional video by Typelessity (made by Webappski), one of the three chats compared.';
 const LINK = 'Read the article about this test →';
+// ad-law P4 (founder 03.12): the press is the consent, and the line under the player says so before it
+const CONSENT_LINE = "By pressing play you agree to load YouTube's player: Google then gets your IP address and may store data in your browser. See our privacy notice.";
 const PLAYER_URL = `${HOME_VIDEO.embedUrl}?autoplay=1&rel=0`;
+const WATCH = 'https://www.youtube.com/watch?v=p0EFSlF3iAc';
 const FRAMES = process.env['TYL_VIDEO_FRAMES'];
 const VIDEO_OBJECT = {
   '@context': 'https://schema.org',
@@ -69,7 +73,11 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await expect(page.locator('h1')).toHaveText(TITLE);
     await expect(page.locator('article.blog-post > header.blog-post__head + app-home-video + .blog-post__body')).toHaveCount(1);
     await expect(page.locator('#video-note')).toContainText(LINE);
+    await expect(page.locator('#video-note p').last()).toHaveText(CONSENT_LINE);
+    await expect(page.locator('#video-note').getByRole('link', { name: 'privacy notice' })).toHaveAttribute('href', '/privacy');
     await expect(page.locator('app-home-video').getByRole('link', { name: LINK })).toHaveCount(0);
+    // CRO F1 (release round 03.12): the text of the article leads to the prices
+    await expect(page.locator('.blog-post__body').getByRole('link', { name: 'the plans' })).toHaveAttribute('href', '/pricing');
     const facade = page.locator('app-home-video a.video-facade');
     for (const id of (await facade.getAttribute('aria-describedby'))!.split(' ')) await expect(page.locator(`#${id}`), id).toHaveCount(1);
     expect(await videoObjects(page)).toEqual([VIDEO_OBJECT]);
@@ -135,5 +143,140 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await page.locator('a.blog-post__back').click();
     await expect(page).toHaveURL(`${BASE}/blog`);
     await expect.poll(async () => (await videoObjects(page)).length).toBe(0);
+  });
+}
+
+// TYL release round (test-design A4, R68 п.3): the player of the article by the other ways in — keyboard, touch, a press before the page is
+// hydrated, no JavaScript — and its look in the dark theme (A5). The same component as on the home page, asked on the article's own page.
+const facadeOf = (page: Page) => page.locator('app-home-video a.video-facade');
+const playerOf = (page: Page) => page.locator('app-home-video iframe');
+
+/** The player is YouTube's page (an external service): answered here; counts how often it was asked for. */
+async function stubPlayer(page: Page): Promise<{ hits: number }> {
+  const log = { hits: 0 };
+  await page.route(`${new URL(HOME_VIDEO.embedUrl).origin}/**`, async (route) => {
+    log.hits++;
+    await route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>stub-player</title>' });
+  });
+  return log;
+}
+
+/** The page is Angular's: event replay takes its `jsaction` mark off the link when the page is hydrated (the «before hydration» test holds that the mark is there before). */
+async function openArticle(page: Page): Promise<void> {
+  await page.goto(PATH);
+  await expect(facadeOf(page)).toHaveCount(1);
+  await expect(facadeOf(page)).not.toHaveAttribute('jsaction', /.*/);
+  await settled(page);
+}
+
+for (const scheme of ['light', 'dark'] as const) {
+  test.describe(`article keyboard, ${scheme}`, () => {
+    test.use({ colorScheme: scheme });
+    test(`article video A3 (${scheme}): Tab goes from the header to the player, its ring is seen, Enter starts it and the focus goes into it`, async ({ page }) => {
+      const player = await stubPlayer(page);
+      await openArticle(page);
+      const facade = facadeOf(page);
+      await page.locator('header.blog-post__head a').last().focus();
+      await page.keyboard.press('Tab');
+      await expect(facade).toBeFocused();
+      const ring = await facade.evaluate((el) => [getComputedStyle(el), getComputedStyle(el, '::after')].map((x) => ({ style: x.outlineStyle, width: parseFloat(x.outlineWidth) })));
+      expect(ring.some((r) => r.style !== 'none' && r.width >= 2), JSON.stringify(ring)).toBe(true);
+      await page.keyboard.press('Enter');
+      await expect(playerOf(page)).toHaveAttribute('src', PLAYER_URL);
+      await expect.poll(() => page.evaluate(() => document.activeElement === document.querySelector('app-home-video iframe')), 'the focus is in the player').toBe(true);
+      await expect.poll(() => player.hits).toBe(1);
+      expect(page.url()).toBe(BASE + PATH);
+    });
+  });
+}
+
+test.describe('article, phone', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test('article video A4 (390, touch): a tap makes the player in the place of the still, as wide as the screen', async ({ page }) => {
+    const player = await stubPlayer(page);
+    await openArticle(page);
+    const before = (await facadeOf(page).boundingBox())!;
+    expect(Math.abs(before.width - 390)).toBeLessThanOrEqual(0.5);
+    expect(before.height).toBeGreaterThanOrEqual(200);
+    await facadeOf(page).tap();
+    await expect(playerOf(page)).toHaveAttribute('src', PLAYER_URL);
+    await expect.poll(() => player.hits).toBe(1);
+    const after = (await playerOf(page).boundingBox())!;
+    for (const side of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(after[side] - before[side]), side).toBeLessThanOrEqual(1);
+    expect(page.url()).toBe(BASE + PATH);
+  });
+});
+
+test('article video A5: a press before the page is hydrated stays on the article and plays after it', async ({ page }) => {
+  const player = await stubPlayer(page);
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  await page.route('**/main-*.js', async (route) => { await gate; await route.fallback(); });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(PATH, { waitUntil: 'commit' });
+  const facade = facadeOf(page);
+  // the held script is let go also when a statement before the release fails, so no route is left hanging
+  try {
+    await expect(facade).toHaveCount(1);
+    await expect(facade, 'control: the page is not hydrated yet').toHaveAttribute('jsaction', /click/);
+    await facade.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await facade.click();
+    expect(page.url(), 'the early press did not leave the page').toBe(BASE + PATH);
+    await expect(playerOf(page)).toHaveCount(0);
+  } finally {
+    release();
+  }
+  await expect(playerOf(page)).toHaveAttribute('src', PLAYER_URL);
+  await expect.poll(() => player.hits).toBe(1);
+});
+
+test.describe('article without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('article video A6: the still is a link to the video on YouTube, there is no player, and nothing is asked of YouTube before the press', async ({ page, context }) => {
+    const foreign: string[] = [];
+    context.on('request', (r) => {
+      if (!/^(data|blob):/.test(r.url()) && new URL(r.url()).origin !== BASE) foreign.push(r.url());
+    });
+    await page.route('https://www.youtube.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>stub-watch</title>' }));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(PATH);
+    const facade = facadeOf(page);
+    await expect(facade).toHaveAttribute('href', WATCH);
+    await expect(page.locator('app-home-video').getByRole('link', { name: 'Watch on YouTube' })).toHaveAttribute('href', WATCH);
+    await expect(page.locator('iframe')).toHaveCount(0);
+    await facade.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    expect(foreign).toEqual([]);
+    await facade.click();
+    await expect(page).toHaveURL(WATCH);
+  });
+});
+
+for (const width of [390, 1440]) {
+  test.describe(`article, dark theme ${width}`, () => {
+    test.use({ colorScheme: 'dark' });
+    test(`article video A7 (${width}, dark): the page is dark, the Play mark keeps its colours, the words around the player are readable`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openArticle(page);
+      const style = (selector: string, prop: 'fill' | 'stroke' | 'backgroundColor') => page.locator(selector).evaluate((el, p) => getComputedStyle(el)[p], prop);
+      const paper = await style('body', 'backgroundColor');
+      const channels = paper.match(/\d+/g)!.slice(0, 3).map(Number);
+      expect(Math.max(...channels), `the page is not dark: ${paper}`).toBeLessThan(64);
+      const accent = await page.evaluate(() => {
+        const probe = document.createElement('span');
+        probe.style.backgroundColor = 'var(--accent)';
+        document.body.appendChild(probe);
+        const value = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return value;
+      });
+      expect(await style('app-home-video .video-facade-icon rect', 'stroke'), 'the ring is the colour of the page').toBe(paper);
+      expect(await style('app-home-video .video-facade-icon rect', 'fill')).toBe(accent);
+      expect(await style('app-home-video .video-facade-icon path', 'fill')).toBe('rgb(255, 255, 255)');
+      for (const [scope, atLeast] of [['app-home-video', 4], ['header.blog-post__head', 4]] as const) {
+        const { seen, bad } = (await page.evaluate(`(${CONTRAST_ENGINE})(${JSON.stringify({ scope })})`)) as { seen: number; bad: string[] };
+        expect(seen, `texts measured in ${scope}`).toBeGreaterThanOrEqual(atLeast);
+        expect(bad, scope).toEqual([]);
+      }
+    });
   });
 }
