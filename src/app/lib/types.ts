@@ -8,6 +8,7 @@ export interface BlogPost {
   category: string;
   tags: string[];
   ogImage?: string;
+  video?: string;
   body: string;
 }
 

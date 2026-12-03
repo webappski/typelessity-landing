@@ -295,12 +295,12 @@ const videoSection = (): string => {
 };
 const WATCH = 'https://www.youtube.com/watch?v=p0EFSlF3iAc';
 
-test('video D1: one section#video, on the band, between «how» and «any business», and the player facade is on no other page', () => {
+test('video D1: one section#video, on the band, between «how» and «any business», and the player facade is on one other page, the article of the video', () => {
   const section = videoSection();
   assert.match(section, /^<section\b[^>]*class="sec sec--alt"/);
   assert.ok(home.indexOf('id="how"') < home.indexOf('id="video"') && home.indexOf('id="video"') < home.indexOf('id="any-business"'));
   const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : []));
-  assert.deepEqual(walk(DIST).filter((f) => readFileSync(f, 'utf8').includes('video-facade')), [join(DIST, 'index.html')]);
+  assert.deepEqual(walk(DIST).filter((f) => readFileSync(f, 'utf8').includes('video-facade')).sort(), [join(DIST, 'blog', 'which-booking-widget-for-your-website-2026', 'index.html'), join(DIST, 'index.html')]);
 });
 
 test('video D2: the prerendered / holds a link and no player, no request to Google, no VideoObject; the words are the decided ones', () => {
@@ -316,12 +316,13 @@ test('video D2: the prerendered / holds a link and no player, no request to Goog
     'Video · 6:26', 'Which booking widget should you put on your website?',
     'Four kinds of booking tools, then three AI booking chats given the same kind of request.',
     'Promotional video by Typelessity (made by Webappski), one of the three chats compared.',
-    'Pressing play loads the player from YouTube (Google): see our privacy notice', 'Watch on YouTube →',
+    'Pressing play loads the player from YouTube (Google): see our privacy notice', 'Watch on YouTube →', 'Read the article about this test →',
     'Free Pilot: €0, up to 50 booking requests a month, 1 site — see the plans →',
   ]) assert.ok(text.includes(part), `the block lost «${part}»: ${text}`);
   assert.match(section, /<a\b[^>]*href="\/privacy"[^>]*>\s*privacy notice\s*<\/a>/);
   assert.match(section, new RegExp(`<a\\b[^>]*href="${WATCH.replace(/[?.]/g, '\\$&')}"[^>]*>\\s*Watch on YouTube →`));
   assert.match(section, /<a\b[^>]*href="\/pricing"[^>]*>\s*Free Pilot:/);
+  assert.match(section, /<a\b[^>]*href="\/blog\/which-booking-widget-for-your-website-2026"[^>]*>\s*Read the article about this test →/);
   // the price and the number of sites are the tiers' (a changed price reddens this and asks about the YouTube description)
   const pilot = HOME.pricing.tiers[0]!;
   assert.equal(HOME.video.more, `Free Pilot: ${pilot.price}, up to ${PILOT_REQUESTS} booking requests a month, ${pilot.bullets.find((b) => /\bsite\b/.test(b))} — see the plans →`);

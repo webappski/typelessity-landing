@@ -122,7 +122,10 @@ test('J0 the doors map: which JSON-LD each of the pages carries, both ways', asy
       '404.html': [],
       'index.csr.html': [],
     };
-    for (const slug of ARTICLES) expected[articlePage(slug)] = ['Article'];
+    // TYL-VIDEO-ARTICLE (founder 03.12): the one full VideoObject of the three sites stands on the article about the comparison video, and nowhere else.
+    const VIDEO_ARTICLE = 'which-booking-widget-for-your-website-2026';
+    assert.ok(ARTICLES.includes(VIDEO_ARTICLE), `${VIDEO_ARTICLE}.mdx is missing`);
+    for (const slug of ARTICLES) expected[articlePage(slug)] = slug === VIDEO_ARTICLE ? ['Article', 'VideoObject'] : ['Article'];
     for (const slug of PL_ARTICLES) expected[plArticlePage(slug)] = ['Article'];
     const bad: string[] = [];
     for (const [rel, ld] of LD) {

@@ -30,6 +30,8 @@ interface Frontmatter {
   category: string;
   tags: string[];
   ogImage?: string;
+  /** The YouTube id of the video the article is about: the page shows the player under the header (TYL-VIDEO-ARTICLE). */
+  video?: string;
 }
 
 interface LangBuild {
@@ -69,6 +71,7 @@ function buildLang(b: LangBuild): string[] {
         category: fm.category,
         tags: fm.tags,
         ogImage,
+        video: fm.video,
         body: content.trim(),
       };
     })

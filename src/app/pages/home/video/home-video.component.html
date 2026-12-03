@@ -29,4 +29,9 @@
   <p>{{ c.note }}</p>
   <p>{{ c.privacy }}<a routerLink="/privacy">{{ c.privacyLink }}</a>.</p>
 </div>
-<p class="video-watch"><a [href]="video.watchUrl">{{ c.watch }}</a></p>
+<p class="video-watch">
+  <a [href]="video.watchUrl">{{ c.watch }}</a>
+  @if (linkArticle()) {
+    <a [routerLink]="c.articlePath">{{ c.article }}</a>
+  }
+</p>

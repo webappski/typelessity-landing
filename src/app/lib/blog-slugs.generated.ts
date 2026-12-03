@@ -3,6 +3,7 @@
 // Regenerate: npm run build:blog
 
 export const EN_SLUGS: readonly string[] = [
+  "which-booking-widget-for-your-website-2026",
   "typelessity-vs-acuity-scheduling",
   "typelessity-vs-anny",
   "typelessity-vs-famulor",

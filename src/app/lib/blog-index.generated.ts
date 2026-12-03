@@ -6,6 +6,14 @@ import type { BlogIndexEntry } from './types';
 
 export const BLOG_INDEX: BlogIndexEntry[] = [
   {
+    "slug": "which-booking-widget-for-your-website-2026",
+    "title": "Which booking widget for your website in 2026?",
+    "description": "Four kinds of booking tools for a website, and what three AI booking chats did with the same kind of request. One of the three is ours, Typelessity.",
+    "publishedAt": "2026-12-03",
+    "updatedAt": "2026-12-03",
+    "category": "Business"
+  },
+  {
     "slug": "typelessity-vs-acuity-scheduling",
     "title": "Acuity Booking Assistant or Typelessity: which to choose?",
     "description": "Typelessity and Acuity's Booking Assistant compared: plan, where a booking ends, price units, languages and data, from vendor pages read 2026-11-25.",

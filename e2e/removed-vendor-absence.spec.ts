@@ -61,9 +61,41 @@ const articles = existsSync(BLOG) ? walk(BLOG, (f) => f.endsWith('.mdx')) : [];
 const llmsFiles = existsSync(PUBLIC) ? readdirSync(PUBLIC).filter((f) => /^llms.*\.txt$/.test(f)).map((f) => join(PUBLIC, f)) : [];
 const generated = existsSync(LIB) ? readdirSync(LIB).filter((f) => /^blog-.*\.generated\.ts$/.test(f)).map((f) => join(LIB, f)) : [];
 
-function offenders(files: string[]): string[] {
-  return files.flatMap((f) => needleHits(readFileSync(f, 'utf8')).map((c) => `${relative(ROOT, f)}: …${c}…`));
+// Founder 03.12 (TYL-VIDEO-ARTICLE): the name may stand in ONE article, the one about the comparison video, and in what the build makes of
+// its body. Only the two spellings of the name: the surname and the company stay forbidden everywhere. Its title, description, tags and
+// slug hold no name, so the lists, the sitemap, the llms files and every other page stay under the full guard.
+const VIDEO_ARTICLE = 'which-booking-widget-for-your-website-2026';
+const NAME_ONLY = new RegExp(NEEDLES.slice(0, 2).join('|'), 'gi');
+const VIDEO_ARTICLE_FILE = join(BLOG, `${VIDEO_ARTICLE}.mdx`);
+const VIDEO_ARTICLE_TEXT = existsSync(VIDEO_ARTICLE_FILE) ? readFileSync(VIDEO_ARTICLE_FILE, 'utf8') : '';
+const nameCount = (text: string): number => text.match(NAME_ONLY)?.length ?? 0;
+const BODY_HITS = nameCount(VIDEO_ARTICLE_TEXT);
+
+/** May this file say the name? The article, its own page, and the generated list and chunk that carry the bodies: exactly as often as the body does. */
+export function mayName(file: string, text: string): boolean {
+  if (file === VIDEO_ARTICLE_FILE || file === join(BROWSER, 'blog', VIDEO_ARTICLE, 'index.html')) return true;
+  const carriesBodies = file === join(LIB, 'blog-manifest.generated.ts') || (file.startsWith(BROWSER) && file.endsWith('.js'));
+  return carriesBodies && BODY_HITS > 0 && nameCount(text) === BODY_HITS;
 }
+
+function offenders(files: string[]): string[] {
+  return files.flatMap((f) => {
+    const text = readFileSync(f, 'utf8');
+    return needleHits(mayName(f, text) ? text.replace(NAME_ONLY, '') : text).map((c) => `${relative(ROOT, f)}: …${c}…`);
+  });
+}
+
+test('the one exception is real and narrow: the article of the video says the name in its body only, and no other file or page may', () => {
+  assert.ok(BODY_HITS > 0, `${VIDEO_ARTICLE}.mdx is missing or does not name the vendor: the exception has nothing to stand on`);
+  const head = /^---\n[\s\S]*?\n---\n/.exec(VIDEO_ARTICLE_TEXT)?.[0] ?? '';
+  assert.ok(head.includes('title:'), 'no front matter');
+  assert.equal(nameCount(head), 0, 'the front matter holds the name: lists and the sitemap would show it');
+  const name = NEEDLES[0]!;
+  for (const other of [join(BLOG, 'whisper-vs-webspeech.mdx'), join(BROWSER, 'index.html'), join(BROWSER, 'blog', 'index.html'), join(PUBLIC, 'llms.txt')]) {
+    assert.equal(mayName(other, name), false, other);
+  }
+  assert.equal(mayName(join(BROWSER, 'chunk.js'), name.repeat(BODY_HITS + 1)), false, 'a chunk that says the name once more than the body');
+});
 
 test('the guard reads the build, the articles, the llms files and the generated lists whole, not a sample (a check of nothing proves nothing)', () => {
   assert.ok(existsSync(BROWSER), `${BROWSER} is missing — run \`npm run build\` before this check.`);

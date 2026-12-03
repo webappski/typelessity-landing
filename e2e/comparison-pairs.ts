@@ -188,8 +188,8 @@ export const COMPARISON_PAIRS: readonly ComparisonPair[] = [
   },
 ];
 
-/** The English articles that are not pairs: the nine-tool comparison of A11 and the nine older ones (the ten of card L9). A pair is counted on top of them. */
-export const BASE_EN_ARTICLES = 10;
+/** The English articles that are not pairs: the nine-tool comparison of A11 and the nine older ones (the ten of card L9), and the article of the comparison video (03.12). A pair is counted on top of them. */
+export const BASE_EN_ARTICLES = 11;
 /** The Polish articles that are not pairs: the Polish text of the nine-tool comparison. */
 export const BASE_PL_ARTICLES = 1;
 

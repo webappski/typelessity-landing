@@ -165,6 +165,9 @@ export const HOME = {
     privacy: 'Pressing play loads the player from YouTube (Google): see our ',
     privacyLink: 'privacy notice',
     watch: 'Watch on YouTube →',
+    // founder 03.12: the second link of the row, to the article about the video
+    article: 'Read the article about this test →',
+    articlePath: '/blog/which-booking-widget-for-your-website-2026',
     more: `Free Pilot: ${PRICING.tiers[0].price}, up to ${PILOT_REQUESTS} booking requests a month, ${PRICING.tiers[0].bullets.find((b) => /\bsite\b/.test(b))} — see the plans →`,
   },
 

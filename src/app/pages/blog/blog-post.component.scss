@@ -69,6 +69,11 @@
   @media (max-width: 700px) { margin-bottom: 40px; }
 }
 
+// TYL-VIDEO-ARTICLE: as wide as the article (the frames the founder chose), the text column starts under it.
+.blog-post__video {
+  margin-bottom: 32px;
+}
+
 // D8: one line of text, not a flex row — « · » sits INSIDE the text, and each separator is glued to the item after it
 // (.blog-post__item is nowrap), so a wrapped line can break before a separator but never leave one at the end of a line.
 .blog-post__meta {

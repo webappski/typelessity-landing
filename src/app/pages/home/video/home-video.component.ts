@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, inject, input, signal } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { HOME } from '../home.content';
@@ -17,6 +17,9 @@ import { HOME_VIDEO } from '../home-video';
 export class HomeVideoComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+
+  /** The home page links to the article about the video; the article itself does not link to itself. */
+  readonly linkArticle = input(false);
 
   protected readonly c = HOME.video;
   protected readonly video = HOME_VIDEO;

@@ -38,6 +38,8 @@ const BASE_PAGES: ReadonlyArray<readonly [slug: string, title: string, descripti
   ['25-languages-one-prompt', '25 interface languages, one booking prompt', 'The chat window comes in 25 languages; the assistant replies in the language you set and reads what customers write. One prompt, no per-language code.'],
   ['single-gpt-call', 'Replacing a booking form with one sentence', "One model call reads the customer's whole sentence and fills the details it states; the chat asks for the rest. When an extra call runs, and the limits."],
   ['cascade-corrections', 'Cascade corrections in conversational booking', 'When a customer changes one detail mid-booking, the details that depended on it must be cleared. How Typelessity tracks this and asks first.'],
+  // TYL-VIDEO-ARTICLE (03.12): the article about the comparison video.
+  ['which-booking-widget-for-your-website-2026', 'Which booking widget for your website in 2026?', 'Four kinds of booking tools for a website, and what three AI booking chats did with the same kind of request. One of the three is ours, Typelessity.'],
 ];
 const BLOG_PAGES: ReadonlyArray<readonly [slug: string, title: string, description: string]> = [...BASE_PAGES, ...EN_PAIRS.map((p) => [p.slug, p.title!, p.description!] as const)];
 const SUFFIX = ' — Typelessity';
@@ -70,7 +72,7 @@ before(() => {
   HTML.set('blog/index.html', read('blog/index.html'));
 });
 
-test('the written list and the blog agree: the ten articles of L9 and one more for each English pair, one entry for each', () => {
+test('the written list and the blog agree: the ten articles of L9, the article of the video and one more for each English pair, one entry for each', () => {
   const files = readdirSync(BLOG_DIR).filter((f) => f.endsWith('.mdx')).map((f) => f.replace(/\.mdx$/, '')).sort();
   assert.deepEqual([...SLUGS].sort(), files);
   assert.equal(BASE_PAGES.length, BASE_EN_ARTICLES);
@@ -102,7 +104,7 @@ test('L9(а) /blog: title, description, h1 and subtitle follow the strings writt
   assert.equal(h1(html), BLOG_LIST.h1);
   assert.equal(text(html.match(/class="blog-hero__sub"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? ''), BLOG_LIST.description);
   const links = new Set([...html.matchAll(/href="\/blog\/([a-z0-9-]+)"/g)].map((m) => m[1]));
-  assert.deepEqual([...links].sort(), [...SLUGS].sort(), '/blog links a different set of articles than the written list (the ten of L9 and the English pairs)');
+  assert.deepEqual([...links].sort(), [...SLUGS].sort(), '/blog links a different set of articles than the written list (the ten of L9, the article of the video and the English pairs)');
 });
 
 test('L9(б) no path is printed as plain words in an article body: every path is a link or code', () => {

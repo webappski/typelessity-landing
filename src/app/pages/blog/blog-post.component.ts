@@ -24,6 +24,9 @@ import { articleLd } from '../../core/seo/schemas';
 import { EN_SLUGS, PL_SLUGS } from '../../lib/blog-slugs.generated';
 import { type Lang, SITE_ORIGIN, absoluteUrl, alternatesFor, blogPaths } from '../../lib/lang';
 import { BLOG_DATA, blogSignupUrl } from './blog-data';
+import { HomeVideoComponent } from '../home/video/home-video.component';
+import { HOME_VIDEO } from '../home/home-video';
+import { videoLd } from './video-ld';
 
 const JOURNAL_HEADING = /\n(?=## What changed in this article\s*\n)/;
 
@@ -37,7 +40,7 @@ export function splitJournal(body: string): { text: string; journal: string } {
   selector: 'app-blog-post',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DatePipe, MarkdownComponent],
+  imports: [RouterLink, DatePipe, MarkdownComponent, HomeVideoComponent],
   providers: [provideSiteMarkdown()],
   styleUrl: './blog-post.component.scss',
   template: `
@@ -69,8 +72,14 @@ export function splitJournal(body: string): { text: string; journal: string } {
             }
           </div>
           <h1 class="blog-post__title">{{ p.title }}</h1>
-          <p class="blog-post__lede">{{ p.description }}</p>
+          <!-- The id is what the link of the player is described by (HomeVideoComponent: «video-lead video-note»). -->
+          <p class="blog-post__lede" [attr.id]="p.video ? 'video-lead' : null">{{ p.description }}</p>
         </header>
+
+        <!-- TYL-VIDEO-ARTICLE (founder 03.12): the player of the article about the comparison video stands between the header and the text. -->
+        @if (p.video === videoId) {
+          <app-home-video class="blog-post__video" />
+        }
 
         <div class="blog-post__body">
           <markdown [data]="parts().text" />
@@ -134,6 +143,7 @@ export class BlogPostComponent implements AfterViewInit {
     return a ? { path: a.href.slice(SITE_ORIGIN.length), lang } : null;
   });
   protected readonly progress = signal(0);
+  protected readonly videoId = HOME_VIDEO.id;
   /** CRO U1: the Polish articles say `utm_campaign=pl` on the link into the portal, the English ones carry no such key (blogSignupUrl). */
   protected readonly signupUrl = (medium: string, content: string): string => blogSignupUrl(this.data.lang, medium, content);
   /** The text of the article and, apart, its list of changes («## What changed in this article», always the last section): the block «Try it free» stands between them. */
@@ -141,11 +151,15 @@ export class BlogPostComponent implements AfterViewInit {
 
   constructor() {
     // The Article node belongs to the page that shows the article: a client-side step to another page must not leave it in the <head> (the Polish hub removes its Blog node the same way).
-    this.destroyRef.onDestroy(() => this.jsonLd.remove('article'));
+    this.destroyRef.onDestroy(() => {
+      this.jsonLd.remove('article');
+      this.jsonLd.remove('video');
+    });
     effect(() => {
       const p = this.post();
       if (!p) {
         this.jsonLd.remove('article');
+        this.jsonLd.remove('video');
         // An address with no article is shown as the 404 screen's head, whatever document the platform put under it (the home page today, 404.html once the platform answers 404): noindex, no canonical (SEO24-TYL-2).
         this.seo.apply(NOT_FOUND_SEO);
         return;
@@ -166,6 +180,8 @@ export class BlogPostComponent implements AfterViewInit {
         alternates: this.alts(),
       });
       this.jsonLd.set('article', articleLd(p, this.data.lang));
+      if (p.video === HOME_VIDEO.id) this.jsonLd.set('video', videoLd());
+      else this.jsonLd.remove('video');
     });
   }
 
