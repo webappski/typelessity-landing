@@ -1,0 +1,155 @@
+:host {
+  display: block;
+}
+
+// 16:9 across the column, never lower than 200 (YouTube asks for a player of at least 200 x 200). A ring by shadow, not a border:
+// the still is as wide as the column.
+.video-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--bg2);
+  box-shadow: var(--widget-ring);
+
+  iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+}
+
+.video-facade {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate; // the z-index of the mark stays inside the link, under the sticky header
+
+  // a light veil of the page colour; the mark lies above it
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--bg) 15%, transparent);
+    transition: background-color 0.2s ease;
+  }
+
+  // the mouse only: a touch opens the player at once
+  @media (hover: hover) {
+    &:hover {
+      &::after {
+        background: transparent;
+      }
+
+      .video-facade-icon {
+        transform: scale(1.06);
+
+        rect {
+          fill: var(--accent2);
+        }
+      }
+    }
+  }
+
+  // the outline of the link lies under the picture, so the ring is drawn on the veil, over a band of the page colour (WCAG C40)
+  &:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: -6px;
+
+    &::after {
+      outline: 3px solid var(--accent);
+      outline-offset: -6px;
+      box-shadow: inset 0 0 0 12px var(--bg);
+    }
+  }
+}
+
+.video-facade-poster {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+// 74 x 54: the mark of 68 x 48 and a ring of 3 px around it (the viewBox is -3 -3 74 54)
+.video-facade-icon {
+  position: relative;
+  z-index: 1;
+  width: 74px;
+  height: 54px;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+  transition: transform 0.2s ease;
+
+  rect {
+    fill: var(--accent);
+    stroke: var(--bg);
+    stroke-width: 6;
+    paint-order: stroke;
+  }
+
+  // founder 03.12: white, as on the frames
+  path {
+    fill: #fff;
+  }
+}
+
+.video-note {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--fg3);
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+}
+
+.video-watch {
+  margin-top: 12px;
+  font-size: 13.5px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--ink);
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// phones: the frame is as wide as the screen. The width is written out: with `auto`, `min-height` passes through `aspect-ratio` into the width
+// and the frame sticks out of a screen narrower than 356.
+@media (max-width: 540px) {
+  .video-frame {
+    width: calc(100% + 2 * var(--container-pad));
+    margin-inline: calc(-1 * var(--container-pad));
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-facade::after,
+  .video-facade-icon {
+    transition: none;
+  }
+
+  .video-facade:hover .video-facade-icon {
+    transform: none;
+  }
+}

@@ -21,7 +21,7 @@
         "X-Frame-Options": "DENY",
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "Permissions-Policy": "camera=(), geolocation=(), microphone=(self)",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cal.com https://typelessity-widget.vercel.app; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data: https://typelessity-widget.vercel.app; connect-src 'self' https://api.resend.com https://*.supabase.co https://cal.com https://typelessity.vercel.app; frame-src https://cal.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cal.com https://typelessity-widget.vercel.app; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data: https://typelessity-widget.vercel.app; connect-src 'self' https://api.resend.com https://*.supabase.co https://cal.com https://typelessity.vercel.app; frame-src https://cal.com https://www.youtube-nocookie.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
       }
     },
     {
@@ -34,7 +34,7 @@
         "X-Frame-Options": "DENY",
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "Permissions-Policy": "camera=(), geolocation=(), microphone=(self)",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cal.com https://typelessity-widget.vercel.app; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data: https://typelessity-widget.vercel.app; connect-src 'self' https://api.resend.com https://*.supabase.co https://cal.com https://typelessity.vercel.app; frame-src https://cal.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cal.com https://typelessity-widget.vercel.app; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data: https://typelessity-widget.vercel.app; connect-src 'self' https://api.resend.com https://*.supabase.co https://cal.com https://typelessity.vercel.app; frame-src https://cal.com https://www.youtube-nocookie.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
       }
     },
     {
@@ -80,7 +80,7 @@
         "X-Frame-Options": "DENY",
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "Permissions-Policy": "camera=(), geolocation=(), microphone=(self)",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cal.com https://typelessity-widget.vercel.app; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data: https://typelessity-widget.vercel.app; connect-src 'self' https://api.resend.com https://*.supabase.co https://cal.com https://typelessity.vercel.app; frame-src https://cal.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cal.com https://typelessity-widget.vercel.app; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data: https://typelessity-widget.vercel.app; connect-src 'self' https://api.resend.com https://*.supabase.co https://cal.com https://typelessity.vercel.app; frame-src https://cal.com https://www.youtube-nocookie.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
       },
       "continue": true
     },

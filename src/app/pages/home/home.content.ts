@@ -154,6 +154,20 @@ export const HOME = {
     more: 'See the four phases and how the AI works →',
   },
 
+  // TYL-VIDEO-COMPARE (founder 03.12): the comparison video, under the three steps. The price and the number of sites come from the tiers, as the
+  // YouTube description says them. The other chats of the video are named in no byte of this block.
+  video: {
+    kicker: 'Video · 6:26',
+    h2Lead: 'Which booking widget should you',
+    h2Grad: 'put on your website?',
+    lead: 'Four kinds of booking tools, then three AI booking chats given the same kind of request.',
+    note: 'Promotional video by Typelessity (made by Webappski), one of the three chats compared.',
+    privacy: 'Pressing play loads the player from YouTube (Google): see our ',
+    privacyLink: 'privacy notice',
+    watch: 'Watch on YouTube →',
+    more: `Free Pilot: ${PRICING.tiers[0].price}, up to ${PILOT_REQUESTS} booking requests a month, ${PRICING.tiers[0].bullets.find((b) => /\bsite\b/.test(b))} — see the plans →`,
+  },
+
   // L11 (founder 20.10): the site names no industry page and links to none; it says the setup adapts to any business that takes bookings.
   // The examples are plain text, not links.
   business: {

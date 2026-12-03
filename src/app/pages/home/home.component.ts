@@ -21,6 +21,7 @@ import {
 } from './demo/demo-labels';
 import { DemoSession } from './demo/demo-session';
 import { FreePilotOfferComponent } from './pilot-offer/free-pilot-offer.component';
+import { HomeVideoComponent } from './video/home-video.component';
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -28,7 +29,7 @@ const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'
   selector: 'app-home',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TypelessityWidgetComponent, IconComponent, FreePilotOfferComponent],
+  imports: [RouterLink, TypelessityWidgetComponent, IconComponent, FreePilotOfferComponent, HomeVideoComponent],
   styleUrl: './home.component.scss',
   templateUrl: './home.component.html',
 })

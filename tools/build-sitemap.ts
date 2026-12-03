@@ -37,7 +37,8 @@ const STATIC_PATHS: Url[] = [
   // TYL-NO-SETUP-FOR-YOU-COPY (2026-11-15): the stat «2 ways to set up the config» became «Config first»: you set it up, our team helps if you ask.
   // TYL-MODEL-LUNA-TEXT (2026-11-18): the faq answers and the mock config of the hero demo name the model the product runs on now.
   // TY-PRICE-CUT (2026-11-25): the answer about the price names the four tiers: Free Pilot €0, Starter €149, Pro €369, Enterprise €1,099 a month (no «from»). Home page date fell behind by the commit c48fe98; raised again here (D7).
-  { path: '/', lastmod: '2026-11-27' },
+  // TYL-VIDEO-COMPARE (2026-12-03): the block with the comparison video under the three steps (a still of this site, the YouTube player after a press).
+  { path: '/', lastmod: '2026-12-03' },
   // TY-DEMO (2026-10-25): new — four made-up businesses and what a booking looks like on each (what the visitor says, what the widget asks, the request the business gets).
   // TY-INSTALL (2026-10-27): the strip says to set up the config first; the line under «Get it free».
   // TYL-DEMO-LIVE (2026-10-28): every scenario card carries the preview of its demo site and the button «Open the demo site».

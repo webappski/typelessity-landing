@@ -10,6 +10,7 @@ import { LANDING_LANGUAGES } from '../src/app/core/languages/landing-languages';
 import { BLOG_INDEX } from '../src/app/lib/blog-index.generated';
 import { FAQ_GROUPS } from '../src/app/pages/faq/faq.content';
 import { HOME, PILOT_REQUESTS } from '../src/app/pages/home/home.content';
+import { HOME_VIDEO } from '../src/app/pages/home/home-video';
 import { DEMO_LANGS, DEMO_TABS, LANGNOTE, SLOT_TEXT } from '../src/app/pages/home/demo/demo-labels';
 
 // L4 C2 — the prerendered `/` the build produced: what a crawler, a visitor without JavaScript and every browser before hydration receive.
@@ -268,12 +269,12 @@ test('C2(j) the pilot plaque and the offers: 50 and the Starter price come from 
 
 test('C2(k) the sections come in the order of D7', () => {
   const kickers = [...home.matchAll(/<span\b[^>]*class="eyebrow[^"]*"[^>]*>([\s\S]*?)<\/span>/g)].map((m) => textOf(m[1]!));
-  assert.deepEqual(kickers, [
-    HOME.chain.kicker, HOME.whatItIs.kicker, HOME.steps.kicker, HOME.business.kicker, HOME.data.kicker, HOME.blog.kicker, HOME.faq.kicker, HOME.languages.kicker, HOME.cta.eyebrow,
-  ]);
   const at = (needle: string): number => { const i = home.indexOf(needle); assert.ok(i >= 0, `${needle} is not on /`); return i; };
-  const order = ['class="hero"', 'free-pilot-offer', 'data-ty-chain', 'id="how"', 'id="any-business"', 'class="plaque"', 'id="languages"', 'class="cta-band"'].map(at);
-  assert.deepEqual([...order].sort((a, b) => a - b), order, 'hero, the Webappski strip (after the demo, L17 D4), chain, how, any business, plaque, languages, call to action');
+  const order = ['class="hero"', 'free-pilot-offer', 'data-ty-chain', 'id="how"', 'id="video"', 'id="any-business"', 'class="plaque"', 'id="languages"', 'class="cta-band"'].map(at);
+  assert.deepEqual([...order].sort((a, b) => a - b), order, 'hero, the Webappski strip (after the demo, L17 D4), chain, how, the video, any business, plaque, languages, call to action');
+  assert.deepEqual(kickers, [
+    HOME.chain.kicker, HOME.whatItIs.kicker, HOME.steps.kicker, HOME.video.kicker, HOME.business.kicker, HOME.data.kicker, HOME.blog.kicker, HOME.faq.kicker, HOME.languages.kicker, HOME.cta.eyebrow,
+  ]);
 });
 
 test('C2(l) «Your data» says only what /gdpr says: every sentence of the three cards is printed on /gdpr', () => {
@@ -284,4 +285,91 @@ test('C2(l) «Your data» says only what /gdpr says: every sentence of the three
     assert.ok(visible(home).includes(card.p), `the card «${card.h}» is not on /`);
   }
   assert.ok(home.includes('href="/gdpr"'));
+});
+
+// TYL-VIDEO-COMPARE — the block of the comparison video in the prerendered page. Words are decided ones (owner.md §2а), written here as the card wrote them.
+const videoSection = (): string => {
+  const found = [...home.matchAll(/<section\b[^>]*\bid="video"[^>]*>[\s\S]*?<\/section>/g)];
+  assert.equal(found.length, 1, 'no section#video on /');
+  return found[0]![0];
+};
+const WATCH = 'https://www.youtube.com/watch?v=p0EFSlF3iAc';
+
+test('video D1: one section#video, on the band, between «how» and «any business», and the player facade is on no other page', () => {
+  const section = videoSection();
+  assert.match(section, /^<section\b[^>]*class="sec sec--alt"/);
+  assert.ok(home.indexOf('id="how"') < home.indexOf('id="video"') && home.indexOf('id="video"') < home.indexOf('id="any-business"'));
+  const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : []));
+  assert.deepEqual(walk(DIST).filter((f) => readFileSync(f, 'utf8').includes('video-facade')), [join(DIST, 'index.html')]);
+});
+
+test('video D2: the prerendered / holds a link and no player, no request to Google, no VideoObject; the words are the decided ones', () => {
+  const section = videoSection();
+  assert.doesNotMatch(home, /youtube-nocookie|ytimg|googlevideo|<iframe|VideoObject|iframe_api/i);
+  const hints = [...home.matchAll(/<link\b[^>]*\brel="(?:preconnect|dns-prefetch|prefetch|prerender|preload|modulepreload)"[^>]*>/g)].map((m) => m[0]);
+  for (const h of hints) assert.doesNotMatch(h, /\bhref="https?:\/\/(?!typelessity\.com)/, h);
+  const facade = /<a\b[^>]*class="[^"]*video-facade[^"]*"[^>]*>/.exec(section)?.[0] ?? '';
+  for (const attr of [`href="${WATCH}"`, 'aria-label="Play the video (6:26)"', 'aria-describedby="video-lead video-note"']) assert.ok(facade.includes(attr), `the facade lost ${attr}: ${facade}`);
+  for (const id of ['video-lead', 'video-note']) assert.ok(section.includes(`id="${id}"`), `no #${id}`);
+  const text = visible(section);
+  for (const part of [
+    'Video · 6:26', 'Which booking widget should you put on your website?',
+    'Four kinds of booking tools, then three AI booking chats given the same kind of request.',
+    'Promotional video by Typelessity (made by Webappski), one of the three chats compared.',
+    'Pressing play loads the player from YouTube (Google): see our privacy notice', 'Watch on YouTube →',
+    'Free Pilot: €0, up to 50 booking requests a month, 1 site — see the plans →',
+  ]) assert.ok(text.includes(part), `the block lost «${part}»: ${text}`);
+  assert.match(section, /<a\b[^>]*href="\/privacy"[^>]*>\s*privacy notice\s*<\/a>/);
+  assert.match(section, new RegExp(`<a\\b[^>]*href="${WATCH.replace(/[?.]/g, '\\$&')}"[^>]*>\\s*Watch on YouTube →`));
+  assert.match(section, /<a\b[^>]*href="\/pricing"[^>]*>\s*Free Pilot:/);
+  // the price and the number of sites are the tiers' (a changed price reddens this and asks about the YouTube description)
+  const pilot = HOME.pricing.tiers[0]!;
+  assert.equal(HOME.video.more, `Free Pilot: ${pilot.price}, up to ${PILOT_REQUESTS} booking requests a month, ${pilot.bullets.find((b) => /\bsite\b/.test(b))} — see the plans →`);
+  assert.equal(HOME_VIDEO.watchUrl, WATCH);
+  assert.equal(HOME_VIDEO.name, 'Which booking widget for your website in 2026? 4 kinds, 3 AI booking chats tested (one is ours)');
+  assert.equal(HOME_VIDEO.embedUrl, 'https://www.youtube-nocookie.com/embed/p0EFSlF3iAc');
+});
+
+// The size of a WebP from its first chunk, and the names of all its chunks (RIFF: fourcc, length, data padded to even).
+const webp = (file: string): { w: number; h: number; chunks: string[] } => {
+  const b = readFileSync(file);
+  assert.equal(b.toString('latin1', 0, 4) + b.toString('latin1', 8, 12), 'RIFFWEBP', file);
+  const chunks: string[] = [];
+  let w = 0, h = 0;
+  for (let at = 12; at + 8 <= b.length; at += 8 + b.readUInt32LE(at + 4) + (b.readUInt32LE(at + 4) % 2)) {
+    const name = b.toString('latin1', at, at + 4), d = at + 8;
+    chunks.push(name);
+    if (w) continue;
+    if (name === 'VP8X') { w = b.readUIntLE(d + 4, 3) + 1; h = b.readUIntLE(d + 7, 3) + 1; }
+    if (name === 'VP8 ') { w = b.readUInt16LE(d + 6) & 0x3fff; h = b.readUInt16LE(d + 8) & 0x3fff; }
+    if (name === 'VP8L') { const v = b.readUInt32LE(d + 1); w = (v & 0x3fff) + 1; h = ((v >> 14) & 0x3fff) + 1; }
+  }
+  return { w, h, chunks };
+};
+
+test('video D3: the still is a picture of this site, lazy, with its size, and its bytes carry no metadata and no removed name', () => {
+  const img = /<img\b[^>]*>/.exec(videoSection())?.[0];
+  assert.ok(img, 'no img in section#video');
+  for (const attr of ['alt=""', 'loading="lazy"', 'decoding="async"', 'width="720"', 'height="405"']) assert.ok(img.includes(attr), `the still lost ${attr}: ${img}`);
+  assert.ok(/sizes="[^"]*\(max-width: 540px\) 100vw/.test(img), img);
+  assert.equal(/\bsrc="([^"]+)"/.exec(img)?.[1], HOME_VIDEO.poster.w720);
+  assert.equal(/\bsrcset="([^"]+)"/.exec(img)?.[1], `${HOME_VIDEO.poster.w720} 720w, ${HOME_VIDEO.poster.w1280} 1280w`);
+  const needle = new RegExp([['book', 'ivy'].join(''), ['re', 'thought'].join('-'), ['geri', 'cke'].join('')].join('|'), 'i');
+  for (const [path, w, h] of [[HOME_VIDEO.poster.w720, 720, 405], [HOME_VIDEO.poster.w1280, 1280, 720]] as const) {
+    assert.match(path, /^\/video\/home-poster-booking-chats-/);
+    assert.ok(!path.includes(HOME_VIDEO.id), 'the file name does not carry the id of the video');
+    const file = join(DIST, path);
+    const got = webp(file);
+    assert.deepEqual([got.w, got.h], [w, h], path);
+    assert.deepEqual(got.chunks.filter((c) => c === 'EXIF' || c === 'XMP '), [], path);
+    assert.doesNotMatch(readFileSync(file, 'latin1'), needle, path);
+  }
+});
+
+test('video D4: the block names no other vendor', () => {
+  const text = visible(videoSection());
+  assert.ok(text.length > 100, 'the block has words');
+  for (const vendor of ['Calendly', 'SimplyBook', 'Cal.ai', 'Cal.com', 'Botpress', 'NoForm', 'Famulor', 'SiteSpeak', 'Jotform', 'Housecall', 'meetergo', 'Acuity', 'Velaro', 'Boei', ['Book', 'Ivy'].join('')]) {
+    assert.ok(!text.includes(vendor), `the video block names ${vendor}`);
+  }
 });
