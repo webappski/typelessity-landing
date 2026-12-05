@@ -1,16 +1,25 @@
-import { HOME } from '../home/home.content';
-import { HOME_VIDEO } from '../home/home-video';
 import { SITE_ORIGIN } from '../../lib/lang';
+import type { SiteVideo } from './videos';
 
-/** The one full VideoObject of the three sites (TYL-VIDEO-ARTICLE, founder 03.12): the comparison video, on its article only. Facts of the upload. */
-export const videoLd = () => ({
+/** m:ss → PT#M#S */
+const isoDuration = (duration: string): string => {
+  const [minutes, seconds] = duration.split(':').map(Number);
+  return `PT${minutes}M${seconds}S`;
+};
+
+/**
+ * The one full VideoObject of the three sites, on the article of its video. Facts of the upload (the record of videos.ts).
+ * `@id` is what the page of webappski.com points at (canonical without a trailing slash + /#video). No `contentUrl`: Google asks for the
+ * file of the video there, not the page it is on. The chapters stand in the description on YouTube.
+ */
+export const videoLd = (video: SiteVideo, pageUrl: string) => ({
   '@context': 'https://schema.org',
   '@type': 'VideoObject',
-  name: HOME_VIDEO.name,
-  description: `${HOME.video.note} ${HOME.video.lead}`,
-  thumbnailUrl: [`${SITE_ORIGIN}${HOME_VIDEO.poster.w1280}`],
-  uploadDate: '2026-12-03T07:09:02+01:00',
-  duration: 'PT6M26S',
-  contentUrl: HOME_VIDEO.watchUrl,
-  embedUrl: HOME_VIDEO.embedUrl,
+  '@id': `${pageUrl.replace(/\/$/, '')}/#video`,
+  name: video.name,
+  description: `${video.note} ${video.lead}`,
+  thumbnailUrl: [`${SITE_ORIGIN}${video.poster.w1280}`],
+  uploadDate: video.uploadDate,
+  duration: isoDuration(video.duration),
+  embedUrl: video.embedUrl,
 });

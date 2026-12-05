@@ -30,7 +30,7 @@ interface Frontmatter {
   category: string;
   tags: string[];
   ogImage?: string;
-  /** The YouTube id of the video the article is about: the page shows the player under the header (TYL-VIDEO-ARTICLE). */
+  /** The key of the video the article is about in src/app/pages/blog/videos.ts: the page shows the player under the header once that record is live (TYL-VIDEO-ARTICLE). */
   video?: string;
 }
 

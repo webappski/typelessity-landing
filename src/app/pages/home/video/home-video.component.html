@@ -3,16 +3,17 @@
     <!-- A link to the video: it works without scripts and for crawlers. The player is made by the press and not before it.
          The plain `onclick` keeps the browser on the page also before hydration: Angular remembers an early press and replays it, but it does not
          cancel the way of a link, and a replayed event cannot be cancelled (preventDefault throws), so play() does not call it. -->
-    <a class="video-facade" onclick="event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.preventDefault()" [href]="video.watchUrl" [attr.aria-label]="'Play the video (' + video.duration + ')'" aria-describedby="video-lead video-note" (click)="play($event)">
+    <a class="video-facade" onclick="event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.preventDefault()" [href]="video().watchUrl" [attr.aria-label]="'Play the video (' + video().duration + ')'" aria-describedby="video-lead video-note" (click)="play($event)">
       <img
         class="video-facade-poster"
-        [src]="video.poster.w720"
-        [srcset]="video.poster.w720 + ' 720w, ' + video.poster.w1280 + ' 1280w'"
+        [src]="video().poster.w720"
+        [srcset]="video().poster.w720 + ' 720w, ' + video().poster.w1280 + ' 1280w'"
         sizes="(max-width: 540px) 100vw, (max-width: 1120px) calc(100vw - 80px), 1040px"
         width="720"
         height="405"
         alt=""
-        loading="lazy"
+        [attr.loading]="eager() ? 'eager' : 'lazy'"
+        [attr.fetchpriority]="eager() ? 'high' : null"
         decoding="async"
       />
       <!-- The ring of the page colour keeps the mark apart from any frame of the clip. -->
@@ -22,15 +23,15 @@
       </svg>
     </a>
   } @else {
-    <iframe [src]="frame" [title]="video.name" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    <iframe [src]="frame()" [title]="video().name" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
   }
 </div>
 <div id="video-note" class="video-note">
-  <p>{{ c.note }}</p>
+  <p>{{ video().note }}</p>
   <p>{{ c.privacy }}<a routerLink="/privacy">{{ c.privacyLink }}</a>.</p>
 </div>
 <p class="video-watch">
-  <a [href]="video.watchUrl">{{ c.watch }}</a>
+  <a [href]="video().watchUrl">{{ c.watch }}</a>
   @if (linkArticle()) {
     <a [routerLink]="c.articlePath">{{ c.article }}</a>
   }

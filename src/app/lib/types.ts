@@ -8,6 +8,7 @@ export interface BlogPost {
   category: string;
   tags: string[];
   ogImage?: string;
+  /** The key of the video the article is about in pages/blog/videos.ts. */
   video?: string;
   body: string;
 }

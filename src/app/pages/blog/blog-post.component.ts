@@ -25,8 +25,8 @@ import { EN_SLUGS, PL_SLUGS } from '../../lib/blog-slugs.generated';
 import { type Lang, SITE_ORIGIN, absoluteUrl, alternatesFor, blogPaths } from '../../lib/lang';
 import { BLOG_DATA, blogSignupUrl } from './blog-data';
 import { HomeVideoComponent } from '../home/video/home-video.component';
-import { HOME_VIDEO } from '../home/home-video';
 import { videoLd } from './video-ld';
+import { videoFor } from './videos';
 
 const JOURNAL_HEADING = /\n(?=## What changed in this article\s*\n)/;
 
@@ -73,12 +73,12 @@ export function splitJournal(body: string): { text: string; journal: string } {
           </div>
           <h1 class="blog-post__title">{{ p.title }}</h1>
           <!-- The id is what the link of the player is described by (HomeVideoComponent: «video-lead video-note»). -->
-          <p class="blog-post__lede" [attr.id]="p.video ? 'video-lead' : null">{{ p.description }}</p>
+          <p class="blog-post__lede" [attr.id]="video() ? 'video-lead' : null">{{ p.description }}</p>
         </header>
 
-        <!-- TYL-VIDEO-ARTICLE (founder 03.12): the player of the article about the comparison video stands between the header and the text. -->
-        @if (p.video === videoId) {
-          <app-home-video class="blog-post__video" />
+        <!-- TYL-VIDEO-ARTICLE (founder 03.12): the player of an article about a video stands between the header and the text. -->
+        @if (video(); as v) {
+          <app-home-video class="blog-post__video" [video]="v" [eager]="true" />
         }
 
         <div class="blog-post__body">
@@ -143,7 +143,8 @@ export class BlogPostComponent implements AfterViewInit {
     return a ? { path: a.href.slice(SITE_ORIGIN.length), lang } : null;
   });
   protected readonly progress = signal(0);
-  protected readonly videoId = HOME_VIDEO.id;
+  /** The live record of the video this article names (videos.ts), or nothing. */
+  protected readonly video = computed(() => videoFor(this.post()));
   /** CRO U1: the Polish articles say `utm_campaign=pl` on the link into the portal, the English ones carry no such key (blogSignupUrl). */
   protected readonly signupUrl = (medium: string, content: string): string => blogSignupUrl(this.data.lang, medium, content);
   /** The text of the article and, apart, its list of changes («## What changed in this article», always the last section): the block «Try it free» stands between them. */
@@ -164,10 +165,11 @@ export class BlogPostComponent implements AfterViewInit {
         this.seo.apply(NOT_FOUND_SEO);
         return;
       }
+      const path = `${this.paths.base}/${p.slug}`;
       this.seo.apply({
         title: p.title,
         description: p.description,
-        path: `${this.paths.base}/${p.slug}`,
+        path,
         ogImage: p.ogImage ? `https://typelessity.com${p.ogImage}` : undefined,
         type: 'article',
         // A title that already says the brand (the English «Famulor or Typelessity: …» of a pair, the Polish «…porównanie z Typelessity») is not given « — Typelessity» again; the other English titles do not carry the word «Typelessity» (the check is case-sensitive, «typelessity.com» does not count) and keep the suffix.
@@ -180,7 +182,8 @@ export class BlogPostComponent implements AfterViewInit {
         alternates: this.alts(),
       });
       this.jsonLd.set('article', articleLd(p, this.data.lang));
-      if (p.video === HOME_VIDEO.id) this.jsonLd.set('video', videoLd());
+      const v = this.video();
+      if (v) this.jsonLd.set('video', videoLd(v, absoluteUrl(path)));
       else this.jsonLd.remove('video');
     });
   }

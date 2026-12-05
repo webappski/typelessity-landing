@@ -40,6 +40,8 @@ const BASE_PAGES: ReadonlyArray<readonly [slug: string, title: string, descripti
   ['cascade-corrections', 'Cascade corrections in conversational booking', 'When a customer changes one detail mid-booking, the details that depended on it must be cleared. How Typelessity tracks this and asks first.'],
   // TYL-VIDEO-ARTICLE (03.12): the article about the comparison video.
   ['which-booking-widget-for-your-website-2026', 'Which booking widget for your website in 2026?', 'Four kinds of booking tools for a website, and what three AI booking chats did with the same kind of request. One of the three is ours, Typelessity.'],
+  // TYL-OVERVIEW-ARTICLE (05.12): the article of the overview video.
+  ['what-does-an-ai-booking-widget-do-2026', 'What does an AI booking widget do?', "An AI booking widget takes a booking on your website in the customer's own words. Typelessity step by step: voice, choices, review, delivery, setup, price."],
 ];
 const BLOG_PAGES: ReadonlyArray<readonly [slug: string, title: string, description: string]> = [...BASE_PAGES, ...EN_PAIRS.map((p) => [p.slug, p.title!, p.description!] as const)];
 const SUFFIX = ' — Typelessity';
@@ -72,7 +74,7 @@ before(() => {
   HTML.set('blog/index.html', read('blog/index.html'));
 });
 
-test('the written list and the blog agree: the ten articles of L9, the article of the video and one more for each English pair, one entry for each', () => {
+test('the written list and the blog agree: the ten articles of L9, the two articles of the videos and one more for each English pair, one entry for each', () => {
   const files = readdirSync(BLOG_DIR).filter((f) => f.endsWith('.mdx')).map((f) => f.replace(/\.mdx$/, '')).sort();
   assert.deepEqual([...SLUGS].sort(), files);
   assert.equal(BASE_PAGES.length, BASE_EN_ARTICLES);

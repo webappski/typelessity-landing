@@ -2,7 +2,7 @@
 # typelessity-landing pre-push hook — runs EVERY tier before a push.
 # A push to main deploys to production at once (Vercel) and the repo has no CI in
 # GitHub Actions, so this hook is the only guard. Order:
-#   guards (pushed SHA = HEAD, tracked files = HEAD) · unit · unit-rerun (main/master only)
+#   guards (pushed SHA = HEAD, tracked files = HEAD) · video-pending · unit · unit-rerun (main/master only)
 #   · build · e2e · e2e:browser
 # e2e and e2e:browser read the built dist/, so they run after build, and build + e2e +
 # e2e:browser share ONE machine lock (heavy-run, R60) so nobody rebuilds dist mid-check.
@@ -79,6 +79,9 @@ if ! git diff --quiet HEAD; then
   echo "[pre-push] BLOCKED — tracked files differ from HEAD — the run would not test what is pushed: $(git diff --name-only HEAD | paste -sd';' -)"
   finish 1
 fi
+
+# TYL-OVERVIEW-ARTICLE: an article whose video has no facts of an upload yet (a stub of videos.ts) is not pushed.
+run_step video-pending npx tsx tools/check-video-pending.ts
 
 run_step unit npm test
 

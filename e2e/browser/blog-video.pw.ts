@@ -22,12 +22,12 @@ const FRAMES = process.env['TYL_VIDEO_FRAMES'];
 const VIDEO_OBJECT = {
   '@context': 'https://schema.org',
   '@type': 'VideoObject',
+  '@id': 'https://typelessity.com/blog/which-booking-widget-for-your-website-2026/#video',
   name: 'Which booking widget for your website in 2026? 4 kinds, 3 AI booking chats tested (one is ours)',
   description: `${LINE} Four kinds of booking tools, then three AI booking chats given the same kind of request.`,
   thumbnailUrl: ['https://typelessity.com/video/home-poster-booking-chats-1280.webp'],
   uploadDate: '2026-12-03T07:09:02+01:00',
   duration: 'PT6M26S',
-  contentUrl: 'https://www.youtube.com/watch?v=p0EFSlF3iAc',
   embedUrl: 'https://www.youtube-nocookie.com/embed/p0EFSlF3iAc',
 };
 
@@ -79,6 +79,9 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     // CRO F1 (release round 03.12): the text of the article leads to the prices
     await expect(page.locator('.blog-post__body').getByRole('link', { name: 'the plans' })).toHaveAttribute('href', '/pricing');
     const facade = page.locator('app-home-video a.video-facade');
+    // the still of the article is in the first screen, so it is not left for later (FINDINGS A2)
+    await expect(facade.locator('img.video-facade-poster')).toHaveAttribute('loading', 'eager');
+    await expect(facade.locator('img.video-facade-poster')).toHaveAttribute('fetchpriority', 'high');
     for (const id of (await facade.getAttribute('aria-describedby'))!.split(' ')) await expect(page.locator(`#${id}`), id).toHaveCount(1);
     expect(await videoObjects(page)).toEqual([VIDEO_OBJECT]);
     await settled(page);
@@ -280,3 +283,38 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+// TYL-OVERVIEW-ARTICLE: a step from article to article inside the app reuses the component, so the head and the player have to follow the post.
+test('article video A8: a step from article to article inside the app takes the player and the VideoObject along, or away', async ({ page, context }) => {
+  const youtube: string[] = [];
+  context.on('request', (r) => {
+    if (/(^|\.)(youtube-nocookie|youtube|ytimg)\.com$/.test(new URL(r.url()).hostname)) youtube.push(r.url());
+  });
+  /** The router listens to popstate: the same document goes on to another article. */
+  const step = (path: string) => page.evaluate((p) => {
+    history.pushState(null, '', p);
+    dispatchEvent(new PopStateEvent('popstate', { state: null }));
+  }, path);
+  const videos = async () => (await videoObjects(page)).length;
+  await openArticle(page);
+  await expect.poll(videos).toBe(1);
+  await page.evaluate(() => { document.documentElement.dataset['sameDocument'] = 'yes'; });
+
+  await step('/blog/latency-budgets');
+  await expect(page.locator('h1')).toHaveText('A one-second latency target for AI booking');
+  await expect.poll(videos).toBe(0);
+  await expect(facadeOf(page)).toHaveCount(0);
+  await page.goBack();
+  await expect(page.locator('h1')).toHaveText(TITLE);
+  await expect.poll(videos).toBe(1);
+  await expect(facadeOf(page)).toHaveCount(1);
+
+  // the overview waits for the facts of its upload: no player and no VideoObject (the second commit of the card turns this over)
+  await step('/blog/what-does-an-ai-booking-widget-do-2026');
+  await expect(page.locator('h1')).toHaveText('What does an AI booking widget do?');
+  await expect.poll(videos).toBe(0);
+  await expect(facadeOf(page)).toHaveCount(0);
+  await expect(page.locator('#video-lead')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.dataset['sameDocument']), 'control: the page was never loaded anew').toBe('yes');
+  expect(youtube, 'nothing is asked of YouTube without a press').toEqual([]);
+});
