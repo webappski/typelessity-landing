@@ -12,10 +12,10 @@ import { HOW } from '../how-it-works/how-it-works.content';
 // carries utm_* — webappski.com records it on load; ?via= is only for links within webappski.com.
 export const PORTAL_SIGNUP_URL = 'https://webappski.com/en/portal/login';
 
-export function pilotSignupUrl(medium: string, content: string): string {
+export function pilotSignupUrl(medium: string, content: string, source = 'typelessity.com'): string {
   const url = new URL(PORTAL_SIGNUP_URL);
   url.searchParams.set('start', 'typelessity');
-  url.searchParams.set('utm_source', 'typelessity.com');
+  url.searchParams.set('utm_source', source);
   url.searchParams.set('utm_medium', medium);
   url.searchParams.set('utm_content', content);
   return url.toString();

@@ -51,7 +51,8 @@ import { PRICING_FAQ, PRICING_LAST_UPDATED, PRICING_PAGE } from './pricing.conte
     </section>
 
     <section class="vc-wrap pricing-install">
-      <a [routerLink]="p.install.href">{{ p.install.label }} →</a>
+      <p><a [routerLink]="p.install.href">{{ p.install.label }} →</a></p>
+      <p><a [routerLink]="p.developers.href">{{ p.developers.label }} →</a></p>
     </section>
 
     <section class="vc-wrap pricing-faq">

@@ -128,6 +128,10 @@ Values: GPT decides, code orchestrates. Architecture is permanent, GTM is change
 
 ---
 
+## For web developers — https://typelessity.com/for-web-developers
+
+For people who build client websites: an AI booking chat, one account per client site, requests by email or into their system, and the data terms.
+
 ## Polish — https://typelessity.com/pl
 
 The meaning of the home page in Polish: what Typelessity is and who it is for, the three steps, the four prices (Free Pilot €0, Starter €149, Pro €369, Enterprise €1,099 a month) and the next step, then the articles in Polish. The product pages (pricing, install, FAQ, data and GDPR) and the sign-up are in English.

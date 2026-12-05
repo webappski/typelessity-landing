@@ -9,6 +9,7 @@ const STATIC_PAGES = [
   'install',
   'pricing',
   'gdpr',
+  'for-web-developers',
   'privacy',
   'for-ai-agents',
   'faq',

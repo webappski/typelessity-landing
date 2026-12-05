@@ -39,6 +39,7 @@
 - [Pricing](https://typelessity.com/pricing) — Free Pilot €0 / Starter €149 / Pro €369 / Enterprise €1,099
 - [Install](https://typelessity.com/install) — First your site’s config in the Webappski portal, set up by you; then the code from the Install step. Requests by email or to your system.
 - [GDPR](https://typelessity.com/gdpr) — Consent before the chat starts; service and database in the EU; OpenAI and Resend in the US with safeguards. Five checks for any AI booking widget.
+- [For web developers](https://typelessity.com/for-web-developers) — For people who build client websites: an AI booking chat, one account per client site, requests by email or into their system, and the data terms.
 - [For AI Agents](https://typelessity.com/for-ai-agents) — Machine-readable API + JSON schemas
 - [FAQ](https://typelessity.com/faq) — questions across product, AI behavior, integration, privacy, pricing
 - [About](https://typelessity.com/about) — Founder, mission

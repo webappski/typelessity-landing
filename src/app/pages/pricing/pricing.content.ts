@@ -25,6 +25,7 @@ export const PRICING_PAGE = {
   afterLimit:
     'requests are not refused. Each new one reaches you by email, is not counted and does not go to your booking system; whether a conversation is over the limit is decided when it starts. On Free Pilot, Starter and Pro, move to the next plan in the Webappski portal (invoiced) to keep requests going to your system.',
   install: { label: 'How to install it', href: '/install' },
+  developers: { label: 'Building websites for clients? One account per client site', href: '/for-web-developers' },
   aboutH2: 'About the price',
 } as const;
 

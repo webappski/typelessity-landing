@@ -33,6 +33,11 @@ export const routes: Routes = [
       import('./pages/gdpr/gdpr-page.component').then((m) => m.GdprPageComponent),
   },
   {
+    path: 'for-web-developers',
+    loadComponent: () =>
+      import('./pages/for-web-developers/for-web-developers-page.component').then((m) => m.ForWebDevelopersPageComponent),
+  },
+  {
     path: 'privacy',
     loadComponent: () =>
       import('./pages/privacy/privacy-page.component').then((m) => m.PrivacyPageComponent),

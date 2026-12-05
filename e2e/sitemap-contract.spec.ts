@@ -203,6 +203,7 @@ test('sitemap: a page is not dated before its last edit (the formula of D7: page
     ['/how-it-works', 'how-it-works', 'howItWorks'], ['/install', 'install', 'install'], ['/pricing', 'pricing', 'pricing'], ['/gdpr', 'gdpr', 'gdpr'],
     ['/for-ai-agents', 'for-ai-agents', 'forAiAgents'], ['/faq', 'faq', 'faq'],
     ['/about', 'about', 'about'], ['/blog', 'blog', 'blog'], ['/demo', 'demo', 'demo'],
+    ['/for-web-developers', 'for-web-developers', 'forWebDevelopers'],
     ['/privacy', 'privacy'], ['/legal/security', 'legal'],
     // TY-PL-SECTION: the hub is the component of the blog folder plus the routes of the Polish section and the Polish map; blogLd (schemas.ts) draws its JSON-LD
     ['/pl', 'blog', undefined, ['src/app/pages/pl', 'src/app/i18n/translations.pl.ts']],

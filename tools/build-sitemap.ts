@@ -39,6 +39,7 @@ const STATIC_PATHS: Url[] = [
   // TY-PRICE-CUT (2026-11-25): the answer about the price names the four tiers: Free Pilot €0, Starter €149, Pro €369, Enterprise €1,099 a month (no «from»). Home page date fell behind by the commit c48fe98; raised again here (D7).
   // TYL-VIDEO-COMPARE (2026-12-03): the block with the comparison video under the three steps (a still of this site, the YouTube player after a press).
   // TYL-OVERVIEW-ARTICLE (2026-12-05): the player of the home page takes its video from the register of the articles' videos.
+  // TY-FSR-WEBDEV-PAGE (2026-12-05): the sign-up address of the page folder takes its source as an argument; «For web developers» in the footer.
   { path: '/', lastmod: '2026-12-05' },
   // TY-DEMO (2026-10-25): new — four made-up businesses and what a booking looks like on each (what the visitor says, what the widget asks, the request the business gets).
   // TY-INSTALL (2026-10-27): the strip says to set up the config first; the line under «Get it free».
@@ -56,10 +57,13 @@ const STATIC_PATHS: Url[] = [
   // L11 (2026-10-20): the select of the question form is a short list of business types, and the SoftwareApplication markup says it adapts to any business.
   // L12 (2026-10-21): the page prints «Page last updated» with the date below; one source (pricing.content.ts) for the line and for this lastmod.
   // TYL fix-pass (2026-11-26, ad-law AL-1): the notice of the question form names the controller by the NIP, not by a VAT number; PRICING_LAST_UPDATED moved with it.
+  // TY-FSR-WEBDEV-PAGE (2026-12-05): «/ month» always sits under the price; a second line under the tiers leads to /for-web-developers.
   { path: '/pricing', lastmod: PRICING_LAST_UPDATED },
   // L12 (2026-10-21): the page no longer carries BreadcrumbList (no breadcrumb is shown).
   // TY-INSTALL (2026-10-27): the line under «Get it free» in the closing strip.
   { path: '/gdpr', lastmod: '2026-10-27' },
+  // TY-FSR-WEBDEV-PAGE (2026-12-05): new — the page for people who build websites for businesses that take bookings.
+  { path: '/for-web-developers', lastmod: '2026-12-05' },
   // L13 (2026-10-21): new — the notice for a visitor of this website (legal L-2, G-3); a draft for the lawyer. The page prints «Page last updated <date>» with the same constant.
   // TYL fix-pass (2026-11-26, ad-law AL-1): the controller line names the NIP, not a VAT number; PRIVACY_LAST_UPDATED moved with it.
   { path: '/privacy', lastmod: PRIVACY_LAST_UPDATED },
