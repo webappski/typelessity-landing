@@ -116,8 +116,8 @@ export const RETIRED_TERMS: string[] = [
   ...RETIRED_PHRASES,
 ].map((s) => s.toLowerCase());
 
-/** The fourteen static paths of the sitemap (home, demo, how-it-works, install, pricing, gdpr, privacy, for-ai-agents, faq, about, blog, security, the Polish hub /pl and /for-web-developers). */
-export const STATIC_PATH_COUNT = 14;
+/** The fifteen static paths of the sitemap (home, demo, how-it-works, install, pricing, gdpr, privacy, for-ai-agents, faq, about, blog, security, the Polish hub /pl, /for-web-developers and /pl/dla-tworcow-stron). */
+export const STATIC_PATH_COUNT = 15;
 
 /** Posts the site publishes: one `.mdx` file each in src/assets/content/blog (counted on disk, not from the generated manifest). */
 export function postCount(): number {

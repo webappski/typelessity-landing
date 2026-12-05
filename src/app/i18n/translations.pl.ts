@@ -55,4 +55,6 @@ export const PL: TranslationMap = {
   "hub.articles": "Artykuły po polsku",
   "seo.plHub.title": "Rezerwacja wizyt online przez czat na stronie",
   "seo.plHub.description": "Widżet czatu zamiast formularza: rezerwacja wizyt online zaczyna się od zdania klienta, a Ty dostajesz zgłoszenie rezerwacji. Artykuły po polsku.",
+  "seo.forWebDevelopers.title": "Typelessity dla twórców stron: rezerwacja wizyt przez czat",
+  "seo.forWebDevelopers.description": "Dla twórców stron firm z rezerwacjami: czat AI, osobne konto na każdą stronę klienta, zgłoszenia e-mailem lub do systemu klienta i zasady ochrony danych.",
 };

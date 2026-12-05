@@ -31,6 +31,7 @@ export const serverRoutes: ServerRoute[] = [
   },
   // The Polish section (TY-PL-SECTION): the hub and the Polish articles, prerendered like the English ones. The slugs come from the thin generated file (a list, no bodies).
   { path: 'pl', renderMode: RenderMode.Prerender },
+  { path: 'pl/dla-tworcow-stron', renderMode: RenderMode.Prerender },
   {
     path: 'pl/blog/:slug',
     renderMode: RenderMode.Prerender,

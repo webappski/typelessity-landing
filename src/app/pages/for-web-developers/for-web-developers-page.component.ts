@@ -2,8 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/cor
 import { RouterLink } from '@angular/router';
 import { TranslationService } from '../../i18n/translation.service';
 import { SeoService } from '../../core/seo/seo.service';
-import { pilotSignupUrl } from '../home/home.content';
-import { WEB_DEVELOPERS } from './for-web-developers.content';
+import { WEB_DEVELOPERS_PAGE } from './for-web-developers.page';
 
 @Component({
   selector: 'app-for-web-developers-page',
@@ -100,7 +99,7 @@ import { WEB_DEVELOPERS } from './for-web-developers.content';
       <h2>{{ c.cta.title }}</h2>
       <div class="how-cta__actions">
         <a class="vc-btn vc-btn-primary vc-btn-lg" [href]="signupUrl">{{ c.cta.primary }}</a>
-        <p class="vc-cta-note">{{ t.t('nav.getStartedNote') }}</p>
+        <p class="vc-cta-note">{{ t.t(page.ctaNoteKey) }}</p>
         <a class="vc-btn vc-btn-ghost vc-btn-lg" [href]="c.cta.mailto">{{ c.cta.secondary }}</a>
       </div>
     </section>
@@ -109,8 +108,9 @@ import { WEB_DEVELOPERS } from './for-web-developers.content';
 export class ForWebDevelopersPageComponent implements OnInit {
   protected readonly t = inject(TranslationService);
   private readonly seo = inject(SeoService);
-  protected readonly c = WEB_DEVELOPERS;
-  protected readonly signupUrl = pilotSignupUrl('for-web-developers', 'free-pilot', 'webdev');
+  protected readonly page = inject(WEB_DEVELOPERS_PAGE);
+  protected readonly c = this.page.content;
+  protected readonly signupUrl = this.page.signupUrl;
   /** «/ month» is drawn for the paid tiers only, as on /pricing */
   protected readonly hasPeriod = (tier: object): tier is { period: string } => 'period' in tier;
 
@@ -118,7 +118,7 @@ export class ForWebDevelopersPageComponent implements OnInit {
     this.seo.apply({
       title: this.t.t('seo.forWebDevelopers.title'),
       description: this.t.t('seo.forWebDevelopers.description'),
-      path: '/for-web-developers',
+      path: this.page.path,
       titleHasBrand: true,
     });
   }

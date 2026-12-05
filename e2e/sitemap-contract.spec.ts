@@ -207,6 +207,7 @@ test('sitemap: a page is not dated before its last edit (the formula of D7: page
     ['/privacy', 'privacy'], ['/legal/security', 'legal'],
     // TY-PL-SECTION: the hub is the component of the blog folder plus the routes of the Polish section and the Polish map; blogLd (schemas.ts) draws its JSON-LD
     ['/pl', 'blog', undefined, ['src/app/pages/pl', 'src/app/i18n/translations.pl.ts']],
+    ['/pl/dla-tworcow-stron', 'for-web-developers', undefined, ['src/app/pages/pl', 'src/app/i18n/translations.pl.ts']],
   ];
   const bad: string[] = [];
   // the pages whose JSON-LD is built in schemas.ts by what their component calls (Р3); /faq and /how-it-works are not in the list (L9 added /blog: blogLd)

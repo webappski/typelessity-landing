@@ -97,7 +97,7 @@ const frontmatter = (slug: string) => matter(readFileSync(join(BLOG_DIR, `${slug
 const sortedUnique = (xs: string[]) => [...new Set(xs)].sort();
 
 // TYL pairs: the pages of dist are the 15 of the map below that are not articles, the English articles (the ten of L9 and one for each English pair of e2e/comparison-pairs.ts) and the Polish ones.
-const NON_ARTICLE_HTML = 16;
+const NON_ARTICLE_HTML = 17;
 test('J0 the doors map: which JSON-LD each of the pages carries, both ways', async (t) => {
   await t.test('every block of every page parses (a broken block is red, not skipped)', () => {
     const bad = [...LD].flatMap(([rel, ld]) => ld.errors.map((e) => `${rel}: ${e}`));
@@ -120,6 +120,7 @@ test('J0 the doors map: which JSON-LD each of the pages carries, both ways', asy
       'how-it-works/index.html': [],
       'install/index.html': [],
       'for-web-developers/index.html': [], // TY-FSR-WEBDEV-PAGE: the page for web developers prints no markup of its own
+      'pl/dla-tworcow-stron/index.html': [],
       '404.html': [],
       'index.csr.html': [],
     };

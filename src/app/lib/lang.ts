@@ -36,8 +36,8 @@ export function langOfPath(path: string): Lang {
 
 /**
  * The hreflang records of the page at `path`: its English page, its Polish page and `x-default` (the English page; the site has no page that lets one choose a language).
- * Only a REAL pair names itself: the home page and the Polish hub (the hub is the Polish page of the site, it exists whatever articles it lists), and an article that exists in
- * both languages under the same slug. A page with no twin names none: Google wants a return link on every page of a pair, and a record that points to a missing address is an annotation on a 404.
+ * Only a REAL pair names itself: the home page and the Polish hub (the hub is the Polish page of the site, it exists whatever articles it lists), the page for web developers and its
+ * Polish page, and an article that exists in both languages under the same slug. A page with no twin names none: Google wants a return link on every page of a pair, and a record that points to a missing address is an annotation on a 404.
  */
 export function alternatesFor(path: string, enSlugs: readonly string[], plSlugs: readonly string[]): Alternate[] {
   const p = pathOnly(path);
@@ -46,6 +46,10 @@ export function alternatesFor(path: string, enSlugs: readonly string[], plSlugs:
   if (p === '/' || p === '/pl') {
     en = '/';
     pl = '/pl';
+  } else if (p === '/for-web-developers' || p === '/pl/dla-tworcow-stron') {
+    // a pair under two different addresses (TY-FSR-WEBDEV-PAGE)
+    en = '/for-web-developers';
+    pl = '/pl/dla-tworcow-stron';
   } else {
     const m = /^(?:\/pl)?\/blog\/([^/]+)$/.exec(p);
     if (!m || !enSlugs.includes(m[1]) || !plSlugs.includes(m[1])) return [];

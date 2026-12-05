@@ -6,6 +6,15 @@ import { PL } from '../../i18n/translations.pl';
 import { TranslationService } from '../../i18n/translation.service';
 import { PL_BLOG_DATA } from '../../lib/blog-data.pl';
 import { BLOG_DATA } from '../blog/blog-data';
+import { WEB_DEVELOPERS_PL } from '../for-web-developers/for-web-developers.content.pl';
+import { WEB_DEVELOPERS_PAGE, WEB_DEVELOPERS_SIGNUP_URL, type WebDevelopersPage } from '../for-web-developers/for-web-developers.page';
+
+const PL_WEB_DEVELOPERS: WebDevelopersPage = {
+  content: WEB_DEVELOPERS_PL,
+  path: '/pl/dla-tworcow-stron',
+  signupUrl: `${WEB_DEVELOPERS_SIGNUP_URL}&utm_campaign=pl`,
+  ctaNoteKey: 'blog.cta.note',
+};
 
 /**
  * The Polish routes (TY-PL-SECTION): `/pl` (the hub) and `/pl/blog/:slug`. Loaded lazily from `app.routes.ts` (`loadChildren`), never imported statically, so the Polish strings, the bodies of the
@@ -32,6 +41,11 @@ export const PL_ROUTES: Routes = [
       {
         path: 'blog/:slug',
         loadComponent: () => import('../blog/blog-post.component').then((m) => m.BlogPostComponent),
+      },
+      {
+        path: 'dla-tworcow-stron',
+        providers: [{ provide: WEB_DEVELOPERS_PAGE, useValue: PL_WEB_DEVELOPERS }],
+        loadComponent: () => import('../for-web-developers/for-web-developers-page.component').then((m) => m.ForWebDevelopersPageComponent),
       },
     ],
   },

@@ -77,6 +77,18 @@ test('L5 (C3a): where the blog of a language lives: English at /blog (list and a
   for (const l of LANGS) assert.equal(langOfPath(blogPaths(l).hub), l, `${l}: the hub is a page of its own language`);
 });
 
+test('L2e (TY-FSR-WEBDEV-PAGE): the page for web developers and its Polish page are a pair under different addresses; a path that only resembles one names none', () => {
+  const want = [
+    { hreflang: 'en', href: 'https://typelessity.com/for-web-developers' },
+    { hreflang: 'pl', href: 'https://typelessity.com/pl/dla-tworcow-stron' },
+    { hreflang: 'x-default', href: 'https://typelessity.com/for-web-developers' },
+  ];
+  for (const p of ['/for-web-developers', '/pl/dla-tworcow-stron', '/for-web-developers?utm_source=webdev', '/pl/dla-tworcow-stron#x']) assert.deepEqual(alt(p), want, p);
+  assert.deepEqual(switchTarget('en', alt('/for-web-developers')), { lang: 'pl', path: '/pl/dla-tworcow-stron' });
+  assert.deepEqual(switchTarget('pl', alt('/pl/dla-tworcow-stron')), { lang: 'en', path: '/for-web-developers' });
+  for (const p of ['/for-web-developers-x', '/pl/for-web-developers', '/dla-tworcow-stron', '/pl/dla-tworcow-stron/x']) assert.deepEqual(alt(p), [], p);
+});
+
 test('L6 (C4): the switch of the footer leads to the twin that the page names; a page with no twin leads to the entrance of the other language; the home page has no trailing slash to cut off', () => {
   // an article that exists in both languages (a): each side leads to the other
   assert.deepEqual(switchTarget('en', alt('/blog/a')), { lang: 'pl', path: '/pl/blog/a' });

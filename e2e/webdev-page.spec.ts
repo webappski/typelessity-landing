@@ -8,11 +8,12 @@ import { GDPR, GDPR_DPA_URL } from '../src/app/pages/gdpr/gdpr.content';
 import { HOME, PILOT_REQUESTS } from '../src/app/pages/home/home.content';
 import { INSTALL } from '../src/app/pages/install/install.content';
 import { PRICING_FAQ } from '../src/app/pages/pricing/pricing.content';
+import { plNotationIssues } from '../src/app/lib/pl-notation';
 import { countClaims } from './claims-dictionary';
 import { distFilesystem, follow, loadRoutes } from './vercel-effective';
 
-// TY-FSR-WEBDEV-PAGE, C1: /for-web-developers, the page for people who build websites for businesses that take bookings.
-// E1–E10 of pending-review/2026-12-05/TY-FSR-WEBDEV-PAGE/test-design.md §3. Facts are the constants of the landing (prices, processors,
+// TY-FSR-WEBDEV-PAGE: /for-web-developers (C1) and its Polish page /pl/dla-tworcow-stron (C2), for people who build websites for businesses that take bookings.
+// E1–E10 and Q1 of pending-review/2026-12-05/TY-FSR-WEBDEV-PAGE/test-design.md §3. Facts are the constants of the landing (prices, processors,
 // retention, limits, the embed code) and the code of the other side of two seams (the email of the product, the portal's words).
 // A missing source FAILS with a text, it never skips. Run `npm run build` first. LANDING_DIST points at another copy of dist.
 
@@ -22,6 +23,8 @@ const DIST = process.env['LANDING_DIST'] ?? join(process.cwd(), 'dist', 'typeles
 const PAGE_DIR = join(process.cwd(), 'src', 'app', 'pages', 'for-web-developers');
 const ADDRESS = 'https://typelessity.com/for-web-developers';
 const TERMS_URL = 'https://webappski.com/en/legal/terms-typelessity';
+const PL_PAGE = 'pl/dla-tworcow-stron/index.html';
+const PL_ADDRESS = 'https://typelessity.com/pl/dla-tworcow-stron';
 const MAILTO = 'mailto:info@webappski.com?subject=Typelessity%20for%20a%20client%20site';
 const SIGNUP = 'https://webappski.com/en/portal/login?start=typelessity&utm_source=webdev&utm_medium=for-web-developers&utm_content=free-pilot';
 const K6 = 'Planned for January 2027: confirmation emails to your customer, and a WordPress plugin.';
@@ -207,4 +210,80 @@ test('E10 both llms files name the page; llms.txt carries its description word f
   const full = readFileSync(join(process.cwd(), 'public', 'llms-full.txt'), 'utf8');
   assert.ok(llms.split('\n').includes(`- [For web developers](${ADDRESS}) — ${description}`), 'llms.txt line');
   assert.match(full, /https:\/\/typelessity\.com\/for-web-developers([^A-Za-z0-9_/-]|$)/m);
+  // the llms files are English: the Polish address is named by an English note, so only the address is held
+  for (const file of [llms, full]) assert.match(file, /https:\/\/typelessity\.com\/pl\/dla-tworcow-stron([^A-Za-z0-9_/-]|$)/m);
+});
+
+test('Q1 (C2) the Polish page: its own head, the same facts as the English one, sums written the Polish way with «netto», nothing forbidden', () => {
+  const doc = html(PL_PAGE);
+  const body = mainHtml(PL_PAGE);
+  const words = plain(body);
+  const meta = (pattern: RegExp, d = doc) => decode(d.match(pattern)?.[1] ?? '');
+  const TITLE = /<title>([^<]*)<\/title>/;
+  const DESCRIPTION = /<meta name="description" content="([^"]*)"/;
+  assert.match(doc, /<html\b[^>]*\blang="pl"/);
+  assert.equal(meta(/<link rel="canonical" href="([^"]*)"/), PL_ADDRESS);
+  assert.equal(meta(/<meta property="og:url" content="([^"]*)"/), PL_ADDRESS);
+  assert.equal(meta(/<meta property="og:locale" content="([^"]*)"/), 'pl_PL');
+  const title = meta(TITLE);
+  assert.ok(title.length > 0 && title.length <= 60 && title !== head(TITLE), `title ${title.length}: ${title}`);
+  const description = meta(DESCRIPTION);
+  assert.ok(description.length >= 70 && description.length <= 155 && description !== head(DESCRIPTION), `description ${description.length}: ${description}`);
+  assert.equal(blocks(body, 'h1').length, 1);
+  assert.notDeepEqual(blocks(body, 'h1').map(plain), blocks(main(), 'h1').map(plain));
+
+  const euro = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  const cards = blocks(body, 'article');
+  assert.equal(cards.length, 4);
+  HOME.pricing.tiers.forEach((tier, i) => {
+    const card = plain(cards[i]!);
+    const amount = euro.format(Number(tier.price.replace(/\D/g, ''))).replace(/\s+/g, ' ');
+    assert.ok(card.startsWith(tier.name), `tier ${i}: ${card}`);
+    assert.ok(card.includes('period' in tier ? `${amount} / mies. netto` : amount), `tier ${i} price «${amount}»: ${card}`);
+    if (!('period' in tier)) assert.doesNotMatch(card, /\/ mies/);
+    const bullets = blocks(cards[i]!, 'li').map(plain);
+    assert.equal(bullets.length, tier.bullets.filter((b) => !/\bsites?\b/i.test(b)).length, `tier ${i} bullets: ${bullets}`);
+    const requests = tier.bullets[0].match(/\d[\d,]*/)![0].replace(/,/g, '');
+    assert.ok(bullets[0]!.replace(/(\d) (?=\d{3}\b)/g, '$1').includes(requests), `tier ${i} limit ${requests}: ${bullets[0]}`);
+    assert.doesNotMatch(cards[i]!, /<a\b|<button\b/, `tier ${i} has no button`);
+  });
+  assert.ok(words.includes(PILOT_REQUESTS));
+
+  const table = blocks(blocks(body, 'tbody')[0] ?? '', 'tr').map((row) => blocks(row, 'td').map(plain));
+  assert.deepEqual(table.map((row) => row[1]), GDPR.where.rows.map((row) => row[1]));
+  assert.deepEqual(words.match(/Anthropic|Google|Azure|Twilio|SendGrid|Mailgun|Cloudflare|Firebase/g) ?? [], []);
+
+  const lists = [...body.matchAll(/<ul\b[^>]*class="gdpr-list"[^>]*>([\s\S]*?)<\/ul>/g)];
+  assert.equal(lists.length, 1, 'one list of limits');
+  const limits = blocks(lists[0]![1]!, 'li').map(plain);
+  assert.equal(limits.length, 7, `seven limits, the January sentence is not on the Polish page: ${limits}`);
+  for (const digits of GDPR.limits.items[1].match(/\d+/g) ?? []) assert.ok(limits[5]!.includes(digits), `limit ${digits}: ${limits[5]}`);
+  for (const digits of GDPR.retention.items[1].match(/\d+/g) ?? []) assert.ok(words.includes(digits), `retention ${digits}`);
+
+  assert.deepEqual(doc.match(/commission|affiliate|white.?label|reseller|referral|partner programme|agenc|same working day|prowizj|partnersk|agencj|wordpress/gi) ?? [], []);
+  assert.deepEqual(countClaims(doc, '/pl/dla-tworcow-stron'), {});
+  const removal = words.split(/(?<=[.!?])\s+/).find((s) => /dwie lini/i.test(s));
+  assert.match(removal ?? '', /konfigurac/i, 'the removal sentence names the config next to the two lines');
+  assert.ok(!words.includes('Free account in the Webappski portal'), 'the note under the button is Polish');
+
+  const pres = [...body.matchAll(/<pre\b([^>]*)>([\s\S]*?)<\/pre>/g)];
+  assert.equal(pres.length, 2);
+  assert.equal(decode(pres[0]![2]!.replace(/<[^>]+>/g, '')), decode((blocks(main(), 'pre')[0] ?? '').replace(/<[^>]+>/g, '')), 'the example letter is the product’s, in English');
+  assert.equal(decode(pres[1]![2]!.replace(/<[^>]+>/g, '')), EMBED_SNIPPET);
+  assert.match(decode(pres[0]![1]!), /aria-label="Przykładowy e-mail ze zgłoszeniem"/);
+  assert.doesNotMatch(pres[0]![1]!, /tabindex/);
+  assert.match(decode(pres[1]![1]!), /aria-label="[^"]*w bok[^"]*"/);
+  assert.match(pres[1]![1]!, /tabindex="0"/);
+
+  // the Polish reading of the sums: the no-break space must reach the rules as itself
+  const prose = body.replace(/<pre\b[\s\S]*?<\/pre>/g, ' ').replace(/&nbsp;|&#160;/g, '\u00a0');
+  assert.deepEqual(plNotationIssues(prose), []);
+
+  const links = hrefs(body);
+  assert.deepEqual([...new Set(links.filter((h) => h.includes('/portal/login')))], [`${SIGNUP}&utm_campaign=pl`]);
+  assert.ok(links.some((h) => h.startsWith('mailto:info@webappski.com?subject=')), 'write to us');
+  for (const link of ['/demo', '/pricing', '/gdpr', '/install', '/for-ai-agents', GDPR_DPA_URL, TERMS_URL]) assert.ok(links.includes(link), link);
+  const pl = JSON.parse(source(PORTAL_ROOT, 'public/assets/i18n/pl.json'));
+  const button = 'portal.typelessityOwner.site.disconnect'.split('.').reduce((o: any, k) => o?.[k], pl) ?? pl['portal.typelessityOwner.site.disconnect'];
+  assert.ok(button && words.includes(button), `the page names the button «${button}» of the Polish portal`);
 });

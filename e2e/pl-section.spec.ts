@@ -5,6 +5,7 @@ import { join, relative } from 'node:path';
 import matter from 'gray-matter';
 import { countClaims, vendorQuote } from './claims-dictionary';
 import { BOTH_PAIRS, PL_ARTICLE_COUNT, POLISH_ONLY_PAIRS } from './comparison-pairs';
+import { WEB_DEVELOPERS_PL } from '../src/app/pages/for-web-developers/for-web-developers.content.pl';
 import { DECIDED_TIERS, RETIRED_PAIRS } from './price-decision-2026-11-25';
 import { distFilesystem, follow, loadRoutes, respond } from './vercel-effective';
 import { EN } from '../src/app/i18n/translations.en';
@@ -130,7 +131,7 @@ test('P3 the head of a Polish page names the page and the language: og:locale, c
 test('P4 hreflang: a real pair names itself in both directions (en, pl, x-default = English), nothing else names any', () => {
   const enSlugs = slugsOf(EN_DIR);
   const both = plSlugs().filter((s) => enSlugs.includes(s));
-  const pairs: Array<[string, string]> = [['/', '/pl'], ...both.map((s): [string, string] => [`/blog/${s}`, `/pl/blog/${s}`])];
+  const pairs: Array<[string, string]> = [['/', '/pl'], ['/for-web-developers', '/pl/dla-tworcow-stron'], ...both.map((s): [string, string] => [`/blog/${s}`, `/pl/blog/${s}`])];
   const locs = sitemapLocs().map((e) => e.loc);
   for (const [en, pl] of pairs) {
     for (const p of [en, pl]) {
@@ -158,14 +159,15 @@ test('P5 sitemap: /pl and every Polish article are in it, with the date of their
 
 test('P6 classes on the Polish pages: no claim of the dictionary, no Polish superlative, no AEO in the h1 (hub and articles); no retired price next to a tier (articles: the prices of the hub are 1h)', () => {
   const SUPERLATIVE = /najlepsz\w*|jedyn(?:y|a|e)\b|numer 1|#1|zgodn\w* z RODO|wszystkie dane\b.{0,20}\bw UE|skonfigurujemy|w kilka minut/i;
-  const paths = ['/pl', ...plSlugs().map((s) => `/pl/blog/${s}`)];
+  const paths = ['/pl', '/pl/dla-tworcow-stron', ...plSlugs().map((s) => `/pl/blog/${s}`)];
   for (const path of paths) {
     const html = page(path);
     const text = visible(html);
     assert.deepEqual(countClaims(html, path), {}, `${path} raw HTML holds no claim of the dictionary`);
     assert.doesNotMatch(text, SUPERLATIVE, `${path} no Polish superlative or promise`);
     for (const h1 of html.matchAll(/<h1\b[\s\S]*?<\/h1>/g)) assert.doesNotMatch(visible(h1[0]), /\bAEO\b/, `${path}: AEO is not in an h1`);
-    if (path === '/pl') continue;
+    // the hub and the page for web developers print the prices themselves: the two checks below are of the articles
+    if (path === '/pl' || path === '/pl/dla-tworcow-stron') continue;
     for (const [name, amount] of RETIRED_PAIRS) assert.doesNotMatch(text, new RegExp(`${name}\\W{0,12}€\\s?${amount}\\b|${name}\\W{0,12}${amount}\\s?€`), `${name} ${amount} is retired`);
     // both forms: the English «€149» and the Polish «149 €» (the form of the hub; a no-break space reaches the page as `&nbsp;`)
     for (const t of DECIDED_TIERS) assert.doesNotMatch(text, new RegExp(`Typelessity\\W{0,40}(?:€\\s?${t.price}\\b|${t.price}(?:\\s|&nbsp;)?€)`), `no «Typelessity … ${t.price} €» in an article: prices live on /pricing`);
@@ -189,7 +191,7 @@ const speedWordsPl = (text: string, quotes: readonly RegExp[] = []): string[] =>
 };
 
 test('P6b no Polish speed word describes the product on the hub or in an article (the Polish reading of the founder rule of 28.09), in every case and degree and every spelling of the space', () => {
-  const paths = ['/pl', ...plSlugs().map((s) => `/pl/blog/${s}`)];
+  const paths = ['/pl', '/pl/dla-tworcow-stron', ...plSlugs().map((s) => `/pl/blog/${s}`)];
   const read: string[] = [];
   const offenders: string[] = [];
   for (const path of paths) {
@@ -472,9 +474,11 @@ test('P9 weight: the Polish article text and the Polish strings are in no chunk 
   const bodyMarker = run(f.content, [String(f.data['title']), String(f.data['description'])]);
   const enValues = Object.values(EN);
   const strMarker = Object.values(PL).map((v) => run(v, enValues)).find((x): x is string => !!x);
-  assert.ok(bodyMarker && strMarker, 'both markers exist');
+  // the Polish words of /pl/dla-tworcow-stron are a content file of their own: a digit stands for a constant put in at run time, so it ends a run
+  const pageMarker = run(WEB_DEVELOPERS_PL.capsule.replace(/\d+/g, '|'), enValues);
+  assert.ok(bodyMarker && strMarker && pageMarker, 'all three markers exist');
   const files = readdirSync(BROWSER).filter((n) => n.endsWith('.js'));
-  for (const m of [bodyMarker!, strMarker!]) {
+  for (const m of [bodyMarker!, strMarker!, pageMarker!]) {
     assert.ok(files.some((n) => js(n).includes(m)), `control: «${m}» is in at least one .js of dist`);
     for (const p of pages().filter((x) => !isPl(x.path))) for (const c of closure(p.html)) assert.ok(!js(c).includes(m), `${p.path} loads «${m}» in ${c}`);
   }

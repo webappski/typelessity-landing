@@ -45,6 +45,7 @@
 - [About](https://typelessity.com/about) — Founder, mission
 - [Blog](https://typelessity.com/blog) — AI booking guides and comparisons
 - [Polish version](https://typelessity.com/pl) — the meaning of the home page in Polish (what it is, three steps, the four prices, the next step) and the Polish articles; the product pages are in English
+- [For web developers, in Polish](https://typelessity.com/pl/dla-tworcow-stron) — the page for people who build client websites, in Polish
 - [Best AI booking widgets to embed in 2026](https://typelessity.com/blog/best-ai-booking-widgets-2026) — Famulor, SiteSpeakAI, anny, Housecall Pro, meetergo, Acuity Scheduling, Velaro and Typelessity compared from the vendors' own public pages, read 2026-12-05; Jotform AI Agents and SimplyBook.me are listed without data
 - [Famulor or Typelessity: which fits website bookings?](https://typelessity.com/blog/typelessity-vs-famulor) — Typelessity and Famulor compared on channels, how a booking ends, data processing and price units; Famulor's pages checked 2026-12-05
 - [SiteSpeakAI or Typelessity: answers or booking requests?](https://typelessity.com/blog/typelessity-vs-sitespeakai) — Typelessity and SiteSpeakAI compared on purpose, how a booking ends, voice, data processing and price units, from SiteSpeakAI pages checked 2026-12-05
