@@ -74,6 +74,34 @@ for (const scheme of ['light', 'dark'] as const) {
         await noSideScroll(page);
       });
     }
+
+    // TY-FSR-WEBDEV-PAGE C0 (founder 05.12, «Всегда под ценой»): «/ month» sits under the price of every paid tier at every
+    // width (one column, two, four at their narrowest, four wide); the price keeps its size.
+    for (const w of [390, 900, 1121, 1440]) {
+      test(`[after-pricing-period-${w}-${scheme}] /pricing at ${w}px: «/ month» sits under the price on the three paid tiers, the price keeps its size, the page does not scroll sideways`, async ({ page }) => {
+        await page.setViewportSize({ width: w, height: 900 });
+        await page.goto('/pricing');
+        await page.evaluate(() => document.fonts.ready);
+        const prices = page.locator('main article.tier .tier__price');
+        await expect(prices).toHaveCount(4);
+        for (const i of [1, 2, 3]) {
+          const price = prices.nth(i);
+          await expect(price).toHaveCSS('font-size', w === 390 ? '36px' : '52px');
+          await expect(price.locator('.tier__period')).toHaveCSS('font-size', '15px');
+          const { amount, period } = await price.evaluate((el) => {
+            const text = [...el.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())!;
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            const a = range.getBoundingClientRect();
+            const p = el.querySelector('.tier__period')!.getBoundingClientRect();
+            return { amount: { right: a.right, top: a.top, height: a.height }, period: { left: p.left, top: p.top } };
+          });
+          expect(period.left, `tier ${i}: «/ month» starts under the price, not after it`).toBeLessThan(amount.right);
+          expect(period.top, `tier ${i}: «/ month» starts below the middle of the price`).toBeGreaterThanOrEqual(amount.top + amount.height / 2);
+        }
+        await noSideScroll(page);
+      });
+    }
   });
 }
 

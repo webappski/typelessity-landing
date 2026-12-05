@@ -87,6 +87,7 @@
     font-weight: 500;
     letter-spacing: 0;
     color: var(--text-secondary);
+    flex-basis: 100%; // «/ month» always sits under the price (founder 05.12), not beside it in some cards and under it in others
   }
 
   &__sub {
