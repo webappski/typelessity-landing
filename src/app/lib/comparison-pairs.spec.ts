@@ -58,7 +58,8 @@ test('the vendor of an entry is named by its pattern and by the title, is a vend
 // held against the source of its language here, in the commit tier, so a quote that is reworded, loses its marks, or moves to another language is red before the build.
 test('each vendor quote that names a model stands in the source of its language between quotation marks, and the same words without marks are not a quote', () => {
   const quotes = COMPARISON_PAIRS.flatMap((p) => (p.quotedModelNames ?? []).map((q) => ({ p, q })));
-  assert.ok(quotes.length >= 2, 'the Velaro and the SiteSpeakAI quotes are listed (a check of nothing proves nothing)');
+  // Velaro's quote left with its pricing page (404 on 2026-12-05): the list below is the whole set, so a check of nothing is still impossible.
+  assert.deepEqual(quotes.map(({ p, q }) => `${p.slug}:${q.lang}`), ['typelessity-vs-sitespeakai:pl']);
   for (const { p, q } of quotes) {
     assert.ok(q.lang === 'en' ? p.hasEn : p.hasPl, `${p.slug}: a model quote for a language the pair has no text in`);
     const text = source(q.lang === 'en' ? EN_DIR : PL_DIR, p.slug);

@@ -138,14 +138,14 @@ The meaning of the home page in Polish: what Typelessity is and who it is for, t
 
 Articles on booking by chat: how the engine works, how the pilot is priced, how booking tools differ. Selected posts:
 
-- Best AI booking widgets to embed in 2026 — nine AI booking tools listed, seven compared from their own public pages (read 2026-11-24 to 2026-11-26): Famulor, SiteSpeakAI, anny, Housecall Pro, meetergo, Acuity Scheduling and Velaro, with Typelessity; Jotform AI Agents and SimplyBook.me are listed without data; which can be embedded on your website, take text and voice and send the request to your own system, with prices in the vendors' units.
-- Famulor or Typelessity: which fits website bookings? — Typelessity and Famulor compared on channels, how a booking ends, data processing and price units, from each vendor's own pages checked 2026-11-24.
-- SiteSpeakAI or Typelessity: answers or booking requests? — Typelessity and SiteSpeakAI compared on purpose, how a booking ends, voice, data processing and price units, from vendor pages checked 2026-11-24.
-- anny Assistant or Typelessity: booking system or chat? — anny Assistant and Typelessity compared on where the booking lives, channels, data and price units, from anny's docs and pages checked 2026-11-25.
-- Velaro or Typelessity: live chat platform or booking chat? — Typelessity and Velaro compared: what each is for, how a booking happens, price units, data region, DPA and languages, from vendor pages read 2026-11-25.
-- meetergo Mira or Typelessity: which website chat fits? — Typelessity and meetergo Mira's website chat compared: where a booking ends, plans versus requests, language and data, from vendor pages read 2026-11-25.
-- Housecall Pro CSR AI or Typelessity: which fits your site? — Typelessity and Housecall Pro CSR AI chat compared: where a booking ends, setup, platform prices versus requests, data; vendor pages read 2026-11-25.
-- Acuity Booking Assistant or Typelessity: which to choose? — Typelessity and Acuity's Booking Assistant compared: plan, where a booking ends, price units, languages and data, from vendor pages read 2026-11-25.
+- Best AI booking widgets to embed in 2026 — nine AI booking tools listed, seven compared from their own public pages (read 2026-12-05): Famulor, SiteSpeakAI, anny, Housecall Pro, meetergo, Acuity Scheduling and Velaro, with Typelessity; Jotform AI Agents and SimplyBook.me are listed without data; which can be embedded on your website, take text and voice and send the request to your own system, with prices in the vendors' units.
+- Famulor or Typelessity: which fits website bookings? — Typelessity and Famulor compared on channels, how a booking ends, data processing and price units; Famulor's pages checked 2026-12-05.
+- SiteSpeakAI or Typelessity: answers or booking requests? — Typelessity and SiteSpeakAI compared on purpose, how a booking ends, voice, data processing and price units, from SiteSpeakAI pages checked 2026-12-05.
+- anny Assistant or Typelessity: booking system or chat? — anny Assistant and Typelessity compared on where the booking lives, channels, data and price units, from anny's docs and pages checked 2026-12-05.
+- Velaro or Typelessity: live chat platform or booking chat? — Typelessity and Velaro compared: purpose, how a booking happens, pricing, data region, DPA and languages, from vendor pages read 2026-12-05.
+- meetergo Mira or Typelessity: which website chat fits? — Typelessity and meetergo Mira's website chat compared: where a booking ends, plans versus requests, language and data, from vendor pages read 2026-12-05.
+- Housecall Pro CSR AI or Typelessity: which fits your site? — Typelessity and Housecall Pro CSR AI chat compared: where a booking ends, setup, platform prices versus requests, data; vendor pages read 2026-12-05.
+- Acuity Booking Assistant or Typelessity: which to choose? — Typelessity and Acuity's Booking Assistant compared: plan, where a booking ends, price units, languages and data, from vendor pages read 2026-12-05.
 - 25 interface languages, one booking prompt — the chat window comes in 25 languages; one prompt template, no per-language code.
 - Replacing a booking form with one sentence — why reading the whole message in one model call beats one call per field.
 - Cascade corrections in conversational booking — how dependency-graph walks clear stale downstream data on field changes.

@@ -24,57 +24,57 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
   {
     "slug": "typelessity-vs-acuity-scheduling",
     "title": "Acuity Booking Assistant or Typelessity: which to choose?",
-    "description": "Typelessity and Acuity's Booking Assistant compared: plan, where a booking ends, price units, languages and data, from vendor pages read 2026-11-25.",
+    "description": "Typelessity and Acuity's Booking Assistant compared: plan, where a booking ends, price units, languages and data, from vendor pages read 2026-12-05.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-11-27",
+    "updatedAt": "2026-12-05",
     "category": "Comparison"
   },
   {
     "slug": "typelessity-vs-anny",
     "title": "anny Assistant or Typelessity: booking system or chat?",
-    "description": "anny Assistant and Typelessity compared on where the booking lives, channels, data and price units, from anny's docs and pages checked 2026-11-25.",
+    "description": "anny Assistant and Typelessity compared on where the booking lives, channels, data and price units, from anny's docs and pages checked 2026-12-05.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-11-27",
+    "updatedAt": "2026-12-05",
     "category": "Comparison"
   },
   {
     "slug": "typelessity-vs-famulor",
     "title": "Famulor or Typelessity: which fits website bookings?",
-    "description": "Typelessity and Famulor compared on channels, how a booking ends, data processing and price units, from each vendor's own pages checked 2026-11-24.",
+    "description": "Typelessity and Famulor compared on channels, how a booking ends, data processing and price units; Famulor's pages checked 2026-12-05.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-11-27",
+    "updatedAt": "2026-12-05",
     "category": "Comparison"
   },
   {
     "slug": "typelessity-vs-housecall-pro",
     "title": "Housecall Pro CSR AI or Typelessity: which fits your site?",
-    "description": "Typelessity and Housecall Pro CSR AI chat compared: where a booking ends, setup, platform prices versus requests, data; vendor pages read 2026-11-25.",
+    "description": "Typelessity and Housecall Pro CSR AI chat compared: where a booking ends, setup, platform prices versus requests, data; vendor pages read 2026-12-05.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-11-27",
+    "updatedAt": "2026-12-05",
     "category": "Comparison"
   },
   {
     "slug": "typelessity-vs-meetergo-mira",
     "title": "meetergo Mira or Typelessity: which website chat fits?",
-    "description": "Typelessity and meetergo Mira's website chat compared: where a booking ends, plans versus requests, language and data, from vendor pages read 2026-11-25.",
+    "description": "Typelessity and meetergo Mira's website chat compared: where a booking ends, plans versus requests, language and data, from vendor pages read 2026-12-05.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-11-27",
+    "updatedAt": "2026-12-05",
     "category": "Comparison"
   },
   {
     "slug": "typelessity-vs-sitespeakai",
     "title": "SiteSpeakAI or Typelessity: answers or booking requests?",
-    "description": "Typelessity and SiteSpeakAI compared on purpose, how a booking ends, voice, data processing and price units, from vendor pages checked 2026-11-24.",
+    "description": "Typelessity and SiteSpeakAI compared on purpose, how a booking ends, voice, data processing and price units, from SiteSpeakAI pages checked 2026-12-05.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-11-27",
+    "updatedAt": "2026-12-05",
     "category": "Comparison"
   },
   {
     "slug": "typelessity-vs-velaro",
     "title": "Velaro or Typelessity: live chat platform or booking chat?",
-    "description": "Typelessity and Velaro compared: what each is for, how a booking happens, price units, data region, DPA and languages, from vendor pages read 2026-11-25.",
+    "description": "Typelessity and Velaro compared: purpose, how a booking happens, pricing, data region, DPA and languages, from vendor pages read 2026-12-05.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-11-27",
+    "updatedAt": "2026-12-05",
     "category": "Comparison"
   },
   {
@@ -98,7 +98,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "Best AI booking widgets to embed in 2026",
     "description": "Nine AI booking tools, seven compared from their own public pages: which can sit on your site, take text and voice and send the request to your own system.",
     "publishedAt": "2026-05-21",
-    "updatedAt": "2026-11-27",
+    "updatedAt": "2026-12-05",
     "category": "Comparison"
   },
   {

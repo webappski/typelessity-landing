@@ -200,17 +200,17 @@ test('every compared vendor of the article has its read date in each vendor tabl
 
 test('the vendor-table checker catches an undated row, a Typelessity row without «as of», a fact about a vendor without data, a link to its site and a missing legend (mutants)', () => {
   const mutants: Array<[string, string]> = [
-    ['an undated row', ARTICLE_SRC.replace('<td>Acuity Scheduling (read 2026-11-25)</td>', '<td>Acuity Scheduling</td>')],
-    ['a missing row', ARTICLE_SRC.replace(/<tr>\s*<td>Velaro \(read 2026-11-25\)<\/td>[\s\S]*?<\/tr>/, '')],
+    ['an undated row', ARTICLE_SRC.replace('<td>Acuity Scheduling (read 2026-12-05)</td>', '<td>Acuity Scheduling</td>')],
+    ['a missing row', ARTICLE_SRC.replace(/<tr>\s*<td>Velaro \(read 2026-12-05\)<\/td>[\s\S]*?<\/tr>/, '')],
     ['a fact about Jotform AI Agents', ARTICLE_SRC.replace('<td>Jotform AI Agents</td>\n      <td>—</td>', '<td>Jotform AI Agents</td>\n      <td>A chat on your own website</td>')],
     ['a date on the row of SimplyBook.me', ARTICLE_SRC.replace('<td>SimplyBook.me</td>', '<td>SimplyBook.me (read 2026-11-25)</td>')],
     ['a link to the pricing page of SimplyBook.me', `${ARTICLE_SRC}\n\nSee [their pricing](https://simplybook.me/en/pricing).\n`],
     ['a missing legend', ARTICLE_SRC.replace(/<p><em>"—": we did not use that vendor's pages[^\n]*<\/em><\/p>\n/, '')],
-    ['an undated first row of Famulor in the credits table', ARTICLE_SRC.replace('<a href="https://www.famulor.io/pricing">Famulor (2026-11-24 and 2026-11-26)</a>', '<a href="https://www.famulor.io/pricing">Famulor</a>')],
-    ['a Typelessity row of the credits table without «as of»', ARTICLE_SRC.replace(/Typelessity \(as of 2026-11-27\)<\/a><\/td>(\s*)<td>Pro €369 a month/, 'Typelessity</a></td>$1<td>Pro €369 a month')],
+    ['an undated first row of Famulor in the credits table', ARTICLE_SRC.replace('<a href="https://www.famulor.io/pricing">Famulor (2026-12-05)</a>', '<a href="https://www.famulor.io/pricing">Famulor</a>')],
+    ['a Typelessity row of the credits table without «as of»', ARTICLE_SRC.replace(/Typelessity \(as of 2026-12-05\)<\/a><\/td>(\s*)<td>Pro €369 a month/, 'Typelessity</a></td>$1<td>Pro €369 a month')],
     ['a row of Jotform AI Agents with figures in the credits table', ARTICLE_SRC.replace(/(<td><strong>6,000<\/strong>[^<]*<\/td>\s*<\/tr>)/, '$1\n    <tr><td>Jotform AI Agents</td><td>Pro $39 a month</td><td>1,000</td><td><strong>125</strong></td></tr>')],
     ['a missing note under the credits table', ARTICLE_SRC.replace('<p><em>How we read the credits. ', '<p><em>Credits. ')],
-    ['a Typelessity row of the first table with «read» instead of «as of»', ARTICLE_SRC.replace('<td>Typelessity (as of 2026-11-26)</td>', '<td>Typelessity (read 2026-11-26)</td>')],
+    ['a Typelessity row of the first table with «read» instead of «as of»', ARTICLE_SRC.replace('<td>Typelessity (as of 2026-12-05)</td>', '<td>Typelessity (read 2026-12-05)</td>')],
     ['a fifth table', `${ARTICLE_SRC}\n\n<table><thead><tr><th>Tool</th></tr></thead><tbody><tr><td>Famulor (read 2026-11-26)</td></tr></tbody></table>\n`],
   ];
   for (const [what, mdx] of mutants) {

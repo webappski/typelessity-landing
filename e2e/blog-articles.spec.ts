@@ -139,18 +139,18 @@ test('L9(г) vendor facts live in the comparison only; there they are the figure
   const t = text(body(WIDGETS));
   for (const must of [
     'Starter $16 billed annually, $20 monthly', // Acuity Scheduling
-    'Essential $5.00 per resource; AI plans from $59 with 600 credits', // anny
+    'Basic $45 a month billed annually, $55 shown struck through beside it; AI plans from €39 with 1,000 credits', // anny
     '"Plus €27 /mo billed yearly"; "Then €0.15 per minute"', // Famulor
     'Basic $59 billed annually, $79 monthly', // Housecall Pro
     'Suite €99 for 3 people from year two', // meetergo
     'Starter $29 billed monthly, $24 a month billed yearly, 1,000 credits', // SiteSpeakAI (A11 resync 26.11: «$24 yearly» became «$24 a month billed yearly»)
-    'Solo $29, or $19 billed annually, 500 conversations, 2 seats', // Velaro
-    'Four published tiers, each starting with the free pilot: Free Pilot €0, Starter €149/mo, Pro €369/mo and Enterprise €1,099/mo (Typelessity, as of 2026-11-27)',
-    'Acuity Scheduling (2026-11-25)', 'Famulor (2026-11-24 and 2026-11-26)', 'SiteSpeakAI (2026-11-24 and 2026-11-26)',
+    'the pricing page address (v20.velaro.com/pricing) returned 404, and the home page prints no plan price', // Velaro
+    'Four published tiers, each starting with the free pilot: Free Pilot €0, Starter €149/mo, Pro €369/mo and Enterprise €1,099/mo (Typelessity, as of 2026-12-05)',
+    'Acuity Scheduling (2026-12-05)', 'Famulor (2026-12-05)', 'SiteSpeakAI (2026-12-05)',
     'None of the seven vendors whose pages we used prints a price per booking request',
     // the credits table (A11 resync): our stated assumption, and the cheapest plan of each of the three vendors that count chat in credits, with the credits and the count that follow from them
     'a booking takes 8 replies from the assistant',
-    'Plus €27 a month, billed yearly 3,000 62 (41–125)', 'Starter $29 billed monthly, $24 a month billed yearly 1,000 125 (83–250)', 'AI Sidekick $59 a month 600 75 (50–150)',
+    'Plus €27 a month, billed yearly 3,000 34 (22–68)', 'Starter $29 billed monthly, $24 a month billed yearly 1,000 125 (83–250)', 'Sidekick €39 a month 1,000 125 (83–250)',
     // A11 resync 2 (26.11, the second frozen text): SiteSpeakAI's «Yes» in the first table is «on a plan with actions», with the plan that has none, and the Famulor cell says «on the page we read»
     'Yes, on a plan with actions.', 'the Free plan has 0 actions per agent', 'monthly prices were not visible on the page we read',
   ]) {
@@ -164,14 +164,14 @@ test('L9(г) vendor facts live in the comparison only; there they are the figure
   // has no dashes: the note «How we read the credits.» stands right under it instead.
   assert.equal(body(WIDGETS).match(/<\/table>\s*<p><em>(?:"|&quot;)—(?:"|&quot;): /g)?.length, 3, 'the legend of the dashes does not stand right under each of the three vendor tables');
   assert.equal(body(WIDGETS).match(/<\/table>\s*<p><em>How we read the credits\. /g)?.length, 1, 'the note «How we read the credits.» does not stand right under the credits table');
-  // the seven pricing pages, and the pages the credits table rests on (A11 resync): the credits of anny, the calendar-booking page of Famulor, the SiteSpeakAI home page with the FAQ that counts a reply as a credit
-  for (const url of ['https://acuityscheduling.com/pricing', 'https://anny.co/en/pricing', 'https://www.famulor.io/pricing', 'https://www.housecallpro.com/pricing/', 'https://meetergo.com/en/pricing', 'https://sitespeak.ai/pricing', 'https://v20.velaro.com/pricing',
+  // the pricing pages of the six vendors that have one (Velaro's returned 404 on 2026-12-05, so its home page stands here), and the pages the credits table rests on (A11 resync): the credits of anny, the calendar-booking page of Famulor, the SiteSpeakAI home page with the FAQ that counts a reply as a credit
+  for (const url of ['https://acuityscheduling.com/pricing', 'https://anny.co/en/pricing', 'https://www.famulor.io/pricing', 'https://www.housecallpro.com/pricing/', 'https://meetergo.com/en/pricing', 'https://sitespeak.ai/pricing', 'https://v20.velaro.com/',
     'https://docs.anny.co/en/anny-ai-credits', 'https://docs.famulor.io/assistants/calendar-booking', 'https://sitespeak.ai/']) {
     assert.ok(body(WIDGETS).includes(`href="${url}"`), `the comparison does not link ${url}`);
   }
   // Jotform AI Agents and SimplyBook.me: their terms restrict reading their sites, so no link leads there, and the pricing pages of the old comparison are no longer linked
   assert.doesNotMatch(body(WIDGETS), /href="https?:\/\/[^"]*(?:jotform|simplybook)/i, 'the comparison links the site of a vendor whose pages were not used');
-  for (const url of ['https://botpress.com/pricing', 'https://calendly.com/pricing', 'https://noform.ai/pricing/', 'https://simplybook.me/en/pricing']) {
+  for (const url of ['https://botpress.com/pricing', 'https://calendly.com/pricing', 'https://noform.ai/pricing/', 'https://simplybook.me/en/pricing', 'https://v20.velaro.com/pricing']) {
     assert.ok(!body(WIDGETS).includes(`href="${url}"`), `the comparison still links ${url}`);
   }
 });

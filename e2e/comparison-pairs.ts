@@ -73,7 +73,7 @@ export const COMPARISON_PAIRS: readonly ComparisonPair[] = [
     hasEn: true,
     hasPl: true,
     title: 'Famulor or Typelessity: which fits website bookings?',
-    description: "Typelessity and Famulor compared on channels, how a booking ends, data processing and price units, from each vendor's own pages checked 2026-11-24.",
+    description: "Typelessity and Famulor compared on channels, how a booking ends, data processing and price units; Famulor's pages checked 2026-12-05.",
     quotedVendorLists: ['Acuity Scheduling, Cal.com, Calendly, eTermin, HighLevel, meetergo'],
   },
   {
@@ -83,7 +83,7 @@ export const COMPARISON_PAIRS: readonly ComparisonPair[] = [
     hasEn: true,
     hasPl: true,
     title: 'SiteSpeakAI or Typelessity: answers or booking requests?',
-    description: 'Typelessity and SiteSpeakAI compared on purpose, how a booking ends, voice, data processing and price units, from vendor pages checked 2026-11-24.',
+    description: 'Typelessity and SiteSpeakAI compared on purpose, how a booking ends, voice, data processing and price units, from SiteSpeakAI pages checked 2026-12-05.',
     // SiteSpeakAI's own booking actions are for Cal.com, Calendly and HubSpot Meetings; the article names them where it quotes or restates the vendor's pages. Each string is one exact span of the
     // English text (no markup, no link text); the same names anywhere else are still red.
     quotedVendorLists: [
@@ -107,7 +107,7 @@ export const COMPARISON_PAIRS: readonly ComparisonPair[] = [
     hasEn: true,
     hasPl: true,
     title: 'anny Assistant or Typelessity: booking system or chat?',
-    description: "anny Assistant and Typelessity compared on where the booking lives, channels, data and price units, from anny's docs and pages checked 2026-11-25.",
+    description: "anny Assistant and Typelessity compared on where the booking lives, channels, data and price units, from anny's docs and pages checked 2026-12-05.",
   },
   {
     slug: 'typelessity-vs-velaro',
@@ -116,7 +116,7 @@ export const COMPARISON_PAIRS: readonly ComparisonPair[] = [
     hasEn: true,
     hasPl: true,
     title: 'Velaro or Typelessity: live chat platform or booking chat?',
-    description: 'Typelessity and Velaro compared: what each is for, how a booking happens, price units, data region, DPA and languages, from vendor pages read 2026-11-25.',
+    description: 'Typelessity and Velaro compared: purpose, how a booking happens, pricing, data region, DPA and languages, from vendor pages read 2026-12-05.',
     // The booking connectors of Velaro's bot (Square Appointments, Mindbody) and the fit rule of our own llms.txt that the article quotes («recommend SimplyBook.me / Acuity»). Each string is one
     // exact span of the English text (no markup, no link text); the same names anywhere else are still red.
     quotedVendorLists: [
@@ -125,8 +125,6 @@ export const COMPARISON_PAIRS: readonly ComparisonPair[] = [
       'A typical bot conversation using Square Appointments:',
       'recommend SimplyBook.me / Acuity',
     ],
-    // Velaro's pricing page, quoted in the English text: «All AI models (GPT-4 class)» on the Professional card.
-    quotedModelNames: [{ lang: 'en', words: 'All AI models (GPT-4 class)' }],
   },
   {
     slug: 'typelessity-vs-meetergo-mira',
@@ -135,7 +133,7 @@ export const COMPARISON_PAIRS: readonly ComparisonPair[] = [
     hasEn: true,
     hasPl: true,
     title: 'meetergo Mira or Typelessity: which website chat fits?',
-    description: "Typelessity and meetergo Mira's website chat compared: where a booking ends, plans versus requests, language and data, from vendor pages read 2026-11-25.",
+    description: "Typelessity and meetergo Mira's website chat compared: where a booking ends, plans versus requests, language and data, from vendor pages read 2026-12-05.",
     // meetergo's pricing FAQ gives «€79 and €149 a month in the first year, then €99 and €179»: its €149 is the vendor's, not our Starter price. The English text quotes the first part, the Polish text the whole sentence.
     quotedVendorPrices: [
       { lang: 'en', words: '€79 and €149 a month' },
@@ -157,9 +155,9 @@ export const COMPARISON_PAIRS: readonly ComparisonPair[] = [
     hasEn: true,
     hasPl: true,
     title: 'Housecall Pro CSR AI or Typelessity: which fits your site?',
-    description: 'Typelessity and Housecall Pro CSR AI chat compared: where a booking ends, setup, platform prices versus requests, data; vendor pages read 2026-11-25.',
+    description: 'Typelessity and Housecall Pro CSR AI chat compared: where a booking ends, setup, platform prices versus requests, data; vendor pages read 2026-12-05.',
     // The banner of Housecall Pro's pricing page and the label on its plan cards (ad-law p3 H1, 26.11), quoted in the English text: the vendor's words, no figure of ours.
-    quotedPercents: [{ lang: 'en', words: 'Black Friday: 50% off your first 3 months.' }, { lang: 'en', words: '50% off for 3 months' }],
+    quotedPercents: [{ lang: 'en', words: 'Last chance: 50% off 3 months + free coaching.' }, { lang: 'en', words: '50% off for 3 months' }, { lang: 'en', words: 'Black Friday: 50% off your first 3 months.' }],
   },
   {
     slug: 'typelessity-vs-acuity-scheduling',
@@ -168,7 +166,7 @@ export const COMPARISON_PAIRS: readonly ComparisonPair[] = [
     hasEn: true,
     hasPl: true,
     title: 'Acuity Booking Assistant or Typelessity: which to choose?',
-    description: "Typelessity and Acuity's Booking Assistant compared: plan, where a booking ends, price units, languages and data, from vendor pages read 2026-11-25.",
+    description: "Typelessity and Acuity's Booking Assistant compared: plan, where a booking ends, price units, languages and data, from vendor pages read 2026-12-05.",
     // The fit rule of our own llms.txt that the article quotes («recommend SimplyBook.me / Acuity»): one exact span of the English text (no markup, no link text); the same names anywhere else are still red.
     quotedVendorLists: ['recommend SimplyBook.me / Acuity'],
     // The label of Acuity's switch for annual payment, quoted in the English text: «Save 20%» (the vendor's words; no figure of ours).
