@@ -124,10 +124,11 @@ test('J0 the doors map: which JSON-LD each of the pages carries, both ways', asy
       '404.html': [],
       'index.csr.html': [],
     };
-    // TYL-VIDEO-ARTICLE (founder 03.12): the one full VideoObject of the three sites stands on the article about the comparison video, and nowhere else.
-    const VIDEO_ARTICLE = 'which-booking-widget-for-your-website-2026';
-    assert.ok(ARTICLES.includes(VIDEO_ARTICLE), `${VIDEO_ARTICLE}.mdx is missing`);
-    for (const slug of ARTICLES) expected[articlePage(slug)] = slug === VIDEO_ARTICLE ? ['Article', 'VideoObject'] : ['Article'];
+    // TYL-VIDEO-ARTICLE (founder 03.12) and TYL-OVERVIEW-ARTICLE (K2, 06.12): the one full VideoObject of each video of the three sites stands on the article about that video
+    // (the comparison, the overview), and nowhere else. The list is written by hand on purpose: a third article with a player must be added here by someone who read this.
+    const VIDEO_ARTICLES = ['which-booking-widget-for-your-website-2026', 'what-does-an-ai-booking-widget-do-2026'];
+    for (const slug of VIDEO_ARTICLES) assert.ok(ARTICLES.includes(slug), `${slug}.mdx is missing`);
+    for (const slug of ARTICLES) expected[articlePage(slug)] = VIDEO_ARTICLES.includes(slug) ? ['Article', 'VideoObject'] : ['Article'];
     for (const slug of PL_ARTICLES) expected[plArticlePage(slug)] = ['Article'];
     const bad: string[] = [];
     for (const [rel, ld] of LD) {

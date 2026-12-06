@@ -95,14 +95,16 @@ const STATIC_PATHS: Url[] = [
   // TY-PL-SECTION (2026-11-26, C3b-2b): the article (`blog-post.component.ts`) names its twin in the other language: the switch in its head and the hreflang records, both from one list (an article that exists in both languages under one slug carries the switch and the three hreflang records in each language; an article with no twin carries neither).
   // TYL pairs (2026-11-26): the list names the first pair article (Famulor, English). The date of the list is the day of that change, 2026-11-26, the date it already had: D7 reads the page folder and the seo.blog keys, which that change does not touch.
   // TYL-OVERVIEW-ARTICLE (2026-12-05): a new article, about the overview video.
-  { path: '/blog', lastmod: '2026-12-05' },
+  // TYL-OVERVIEW-ARTICLE K2 (2026-12-06): the overview article has its player (the register of the videos is filled); D7 dates the list by the blog folder, which changed on 2026-12-06 (it already had, with the table and the section label).
+  { path: '/blog', lastmod: '2026-12-06' },
   // TY-PL-SECTION (2026-11-25): new — the Polish hub: the meaning of the home page in Polish (what it is, three steps, the four prices, the next step) and the list of the Polish articles.
   // TY-PL-SECTION (2026-11-26, C3b-2b): D7 dates the hub by the blog folder too, and the article component changed (see /blog); the hub itself now names its English twin (hreflang).
   // TYL fix-pass (2026-11-26, A1 + B2): the four prices of the hub are printed the Polish way («149 €», «1099 €») and the three paid ones say «netto» (the hub file and translations.pl.ts moved; the literal was already the day of the commit).
   // TYL fix-pass (2026-11-26, A6): one word for the product and one for the account: «widżet» (not «widget») and «portal Webappski» (not «panel») in the strings of the hub (translations.pl.ts).
   // TYL fix-pass (2026-11-26, A10): the title of the Polish article, which the hub lists as a card, no longer says «alternatywa do rezerwacji» (the article is dated by its own file: its updatedAt is not moved, it is not published yet).
   // TYL-OVERVIEW-ARTICLE (2026-12-05): the files of pages/blog/ changed (the register of the videos).
-  { path: '/pl', lastmod: '2026-12-05' },
+  // TYL-OVERVIEW-ARTICLE K2 (2026-12-06): the same folder changed again (the register is filled), and the hub is dated by it.
+  { path: '/pl', lastmod: '2026-12-06' },
   // Only /legal/security is a page on this domain. The other legal documents live on
   // webappski.com and are 308-redirected there by vercel.json, so listing them here
   // would advertise redirects as indexable URLs — see src/app/discovery/legal-redirects.spec.ts.

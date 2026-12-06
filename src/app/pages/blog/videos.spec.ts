@@ -1,10 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import matter from 'gray-matter';
 import { HOME_VIDEO } from '../home/home-video';
+import { PRIVACY } from '../privacy/privacy.content';
 import { VIDEOS, isLive, pendingVideoRefs, videoFor, type SiteVideo } from './videos';
 import { videoLd } from './video-ld';
 
@@ -38,20 +40,60 @@ test('a record is live only with all five facts of the upload, each in its own s
   for (const ok of [{ uploadDate: '2026-12-05T10:00:00Z' }, { duration: '6:26' }]) assert.equal(isLive({ ...OTHER, ...ok }), true, JSON.stringify(ok));
 });
 
-test('the comparison video is live, the overview waits for the facts of its upload (the second commit of the card turns this over)', () => {
+/** The facts of the overview upload (youtube.com/watch?v=lSZV6MR1mSM, published 2026-12-05 00:51 +01:00), written here as the upload has them: the name is the content of its title.txt. */
+const OVERVIEW: SiteVideo = {
+  id: 'lSZV6MR1mSM',
+  name: 'AI booking widget for a small business website: what Typelessity does, step by step (2026)',
+  uploadDate: '2026-12-05T00:51:00+01:00',
+  duration: '7:58',
+  lead: "A walkthrough of one booking with Typelessity, an AI booking chat for your website: voice, choices, review, delivery. The business is a made-up car workshop and the customer's voice is synthetic.",
+  note: 'Promotional video by Typelessity (made by Webappski).',
+  watchUrl: 'https://www.youtube.com/watch?v=lSZV6MR1mSM',
+  embedUrl: 'https://www.youtube-nocookie.com/embed/lSZV6MR1mSM',
+  poster: { w720: '/video/overview-poster-720.webp', w1280: '/video/overview-poster-1280.webp' },
+};
+
+test('both videos are live, each with its own facts (the second commit of the card turned the overview over)', () => {
   assert.equal(isLive(VIDEOS[HOME_VIDEO.id]), true);
-  assert.equal(isLive(VIDEOS['typelessity-overview']), false);
+  assert.equal(isLive(VIDEOS['typelessity-overview']), true);
+  assert.deepEqual(VIDEOS['typelessity-overview'], OVERVIEW);
   assert.equal(videoFor({ video: HOME_VIDEO.id }), VIDEOS[HOME_VIDEO.id]);
-  for (const post of [{ video: 'typelessity-overview' }, { video: 'no-such-video' }, { video: 'toString' }, {}, undefined]) {
+  assert.equal(videoFor({ video: 'typelessity-overview' }), VIDEOS['typelessity-overview']);
+  // nothing of the comparison video is read into the overview: every fact differs
+  for (const fact of ['id', 'name', 'uploadDate', 'duration', 'lead', 'watchUrl', 'embedUrl'] as const) {
+    assert.notEqual(VIDEOS['typelessity-overview'][fact], VIDEOS[HOME_VIDEO.id][fact], fact);
+  }
+  for (const post of [{ video: 'no-such-video' }, { video: 'toString' }, {}, undefined]) {
     assert.equal(videoFor(post), undefined, JSON.stringify(post));
   }
 });
 
-test('every record asks the player of youtube-nocookie and keeps its still on this site', () => {
+test('every record asks the player of youtube-nocookie and keeps its still on this site, in two files that exist', () => {
   for (const [key, v] of Object.entries(VIDEOS)) {
     assert.equal(new URL(v.embedUrl).origin, 'https://www.youtube-nocookie.com', key);
-    for (const still of [v.poster.w720, v.poster.w1280]) assert.match(still, /^\/video\/[\w-]+\.webp$/, key);
+    for (const still of [v.poster.w720, v.poster.w1280]) {
+      assert.match(still, /^\/video\/[\w-]+\.webp$/, key);
+      assert.ok(existsSync(join(ROOT, 'public', still)), `${key}: ${still} is not a file of this site`);
+    }
   }
+});
+
+test('the notice names the pages that show a player: every English article that names a live video, by its link (the home page is named in words)', () => {
+  const dir = join(ROOT, 'src', 'assets', 'content', 'blog');
+  const videoOf = (file: string): string | undefined => {
+    const key = matter(readFileSync(file, 'utf8')).data['video'];
+    return key ? String(key) : undefined;
+  };
+  const shown = readdirSync(dir)
+    .filter((name) => name.endsWith('.mdx') && videoFor({ video: videoOf(join(dir, name)) }))
+    .map((name) => `/blog/${name.replace(/\.mdx$/, '')}`);
+  // the Polish articles are drawn by the same component: one with a video would need a line in the notice, which has none for them
+  assert.deepEqual(readdirSync(join(dir, 'pl')).filter((name) => name.endsWith('.mdx') && videoOf(join(dir, 'pl', name))), []);
+  const paragraph = PRIVACY.body.split('\n').find((line) => line.startsWith('**The video on this site.**')) ?? '';
+  assert.ok(paragraph.startsWith('**The video on this site.** The home page and '), 'the paragraph names the home page first');
+  const named = [...paragraph.slice(0, paragraph.indexOf('Until you press play')).matchAll(/\]\((\/blog\/[^)]+)\)/g)].map((m) => m[1]);
+  assert.deepEqual(named.sort(), shown.sort());
+  assert.equal(shown.length, 2);
 });
 
 test('the VideoObject says what its record says: @id of the page, no contentUrl, no hasPart', () => {
@@ -76,7 +118,9 @@ test('the references that block a push are exactly the ones with no live record'
     { file: 'b.mdx', video: 'typelessity-overview' },
     { file: 'c.mdx', video: 'no-such-video' },
   ];
-  assert.deepEqual(pendingVideoRefs(refs), [refs[1], refs[2]]);
+  assert.deepEqual(pendingVideoRefs(refs), [refs[2]]);
+  // a stub of the overview (the five facts empty, as K1 left it) is not live: the push is stopped for it
+  assert.equal(isLive({ ...VIDEOS['typelessity-overview'], id: '', name: '', uploadDate: '', duration: '', lead: '' }), false);
 });
 
 /** The guard as the hook runs it, over a folder of articles written for one case. */
@@ -104,6 +148,8 @@ test('the push guard: blocks an unknown key, in the Polish folder too, and names
     out: '[pre-push] BLOCKED — video pending: no-such-video in pl/b.mdx\n',
   });
   assert.deepEqual(guard({ 'live.mdx': HOME_VIDEO.id }), { status: 0, out: '' });
+  // the overview is live now: an article that names it is let through
+  assert.deepEqual(guard({ 'overview.mdx': 'typelessity-overview', 'live.mdx': HOME_VIDEO.id }), { status: 0, out: '' });
   assert.deepEqual(guard({ 'plain.mdx': '' }), { status: 0, out: '' });
 });
 

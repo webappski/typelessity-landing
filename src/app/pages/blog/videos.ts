@@ -19,14 +19,14 @@ export interface SiteVideo {
   readonly poster: { readonly w720: string; readonly w1280: string };
 }
 
-// TYL-OVERVIEW-ARTICLE, the overview video: these five stay empty until the second commit of the card fills them from the upload. While they
-// are empty the article has no player and no VideoObject, and tools/check-video-pending.ts stops the push.
+// TYL-OVERVIEW-ARTICLE, the overview video (K2, 06.12): the facts of its upload. The name is the content of the title.txt of the upload, word for word.
+// A record that loses one of the five becomes pending again: the article has no player and no VideoObject, and tools/check-video-pending.ts stops the push.
 const overview = {
-  id: '', // VIDEO-PENDING-OVERVIEW
-  name: '', // VIDEO-PENDING-OVERVIEW
-  uploadDate: '', // VIDEO-PENDING-OVERVIEW
-  duration: '', // VIDEO-PENDING-OVERVIEW
-  lead: '', // VIDEO-PENDING-OVERVIEW
+  id: 'lSZV6MR1mSM',
+  name: 'AI booking widget for a small business website: what Typelessity does, step by step (2026)',
+  uploadDate: '2026-12-05T00:51:00+01:00',
+  duration: '7:58',
+  lead: "A walkthrough of one booking with Typelessity, an AI booking chat for your website: voice, choices, review, delivery. The business is a made-up car workshop and the customer's voice is synthetic.",
 };
 
 /** The key is the value of `video:` in the front matter of an article. */

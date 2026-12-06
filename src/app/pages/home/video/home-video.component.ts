@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, input, linkedSignal } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { HOME } from '../home.content';
@@ -30,7 +30,8 @@ export class HomeVideoComponent {
 
   protected readonly c = HOME.video;
   protected readonly frame = computed(() => this.sanitizer.bypassSecurityTrustResourceUrl(`${this.video().embedUrl}?autoplay=1&rel=0`));
-  protected readonly playing = signal(false);
+  /** A press shows the player of the video it was made on: a step to an article of another video (the component stays, the input changes) shows that video's still again. */
+  protected readonly playing = linkedSignal<SiteVideo, boolean>({ source: this.video, computation: () => false });
 
   /** One press: the player takes the place of the still and gets the focus. A modifier key or another button keeps the way of the browser
    *  (the same condition stands in the `onclick` of the link, which cancels the way of a plain press). */

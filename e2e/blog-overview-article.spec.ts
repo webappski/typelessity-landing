@@ -6,9 +6,9 @@ import { ANY_VENDOR } from './comparison-pairs';
 import { countClaims } from './claims-dictionary';
 import { DECIDED_TIERS, RETIRED_PAIRS, TAX_LABEL_EN } from './price-decision-2026-11-25';
 
-// TYL-OVERVIEW-ARTICLE (QUEUE Q1204-1): the article of the overview video, read from the built bytes (`npm run build` first). Until the video
-// block of videos.ts is filled the article is a plain article: no player and no VideoObject. The comparison article and the home page are held
-// here too, because the player became one component with inputs. LANDING_DIST and LANDING_ARTICLE point the mutation run at copies.
+// TYL-OVERVIEW-ARTICLE (QUEUE Q1204-1): the article of the overview video, read from the built bytes (`npm run build` first). The video block of
+// videos.ts is filled (K2), so the article carries the player of its own video and the one VideoObject of it. The comparison article and the home page are
+// held here too, because the player became one component with inputs. LANDING_DIST and LANDING_ARTICLE point the mutation run at copies.
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const BROWSER = process.env['LANDING_DIST'] ?? join(ROOT, 'dist', 'typelessity-landing', 'browser');
@@ -70,13 +70,55 @@ const jsonLd = (html: string) =>
     .flatMap((m) => JSON.parse(m[1]) as Record<string, unknown> | Record<string, unknown>[]);
 const still = (html: string) => html.match(/<img[^>]*video-facade-poster[^>]*>/)?.[0] ?? '';
 
-test('the overview article has no player, no VideoObject and no empty trace of either while its video waits', () => {
+/** The facts of the overview upload, written here as the upload has them (not read from videos.ts: a field read from the comparison video must be seen). */
+const VIDEO = {
+  id: 'lSZV6MR1mSM',
+  name: 'AI booking widget for a small business website: what Typelessity does, step by step (2026)',
+  note: 'Promotional video by Typelessity (made by Webappski).',
+  lead: "A walkthrough of one booking with Typelessity, an AI booking chat for your website: voice, choices, review, delivery. The business is a made-up car workshop and the customer's voice is synthetic.",
+};
+
+test('the overview article has the player of its own video between the header and the text, and the one VideoObject of that video', () => {
   const html = overview();
-  // the markup only: the page carries the styles of its component, and they name classes it does not use
+  // the markup only: the page carries the styles of its component
   const markup = html.replace(/<style[\s\S]*?<\/style>/gi, '');
-  const traces = ['video-facade', 'VideoObject', 'youtube-nocookie', 'ytimg', '<iframe', 'video-lead', 'video-note', 'app-home-video', 'blog-post__video', '/video/'];
-  assert.deepEqual(traces.filter((t) => markup.includes(t)), []);
-  assert.deepEqual(jsonLd(html).map((n) => n['@type']), ['Article']);
+  const page = `https://typelessity.com/blog/${SLUG}`;
+  assert.equal(markup.match(/<link[^>]*rel="canonical"[^>]*href="([^"]*)"/)?.[1], page);
+  // the facade is the link to the video on YouTube: its own id, its own length, and no player before a press
+  const facade = markup.match(/<a\b[^>]*video-facade[^>]*>/)?.[0] ?? '';
+  assert.ok(facade.includes(`href="https://www.youtube.com/watch?v=${VIDEO.id}"`), facade);
+  assert.ok(facade.includes('aria-label="Play the video (7:58)"'), facade);
+  assert.equal(markup.match(/<a\b[^>]*video-facade[^>]*>/g)?.length, 1, 'one player on the page');
+  assert.doesNotMatch(markup, /<iframe/);
+  // its still is a file of this site, named for the overview, and it is the first thing the page asks for
+  const img = still(html);
+  assert.ok(img.includes('src="/video/overview-poster-720.webp"'), img);
+  assert.ok(img.includes('srcset="/video/overview-poster-720.webp 720w, /video/overview-poster-1280.webp 1280w"'), img);
+  assert.match(img, /loading="eager"/);
+  assert.match(img, /fetchpriority="high"/);
+  assert.doesNotMatch(markup, /home-poster-booking-chats/);
+  // the player stands between the header and the text, and the words around it are the overview's
+  // (the JSON-LD in the head repeats the line, so the order is read in the body)
+  const body = markup.slice(markup.indexOf('<body'));
+  const at = (needle: string) => body.indexOf(needle);
+  assert.ok(at('</header>') > 0 && at('<app-home-video') > at('</header>') && at('class="blog-post__body') > at('<app-home-video'), 'header, then the player, then the text');
+  assert.ok(at(VIDEO.note) > at('video-facade'), 'the line under the player');
+  assert.ok(at(VIDEO.note) < at('class="blog-post__body'), 'the line stands above the text');
+  assert.ok(body.includes('id="video-lead"'), 'the lede is what the player is described by');
+  // the structured data: Article and one VideoObject with the facts of this upload, the @id the page of webappski.com points at, no contentUrl
+  const nodes = jsonLd(html);
+  assert.deepEqual(nodes.map((n) => n['@type']).sort(), ['Article', 'VideoObject']);
+  assert.deepEqual(nodes.find((n) => n['@type'] === 'VideoObject'), {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    '@id': `${page}/#video`,
+    name: VIDEO.name,
+    description: `${VIDEO.note} ${VIDEO.lead}`,
+    thumbnailUrl: ['https://typelessity.com/video/overview-poster-1280.webp'],
+    uploadDate: '2026-12-05T00:51:00+01:00',
+    duration: 'PT7M58S',
+    embedUrl: `https://www.youtube-nocookie.com/embed/${VIDEO.id}`,
+  });
 });
 
 test('the headings are the ten chapters of the video in their order, then the limits and the FAQ', () => {

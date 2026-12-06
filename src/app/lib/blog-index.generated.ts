@@ -9,8 +9,8 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "slug": "what-does-an-ai-booking-widget-do-2026",
     "title": "What does an AI booking widget do?",
     "description": "An AI booking widget takes a booking on your website in the customer's own words. Typelessity step by step: voice, choices, review, delivery, setup, price.",
-    "publishedAt": "2026-12-05",
-    "updatedAt": "2026-12-05",
+    "publishedAt": "2026-12-06",
+    "updatedAt": "2026-12-06",
     "category": "Business"
   },
   {

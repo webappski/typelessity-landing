@@ -295,7 +295,7 @@ const videoSection = (): string => {
 };
 const WATCH = 'https://www.youtube.com/watch?v=p0EFSlF3iAc';
 
-test('video D1: one section#video, straight after the hero (the Webappski strip) and before «Behind the chat», on the band, the old place under «how» is empty, and the player facade is on one other page, the article of the video', () => {
+test('video D1: one section#video, straight after the hero (the Webappski strip) and before «Behind the chat», on the band, the old place under «how» is empty, and the player facade is on two other pages, the articles of the two videos', () => {
   const section = videoSection();
   assert.match(section, /^<section\b[^>]*class="sec sec--alt"/);
   // TYL-VIDEO-UP (founder 06.12, place B): the hero ends with the Webappski strip, the block is the first thing after it, and «Behind the chat» is a section of its own under the block.
@@ -320,7 +320,12 @@ test('video D1: one section#video, straight after the hero (the Webappski strip)
   assert.match(home.slice(home.indexOf(how) + how.length), new RegExp(`^${gap}<section\\b[^>]*\\bid="any-business"`), 'under «how» comes «any business»: the old place of the video is empty');
   assert.deepEqual([...section.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => textOf(m[1]!)), [`${HOME.video.h2Lead} ${HOME.video.h2Grad}`], 'the block keeps its one heading, an h2');
   const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : []));
-  assert.deepEqual(walk(DIST).filter((f) => readFileSync(f, 'utf8').includes('video-facade')).sort(), [join(DIST, 'blog', 'which-booking-widget-for-your-website-2026', 'index.html'), join(DIST, 'index.html')]);
+  // the list is written by hand on purpose (TYL-OVERVIEW-ARTICLE K2: the overview article joined it): a page that gets a player must be added here, and in the notice of /privacy
+  assert.deepEqual(walk(DIST).filter((f) => readFileSync(f, 'utf8').includes('video-facade')).sort(), [
+    join(DIST, 'blog', 'what-does-an-ai-booking-widget-do-2026', 'index.html'),
+    join(DIST, 'blog', 'which-booking-widget-for-your-website-2026', 'index.html'),
+    join(DIST, 'index.html'),
+  ]);
 });
 
 test('video D2: the prerendered / holds a link and no player, no request to Google, no VideoObject; the words are the decided ones', () => {
@@ -380,6 +385,19 @@ test('video D3: the still is a picture of this site, lazy, with its size, and it
   for (const [path, w, h] of [[HOME_VIDEO.poster.w720, 720, 405], [HOME_VIDEO.poster.w1280, 1280, 720]] as const) {
     assert.match(path, /^\/video\/home-poster-booking-chats-/);
     assert.ok(!path.includes(HOME_VIDEO.id), 'the file name does not carry the id of the video');
+    const file = join(DIST, path);
+    const got = webp(file);
+    assert.deepEqual([got.w, got.h], [w, h], path);
+    assert.deepEqual(got.chunks.filter((c) => c === 'EXIF' || c === 'XMP '), [], path);
+    assert.doesNotMatch(readFileSync(file, 'latin1'), needle, path);
+  }
+});
+
+test('video D5: the stills of the overview video are two pictures of this site in the sizes of the markup, with no metadata, no removed name and no id in the name', () => {
+  const needle = new RegExp([['book', 'ivy'].join(''), ['re', 'thought'].join('-'), ['geri', 'cke'].join('')].join('|'), 'i');
+  for (const [w, h] of [[720, 405], [1280, 720]] as const) {
+    const path = `/video/overview-poster-${w}.webp`;
+    assert.ok(!path.includes('lSZV6MR1mSM'), 'the file name does not carry the id of the video');
     const file = join(DIST, path);
     const got = webp(file);
     assert.deepEqual([got.w, got.h], [w, h], path);

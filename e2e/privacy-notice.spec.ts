@@ -30,21 +30,22 @@ const seen = (html: string): string => html.replace(/<[^>]*>/g, '').replace(/&#3
 
 // TYL release round (test-design C1, R36): the paragraph about the YouTube video is read from the page that ships, not from the constant alone. The sentences the
 // legal verdict turns on are written here; the whole paragraph is also compared with the one the product ships (privacy.content.ts), so a rendering that cuts it is red.
-test('/privacy as built carries the paragraph about the YouTube video: both pages that show the player, nothing before the press, the nocookie host, consent by the press', () => {
+test('/privacy as built carries the paragraph about the YouTube video: the pages that show a player (the home page and two articles), nothing before the press, the nocookie host, consent by the press', () => {
   const html = read('privacy/index.html');
   const paragraphs = [...html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1]);
   const video = paragraphs.filter((x) => seen(x).startsWith('The video on this site.'));
   assert.equal(video.length, 1, 'one paragraph «The video on this site.» on the built page');
   const words = seen(video[0]!);
   for (const sentence of [
-    'The home page and the article Which booking widget for your website in 2026? show our video from YouTube.',
+    'The home page and the articles Which booking widget for your website in 2026? and What does an AI booking widget do? show our videos from YouTube.',
     'Until you press play, the page shows a picture stored on this site, and your browser sends nothing to YouTube or Google.',
     "your browser loads YouTube's embedded player from www.youtube-nocookie.com",
     'you can block or delete what is stored in your browser\'s settings.',
     'We receive nothing from the player.',
     'we treat that press as your consent (GDPR Art. 6(1)(a))',
   ]) assert.ok(words.includes(sentence), `the built page lost: ${sentence}`);
-  assert.match(video[0]!, /<a[^>]*href="\/blog\/which-booking-widget-for-your-website-2026"/, 'the article of the video is a link');
+  assert.match(video[0]!, /<a[^>]*href="\/blog\/which-booking-widget-for-your-website-2026"/, 'the article of the comparison video is a link');
+  assert.match(video[0]!, /<a[^>]*href="\/blog\/what-does-an-ai-booking-widget-do-2026"/, 'the article of the overview video is a link');
   assert.match(video[0]!, /<a[^>]*href="https:\/\/policies\.google\.com\/privacy"/, 'Google Privacy Policy is a link');
   const source = PRIVACY.body.split('\n').find((line) => line.startsWith('**The video on this site.**'));
   assert.ok(source, 'privacy.content.ts has no paragraph about the video');

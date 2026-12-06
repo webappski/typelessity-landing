@@ -31,6 +31,27 @@ const VIDEO_OBJECT = {
   embedUrl: 'https://www.youtube-nocookie.com/embed/p0EFSlF3iAc',
 };
 
+// TYL-OVERVIEW-ARTICLE (K2): the overview video and its article. Every fact is written here as the upload has it, not read from videos.ts, so a field of the
+// comparison video read into the overview (or the other way) is seen.
+const OV_PATH = '/blog/what-does-an-ai-booking-widget-do-2026';
+const OV_TITLE = 'What does an AI booking widget do?';
+const OV_NOTE = 'Promotional video by Typelessity (made by Webappski).';
+const OV_ID = 'lSZV6MR1mSM';
+const OV_NAME = 'AI booking widget for a small business website: what Typelessity does, step by step (2026)';
+const OV_WATCH = `https://www.youtube.com/watch?v=${OV_ID}`;
+const OV_PLAYER_URL = `https://www.youtube-nocookie.com/embed/${OV_ID}?autoplay=1&rel=0`;
+const OV_VIDEO_OBJECT = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  '@id': `https://typelessity.com${OV_PATH}/#video`,
+  name: OV_NAME,
+  description: `${OV_NOTE} A walkthrough of one booking with Typelessity, an AI booking chat for your website: voice, choices, review, delivery. The business is a made-up car workshop and the customer's voice is synthetic.`,
+  thumbnailUrl: ['https://typelessity.com/video/overview-poster-1280.webp'],
+  uploadDate: '2026-12-05T00:51:00+01:00',
+  duration: 'PT7M58S',
+  embedUrl: `https://www.youtube-nocookie.com/embed/${OV_ID}`,
+};
+
 const videoObjects = (page: Page) => page.evaluate(() => [...document.querySelectorAll('script[type="application/ld+json"]')]
   .flatMap((s) => JSON.parse(s.textContent!) as { '@type'?: string }).filter((n) => n['@type'] === 'VideoObject'));
 
@@ -39,12 +60,14 @@ const settled = (page: Page) => page.evaluate(async () => {
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 });
 
-async function frames(page: Page, name: string, of: string): Promise<void> {
+/** `top`: the distance in px from the top of the screen to the top of `of` (the menu is a sticky bar of about 76 px on top); without it `of` is only brought into view. */
+async function frames(page: Page, name: string, of: string, top?: number): Promise<void> {
   if (!FRAMES) return;
   const width = page.viewportSize()!.width;
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await page.locator(of).first().scrollIntoViewIfNeeded();
+    if (top !== undefined) await page.locator(of).first().evaluate((el, y) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - y), top);
     await page.locator('img.video-facade-poster').evaluate((i: HTMLImageElement) => i.decode());
     await settled(page);
     await page.screenshot({ path: join(FRAMES, `${name}-${width}-${colorScheme}.png`), animations: 'disabled' });
@@ -284,17 +307,19 @@ for (const width of [390, 1440]) {
   });
 }
 
+/** The router listens to popstate: the same document goes on to another article. */
+const stepTo = (page: Page, path: string) => page.evaluate((p) => {
+  history.pushState(null, '', p);
+  dispatchEvent(new PopStateEvent('popstate', { state: null }));
+}, path);
+
 // TYL-OVERVIEW-ARTICLE: a step from article to article inside the app reuses the component, so the head and the player have to follow the post.
 test('article video A8: a step from article to article inside the app takes the player and the VideoObject along, or away', async ({ page, context }) => {
   const youtube: string[] = [];
   context.on('request', (r) => {
     if (/(^|\.)(youtube-nocookie|youtube|ytimg)\.com$/.test(new URL(r.url()).hostname)) youtube.push(r.url());
   });
-  /** The router listens to popstate: the same document goes on to another article. */
-  const step = (path: string) => page.evaluate((p) => {
-    history.pushState(null, '', p);
-    dispatchEvent(new PopStateEvent('popstate', { state: null }));
-  }, path);
+  const step = (path: string) => stepTo(page, path);
   const videos = async () => (await videoObjects(page)).length;
   await openArticle(page);
   await expect.poll(videos).toBe(1);
@@ -309,12 +334,117 @@ test('article video A8: a step from article to article inside the app takes the 
   await expect.poll(videos).toBe(1);
   await expect(facadeOf(page)).toHaveCount(1);
 
-  // the overview waits for the facts of its upload: no player and no VideoObject (the second commit of the card turns this over)
-  await step('/blog/what-does-an-ai-booking-widget-do-2026');
-  await expect(page.locator('h1')).toHaveText('What does an AI booking widget do?');
-  await expect.poll(videos).toBe(0);
-  await expect(facadeOf(page)).toHaveCount(0);
-  await expect(page.locator('#video-lead')).toHaveCount(0);
+  // the overview has the facts of its upload (K2): its own player and its own VideoObject, the one of the comparison gone with the page
+  await step(OV_PATH);
+  await expect(page.locator('h1')).toHaveText(OV_TITLE);
+  await expect.poll(videos).toBe(1);
+  expect(await videoObjects(page)).toEqual([OV_VIDEO_OBJECT]);
+  await expect(facadeOf(page)).toHaveCount(1);
+  await expect(facadeOf(page)).toHaveAttribute('href', OV_WATCH);
+  await expect(page.locator('#video-lead')).toHaveCount(1);
+  await expect(page.locator('#video-note')).toContainText(OV_NOTE);
   expect(await page.evaluate(() => document.documentElement.dataset['sameDocument']), 'control: the page was never loaded anew').toBe('yes');
   expect(youtube, 'nothing is asked of YouTube without a press').toEqual([]);
+});
+
+// TYL-OVERVIEW-ARTICLE (K2): the overview article, in its own words. A9 holds what A1 holds for the comparison article, with the overview's own facts; A10 holds that
+// a player pressed on one article is not carried over to the next one.
+for (const [width, height] of [[390, 844], [1440, 900]] as const) {
+  test(`article video A9 (${width}): the overview article has the player of the overview under its header, silent until the press, with its own still and its own VideoObject`, async ({ page, context }) => {
+    const foreign: string[] = [];
+    context.on('request', (r) => {
+      if (!/^(data|blob):/.test(r.url()) && new URL(r.url()).origin !== BASE) foreign.push(r.url());
+    });
+    const log = await stubPlayer(page);
+    const served = await (await page.request.get(OV_PATH)).text();
+    expect(served).toContain('"VideoObject"');
+    expect(served).toContain('video-facade');
+
+    await page.setViewportSize({ width, height });
+    await underPolicy(page);
+    await page.goto(OV_PATH, { waitUntil: 'networkidle' });
+    await expect(page.locator('h1')).toHaveText(OV_TITLE);
+    await expect(page.locator('article.blog-post > header.blog-post__head + app-home-video + .blog-post__body')).toHaveCount(1);
+    await expect(page.locator('#video-note')).toContainText(OV_NOTE);
+    await expect(page.locator('#video-note p').last()).toHaveText(CONSENT_LINE);
+    await expect(page.locator('#video-note').getByRole('link', { name: 'privacy notice' })).toHaveAttribute('href', '/privacy');
+    const facade = facadeOf(page);
+    await expect(facade).toHaveAttribute('href', OV_WATCH);
+    await expect(facade).toHaveAttribute('aria-label', 'Play the video (7:58)');
+    const poster = facade.locator('img.video-facade-poster');
+    await expect(poster).toHaveAttribute('src', '/video/overview-poster-720.webp');
+    await expect(poster).toHaveAttribute('srcset', '/video/overview-poster-720.webp 720w, /video/overview-poster-1280.webp 1280w');
+    await expect(poster).toHaveAttribute('loading', 'eager');
+    await expect(poster).toHaveAttribute('fetchpriority', 'high');
+    for (const id of (await facade.getAttribute('aria-describedby'))!.split(' ')) await expect(page.locator(`#${id}`), id).toHaveCount(1);
+    expect(await videoObjects(page)).toEqual([OV_VIDEO_OBJECT]);
+    await settled(page);
+
+    // what each frame of the decided look shows, in both themes: the still is seen, the line is under the player, the player is above the text
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await poster.evaluate((i: HTMLImageElement) => i.decode());
+      await settled(page);
+      await expect(poster, `${colorScheme}: the still is seen`).toBeVisible();
+      expect(await poster.evaluate((i: HTMLImageElement) => i.naturalWidth), `${colorScheme}: the still has loaded`).toBeGreaterThan(0);
+      const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
+      const [frame, note, body] = [await box('app-home-video .video-frame'), await box('#video-note'), await box('.blog-post__body')];
+      expect(frame.height, `${colorScheme}: the player has its height`).toBeGreaterThan(100);
+      expect(note.y, `${colorScheme}: the line stands under the player`).toBeGreaterThanOrEqual(frame.y + frame.height - 1);
+      expect(body.y, `${colorScheme}: the player stands above the text`).toBeGreaterThanOrEqual(frame.y + frame.height - 1);
+      if (colorScheme === 'dark') {
+        const paper = await page.locator('body').evaluate((el) => getComputedStyle(el).backgroundColor);
+        expect(Math.max(...paper.match(/\d+/g)!.slice(0, 3).map(Number)), `the page is dark: ${paper}`).toBeLessThan(64);
+      }
+    }
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    await frames(page, 'overview', 'article.blog-post > header');
+    // the second kind of frame: the whole player with its lines under it, just below the menu (on a computer the first screen ends in the middle of the player)
+    await frames(page, 'overview-player', 'app-home-video', 96);
+
+    expect(foreign, 'requests before any press').toEqual([]);
+    expect(log.hits, 'the player was not asked for before the press').toBe(0);
+    await expect(page.locator('iframe')).toHaveCount(0);
+    await facade.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await facade.click();
+    await expect(page.locator('app-home-video iframe')).toHaveAttribute('src', OV_PLAYER_URL);
+    await expect(page.locator('app-home-video iframe')).toHaveAttribute('title', OV_NAME);
+    await expect.poll(() => log.hits, 'the player was asked for, so the policy let the frame through').toBe(1);
+    expect(await page.evaluate(() => window.__csp)).toEqual([]);
+    expect(page.url()).toBe(BASE + OV_PATH);
+  });
+}
+
+test('article video A10: a player pressed on one article is not carried over to the next one, there or back', async ({ page, context }) => {
+  const asked: string[] = [];
+  context.on('request', (r) => asked.push(r.url()));
+  const log = await stubPlayer(page);
+  await openArticle(page);
+  await facadeOf(page).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await facadeOf(page).click();
+  await expect(playerOf(page)).toHaveAttribute('src', PLAYER_URL);
+  await expect.poll(() => log.hits).toBe(1);
+  await page.evaluate(() => { document.documentElement.dataset['sameDocument'] = 'yes'; });
+
+  // straight from a playing article to the other one with a video: the component stays, its input changes
+  await stepTo(page, OV_PATH);
+  await expect(page.locator('h1')).toHaveText(OV_TITLE);
+  await expect(facadeOf(page), 'the overview shows its still, not the player of the comparison').toHaveCount(1);
+  await expect(playerOf(page)).toHaveCount(0);
+  await expect(facadeOf(page)).toHaveAttribute('href', OV_WATCH);
+  await expect.poll(async () => (await videoObjects(page)).length).toBe(1);
+  expect(await page.evaluate(() => document.documentElement.dataset['sameDocument']), 'control: the page was never loaded anew').toBe('yes');
+  expect(asked.filter((u) => u.includes(OV_ID)), 'nothing of the overview was asked for without a press').toEqual([]);
+  expect(log.hits, 'and the player was asked for once, by the press on the comparison').toBe(1);
+
+  // and a press on the overview, then back to the comparison: the same
+  await facadeOf(page).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await facadeOf(page).click();
+  await expect(playerOf(page)).toHaveAttribute('src', OV_PLAYER_URL);
+  await page.goBack();
+  await expect(page.locator('h1')).toHaveText(TITLE);
+  await expect(facadeOf(page)).toHaveCount(1);
+  await expect(playerOf(page)).toHaveCount(0);
+  await expect(facadeOf(page)).toHaveAttribute('href', WATCH);
+  expect(await page.evaluate(() => document.documentElement.dataset['sameDocument']), 'control: the page was never loaded anew').toBe('yes');
 });
