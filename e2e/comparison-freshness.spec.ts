@@ -25,7 +25,7 @@ const ALL_FILES = [...EN_FILES, ...PL_FILES, `${SUMMARY}.mdx`, `pl/${SUMMARY}.md
 
 // TYL-RED-FIX 2.8 (06.12): a text correction after the day of the check moves `updatedAt` to the day of the correction (the guard L9(з) of blog-articles.spec.ts holds `updatedAt` not before the last
 // commit of the file), so the rule of these sixteen files is «not older than the day of the check», not «equal to it»; what stays is that the newest «What changed» note of an English file is of its
-// `updatedAt` and that the note of the day of the check is still there as history. FLAGGED FOR VETO: the equality `updatedAt === CHECK_DAY` of 05.12 is relaxed here, on the word of the coordinator.
+// `updatedAt` and that the note of the day of the check is still there as history. FLAGGED FOR VETO: the equality `updatedAt === CHECK_DAY` of 05.12 is relaxed here by the builder (TYL-RED-FIX part 2, item 2.8), not by an instruction of the coordinator, and awaits the coordinator's veto; to take it back, restore `updatedAt === CHECK_DAY` and the first note of the day of the check in the three places that use `dateProblems`, and the two English articles (best-ai, sitespeakai) must then keep 2026-12-05 while L9(з) of blog-articles.spec.ts stays red until it is decided which guard wins.
 /** What the date rule says of one file: `updatedAt` as the front matter has it, the days of the «What changed» notes newest first (empty for a file with no notes); `[]` = it holds. */
 function dateProblems(updatedAt: string, notes: readonly string[]): string[] {
   const out: string[] = [];
