@@ -230,13 +230,80 @@ test('1h the prices on the hub are the four decided ones, in the Polish form («
   assert.doesNotMatch(text, /€\s?\d/, 'the hub prints a price the English way («€149»)');
   // B2 (founder 26.11, variant A): «netto» after each of the three paid prices and nowhere else; the label class is the word only, never «bez VAT» or «brutto»
   for (const t of DECIDED_TIERS.filter((x) => x.price > 0)) assert.match(text, new RegExp(`(?<![\\w])${t.name} ${t.price} € netto\\b`), `${t.name}: «${t.price} € netto» is not on the hub`);
-  assert.equal((text.match(/\bnetto\b/gi) ?? []).length, DECIDED_TIERS.filter((x) => x.price > 0).length, '«netto» stands after the three paid prices only (not after Free Pilot, not twice)');
+  // TY-FSR-PL-PRICE-ZL (founder 06.12): the złoty sums of the three paid tiers follow the euro prices, each with its own «netto» (test 1i): two «netto» per paid tier, none after Free Pilot
+  assert.equal((text.match(/\bnetto\b/gi) ?? []).length, DECIDED_TIERS.filter((x) => x.price > 0).length * 2, '«netto» stands after the three paid prices in euro and after the three sums in złoty only (not after Free Pilot, not twice)');
   for (const [name, amount] of RETIRED_PAIRS) assert.doesNotMatch(text, new RegExp(`${name}\\W{0,12}${amount}\\b`), `${name} ${amount} is retired`);
   // self-check (as P6): the price pattern reads the Polish form, a group separator, and refuses the English one
   assert.deepEqual([...'Starter 149 € netto, Enterprise 1099 € netto'.matchAll(PRICE_PL)].map((m) => m[1]), ['149', '1099']);
   assert.deepEqual([...'Enterprise 1 099 € netto'.matchAll(PRICE_PL)].map((m) => m[1]!.replace(/ /g, '')), ['1099']);
   assert.deepEqual([...'Enterprise €1,099'.matchAll(PRICE_PL)], []);
   assert.match('Enterprise €1,099', /€\s?\d/);
+});
+
+// TY-FSR-PL-PRICE-ZL (founder 2026-12-06, «по 4.5, наверное. Посчитай, сколько это будет в польских злотых, округли, и вот оно и будет сумма»; then «мы не выставляем фактуры в евро для ПОЛЯКОВ потому что мы польская
+// фирма — просто напиши для них сумму в польских злотых и ВСЕ»): the hub prints, next to the euro prices, the same three prices in złoty — the euro price × 4,5, rounded to a whole złoty, half up — and nothing else: no rate,
+// no date, no «ok.», no word about the currency of the invoice (for a Pole it is the złoty, so «Faktury wystawiamy w euro» would be false). The rate and the sums are the DECISION typed here, not read back from the component:
+// a change of the rate or of the rounding in the code is red, and so is a sum that stays old. All three sums stand exactly on a half (670,5 / 1660,5 / 4945,5), so the round-half-up is held by the numbers themselves.
+const ZL_RATE = 4.5;
+const zlOf = (euro: number): number => Math.round(euro * ZL_RATE);
+/** A sum in złoty: the number (a group separator only above 9 999), a space, «zł» that is not the beginning of a longer word («złożyć», «złotych»); not preceded by a digit, «,» or «.», so the rate «4,50 zł» is not a sum. */
+const ZL_SUM = /(?<![\d,.])(\d+(?: \d{3})*) zł(?!\p{L})/gu;
+
+/** What the złoty line of the hub must say; `[]` = it does. `text` is visible text with every space plain (the whole page or the paragraph of the prices). */
+function zlotyProblems(text: string): string[] {
+  const paid = DECIDED_TIERS.filter((t) => t.price > 0);
+  const out: string[] = [];
+  const found = [...text.matchAll(ZL_SUM)].map((m) => Number(m[1]!.replace(/ /g, '')));
+  const want = paid.map((t) => zlOf(t.price));
+  if (found.join() !== want.join()) out.push(`the sums in złoty are [${found.join(', ')}], the decided ones are [${want.join(', ')}] (in the order of the tiers, nothing else with «zł»)`);
+  for (const t of paid) if (!new RegExp(`(?<![\\w])${t.name} ${zlOf(t.price)} zł netto(?!\\p{L})`, 'u').test(text)) out.push(`${t.name}: «${t.name} ${zlOf(t.price)} zł netto» is not on the hub`);
+  return out;
+}
+/** What the paragraph of the prices must NOT say: the sum is the price, not a conversion («ok.», a rate, a date), and the invoice of a Pole is not in euro (it is in złoty; the page says nothing about it). Read on the paragraph only: a Polish article listed below may say «faktury». */
+function zlotySaysTooMuch(paragraph: string): string[] {
+  const out: string[] = [];
+  if (/\bok\.\s*\d/.test(paragraph)) out.push('a sum is written as an estimate («ok. N zł»); the founder wants the sum');
+  if (/\bkurs/i.test(paragraph)) out.push('the paragraph names a rate («kurs»); the founder wants the sums only');
+  if (/faktur/i.test(paragraph)) out.push('the paragraph says something about the invoice («faktur…»); the invoice of a Pole is in złoty and the page does not say it either way');
+  if (/\d{1,2}[.\/]\d{1,2}[.\/]20\d\d|\b20\d\d-\d\d-\d\d\b/.test(paragraph)) out.push('the paragraph prints a date next to the sums (no date of a rate: the rate is fixed)');
+  return out;
+}
+
+test('1i the hub prints the three paid prices in złoty (the euro price × 4,5, rounded half up), «netto» after each, nothing about a rate or an invoice, in the paragraph of the euro prices, and no page outside the Polish ones prints a sum in złoty', () => {
+  const paid = DECIDED_TIERS.filter((t) => t.price > 0);
+  assert.deepEqual(paid.map((t) => zlOf(t.price)), [671, 1661, 4946], 'the decision: 149, 369 and 1099 € × 4,5, each exactly on a half, rounded up');
+  const html = page('/pl');
+  const text = visible(html).replace(/&nbsp;/g, ' ');
+  // «next to the euro price»: the sums are in the paragraph that holds the euro prices, not in a block of their own further down
+  const paragraph = [...html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, '').replace(/&nbsp;|[  ]/g, ' ')).find((p) => /Starter 149 € netto/.test(p));
+  assert.ok(paragraph, 'the paragraph of the euro prices is on the hub');
+  const problems = (pageText: string, para: string): string[] => [...zlotyProblems(pageText), ...zlotyProblems(para), ...zlotySaysTooMuch(para)];
+  assert.deepEqual(problems(text, paragraph!), [], 'the złoty line stands in the paragraph of the euro prices, as the sums only');
+  // the sums are for the Polish pages: no English page, and no other page that is not Polish, prints one
+  const strangers = pages().filter((p) => !isPl(p.path) && [...visible(p.html).matchAll(ZL_SUM)].length > 0).map((p) => p.path);
+  assert.deepEqual(strangers, [], 'a sum in złoty on a page that is not Polish');
+  // self-check: the guard goes red on every way the line can be wrong, and on the real line it is green (a check of nothing proves nothing); a mutant is applied to the page and to its paragraph alike
+  const mutants: Array<[string, (t: string) => string]> = [
+    ['floor: 670 / 1660 / 4945', (t) => t.replace('Starter 671 zł', 'Starter 670 zł').replace('Pro 1661 zł', 'Pro 1660 zł').replace('Enterprise 4946 zł', 'Enterprise 4945 zł')],
+    ['half to even: 670 and 1660 (4946 stays)', (t) => t.replace('Starter 671 zł', 'Starter 670 zł').replace('Pro 1661 zł', 'Pro 1660 zł')],
+    ['the sums of the rate 4,40 instead of 4,50', (t) => t.replace('Starter 671 zł', 'Starter 656 zł').replace('Pro 1661 zł', 'Pro 1624 zł').replace('Enterprise 4946 zł', 'Enterprise 4836 zł')],
+    ['no «netto» after the first sum', (t) => t.replace('Starter 671 zł netto', 'Starter 671 zł')],
+    ['«brutto» instead of «netto» after the last sum', (t) => t.replace('Enterprise 4946 zł netto', 'Enterprise 4946 zł brutto')],
+    ['«ok.» before the middle sum', (t) => t.replace('Pro 1661 zł', 'Pro ok. 1661 zł')],
+    ['a rate is named', (t) => t.replace('W złotych:', 'Po kursie 4,50 zł za euro:')],
+    ['a date is printed next to the sums', (t) => t.replace('W złotych:', 'W złotych (stan na 04.12.2026):')],
+    ['the invoice in euro is announced', (t) => t.replace('W złotych:', 'Faktury wystawiamy w euro. W złotych:')],
+    ['a sum in złoty after Free Pilot', (t) => t.replace('Free Pilot kosztuje 0 €', 'Free Pilot kosztuje 0 zł')],
+    ['the sums are not on the page', (t) => t.replace(/W złotych: .*?netto\./, '')],
+  ];
+  for (const [name, mutate] of mutants) {
+    const mutated = mutate(paragraph!);
+    assert.notEqual(mutated, paragraph, `the mutant «${name}» changes nothing: its anchor is not in the paragraph`);
+    assert.notDeepEqual(problems(mutate(text), mutated), [], `the mutant «${name}» stays green`);
+  }
+  // the pattern of a sum reads the forms of the class and refuses what is no sum
+  assert.deepEqual([...'Starter 671 zł netto; Enterprise 4 946 zł netto.'.matchAll(ZL_SUM)].map((m) => m[1]), ['671', '4 946']);
+  assert.deepEqual([...'po kursie 4,50 zł za euro; to złożone; 5 złotych; 12.5 zł'.matchAll(ZL_SUM)], [], 'a rate, a longer word and a decimal are no sum');
 });
 
 // A2 + B1 (founder 2026-11-26, «А — блок после цен»; R68 п.5, the path «Polish page → button into the portal», test-design F4): the hub has ONE block of the next step, after the paragraph with the prices

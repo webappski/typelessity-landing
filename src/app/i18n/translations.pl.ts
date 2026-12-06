@@ -48,6 +48,7 @@ export const PL: TranslationMap = {
   "hub.how.2": "Asystent dopytuje o to, czego brakuje, i podsuwa opcje do wyboru, na przykład rodzaj usługi; na końcu prosi o imię i numer telefonu.",
   "hub.how.3": "Klient sprawdza szczegóły i wysyła je, a Ty dostajesz zgłoszenie rezerwacji e-mailem albo, jeśli Twój system rezerwacji ma API, bezpośrednio w nim.",
   "hub.pricing": "Free Pilot kosztuje {free}, a miesięczny limit zgłoszeń rezerwacji to {pilotRequests}; plany płatne kosztują miesięcznie: Starter {starter} netto, Pro {pro} netto, Enterprise {enterprise} netto.",
+  "hub.pricing.pln": "W złotych: Starter {starter} netto, Pro {pro} netto, Enterprise {enterprise} netto.",
   "hub.pricing.more": "{pricingLink} – po angielsku.",
   "hub.pricing.link": "Pełny cennik",
   "hub.next": "Nasz zespół pomaga, jeśli poprosisz.",
