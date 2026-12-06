@@ -42,6 +42,16 @@ const FORBIDDEN: ReadonlyArray<readonly [name: string, pattern: RegExp]> = [
   ["another product's name", ANY_VENDOR],
 ];
 
+/** The one sentence about consent that the founder chose on 05.12 (Q1205-2, 10:41, «A»): word for word, once, and nothing else about consent. */
+const CONSENT_LINE = 'Before her first message, Typelessity asks for her consent; the film does not show that step.';
+const OPENS = 'She taps a button in the corner of your site, and the chat opens.';
+
+/** What of FORBIDDEN stands in `words`; the sentence CONSENT_LINE is let through once and whole, any other word «consent» stays found. */
+const forbiddenIn = (where: string, words: string): string[] => {
+  const rest = words.replace(CONSENT_LINE, ' ');
+  return FORBIDDEN.filter(([, pattern]) => pattern.test(rest)).map(([name, pattern]) => `${where}: ${name} «${rest.match(pattern)![0]}»`);
+};
+
 const read = (rel: string): string => {
   const p = join(BROWSER, rel);
   if (!existsSync(p)) throw new Error(`${p} missing — run \`npm run build\` before this check.`);
@@ -86,9 +96,25 @@ test('nothing the article must not say stands in its source or on its page', () 
   const found: string[] = [];
   for (const [where, words] of Object.entries(places)) {
     assert.ok(words.length > 1000, `${where} is there to be read`);
-    for (const [name, pattern] of FORBIDDEN) if (pattern.test(words)) found.push(`${where}: ${name} «${words.match(pattern)![0]}»`);
+    found.push(...forbiddenIn(where, words));
   }
   assert.deepEqual(found, []);
+});
+
+test('the article says that the chat asks for consent: one sentence, right after the tap that opens it, in the source and on the page', () => {
+  const places = { source: readFileSync(SOURCE, 'utf8'), page: text(bodyHtml()) };
+  for (const [where, words] of Object.entries(places)) {
+    assert.ok(words.includes(`${OPENS} ${CONSENT_LINE}`), `${where}: the sentence about consent stands right after «${OPENS}»`);
+    assert.equal((words.match(/consent/gi) ?? []).length, 1, `${where}: the word «consent» stands once`);
+  }
+});
+
+test('the allowance is the one whole sentence: it twice, any other word «consent» and a changed sentence are still found', () => {
+  assert.deepEqual(forbiddenIn('line', CONSENT_LINE), []);
+  assert.equal(forbiddenIn('line', `${CONSENT_LINE} ${CONSENT_LINE}`).length, 1, 'the sentence twice');
+  assert.equal(forbiddenIn('line', `${CONSENT_LINE} We ask for consent again at checkout.`).length, 1, 'another «consent»');
+  assert.equal(forbiddenIn('line', CONSENT_LINE.replace('her consent', 'her consent to store her data')).length, 1, 'a changed sentence');
+  assert.equal(forbiddenIn('line', `${CONSENT_LINE} Your data stays in the EU.`).length, 1, 'the sentence does not open the other classes');
 });
 
 test('no class of the claims dictionary, in the source and on the page', () => {
