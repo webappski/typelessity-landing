@@ -61,7 +61,9 @@ function ldNodes(html: string): Array<Record<string, unknown>> {
 }
 const sitemapLocs = () => [...readFileSync(join(BROWSER, 'sitemap.xml'), 'utf8').matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, b]) => ({ loc: /<loc>([^<]*)<\/loc>/.exec(b!)![1]!, lastmod: /<lastmod>([^<]*)<\/lastmod>/.exec(b!)?.[1] }));
 const visible = (html: string): string =>
-  html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#(\d+);/g, (_, n: string) => String.fromCharCode(Number(n))).replace(/[  ]/g, ' ').replace(/\s+/g, ' ');
+  html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (_, n: string) => String.fromCharCode(Number(n))).replace(/[  ]/g, ' ').replace(/\s+/g, ' ');
+/** A Polish string of the dictionary the way `visible()` reads the page: the no-break spaces of the Polish text (T-11, 06.12) are read as spaces on both sides. */
+const asRead = (value: string): string => value.replace(/[\u00a0\u202f]/g, ' ');
 const main = (html: string): string => /<main\b[\s\S]*?<\/main>/.exec(html)?.[0] ?? '';
 const noMarkdown = (html: string): string => html.replace(/<markdown\b[\s\S]*?<\/markdown>/g, ' ');
 
@@ -332,17 +334,17 @@ test('A2 the hub /pl has one block of the next step after the prices and before 
   assert.ok(list > -1, 'the list of articles is on the hub');
   assert.ok(lastPrice.index < at && at < list, 'the block stands after the prices and before the list of articles');
   // the block is the one of the end of an article: the Polish keys, one primary button, the second button to /how-it-works, the line under the button
-  assert.equal(visible(/<h2\b[^>]*>[\s\S]*?<\/h2>/.exec(block)?.[0] ?? '').trim(), PL['blog.cta.title'], 'the title of the block');
+  assert.equal(visible(/<h2\b[^>]*>[\s\S]*?<\/h2>/.exec(block)?.[0] ?? '').trim(), asRead(PL['blog.cta.title']), 'the title of the block');
   const primary = [...block.matchAll(/<a\b[^>]*\bvc-btn-primary\b[^>]*>[\s\S]*?<\/a>/g)];
   assert.equal(primary.length, 1, 'one primary button in the block');
-  assert.equal(visible(primary[0]![0]).trim(), PL['blog.cta.button'], 'the label of the button');
-  assert.ok(visible(block).includes(PL['blog.cta.note']), 'the line under the button (what happens after the click)');
+  assert.equal(visible(primary[0]![0]).trim(), asRead(PL['blog.cta.button']), 'the label of the button');
+  assert.ok(visible(block).includes(asRead(PL['blog.cta.note'])), 'the line under the button (what happens after the click)');
   assert.deepEqual([...block.matchAll(/<a\b[^>]*>/g)].map((a) => attr(a[0], 'href')?.replace(/&amp;/g, '&').split('?')[0]), [PORTAL_PATH, '/how-it-works'], 'the block has the button into the portal and the link to /how-it-works');
   // CRO H2: the paragraph under the block says only that the team helps if asked; the second link «Wypróbuj Free Pilot» (the same address, the same attribution) is gone
   const links = portalLinks(m);
   assert.equal(links.length, 1, 'the hub has one link into the portal: the button of the block');
   for (const [i, url] of links.entries()) assertPortalLink(url, 'pl-hub', `/pl, link ${i + 1}`, 'pl');
-  assert.ok(visible(m).includes(PL['hub.next']), 'the paragraph under the block is the key hub.next');
+  assert.ok(visible(m).includes(asRead(PL['hub.next'])), 'the paragraph under the block is the key hub.next');
   assert.doesNotMatch(visible(m), /Wypróbuj Free Pilot:/, 'the paragraph under the block does not repeat the offer with a link');
 });
 
@@ -353,7 +355,7 @@ test('A2 every Polish article ends with the block of the next step; its button l
     assert.equal(blocks.length, 1, `/pl/blog/${s}: exactly one block of the next step`);
     const primary = [...blocks[0]![1]!.matchAll(/<a\b[^>]*\bvc-btn-primary\b[^>]*>[\s\S]*?<\/a>/g)];
     assert.equal(primary.length, 1, `/pl/blog/${s}: one primary button`);
-    assert.equal(visible(primary[0]![0]).trim(), PL['blog.cta.button'], `/pl/blog/${s}: the label of the button`);
+    assert.equal(visible(primary[0]![0]).trim(), asRead(PL['blog.cta.button']), `/pl/blog/${s}: the label of the button`);
     assertPortalLink(portalLinks(primary[0]![0])[0]!, 'blog', `/pl/blog/${s}`, 'pl');
   }
 });

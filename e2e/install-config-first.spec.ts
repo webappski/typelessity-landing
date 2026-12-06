@@ -45,7 +45,7 @@ function visibleText(html: string): string {
     .replace(/<[^>]+>/g, ' ')
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&nbsp;/g, ' ')
     .replace(/\s+/g, ' ');
 }
 
@@ -186,7 +186,8 @@ const NOTE = EN['nav.getStartedNote'];
 // On a Polish page the shell (the header) is English and carries NOTE; the buttons of the Polish text carry the Polish line of the block of the next step (blog.cta.note: «Konto w portalu Webappski ... →
 // ... → dostajesz kod osadzenia»). A text link is read by its label alone, as on the English pages (code-review CR-3, 26.11: the paragraph around a link says nothing about where the link leads; no Polish text link into the portal exists now,
 // the hub carries the button and its line). On a Polish page the label may name the account in Polish: the word «konto» in its forms, whole (not «kontakt», «kontekst»).
-const PL_NOTE = PL['blog.cta.note']!;
+// the no-break spaces of the Polish text (T-11, 06.12) are read as spaces, as the page is read by visibleText()
+const PL_NOTE = PL['blog.cta.note']!.replace(/[\u00a0\u202f]/g, ' ');
 const PORTAL = /href="https:\/\/webappski\.com\/en\/portal\/login/;
 // «konto» in the cases it takes (konto, konta, kontu, kontem, koncie), a whole word: «kontakt» and «kontekst» are other words
 const PL_ACCOUNT = /(?<![\p{L}\p{N}])(?:kont(?:o|a|u|em)|koncie)(?![\p{L}\p{N}])/iu;
