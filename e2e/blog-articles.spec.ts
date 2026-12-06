@@ -160,10 +160,11 @@ test('L9(г) vendor facts live in the comparison only; there they are the figure
   for (const gone of ['$150/mo', '$10 /seat/mo', '$29 / for the first month then $99 / month', '€11.9 per month, billed annually', 'checked 2026-10-15', 'low double digits', 'Free open-source tier', 'mid double digits', 'scaling with leads captured', 'scaling by features', 'low-to-mid monthly fee', '$12 monthly', '189', 'saved page']) {
     assert.ok(!t.includes(gone), `the comparison still says «${gone}»`);
   }
+  // (TYL-TBL-1: every table stands in its own wrapper `div.md-table-wrap`, so the legend follows `</table></div>`.)
   // a legend stands right under each of the three vendor tables: the dashes of the two vendors without data are not «no». The fourth table (credits turned into booking requests, A11 resync)
   // has no dashes: the note «How we read the credits.» stands right under it instead.
-  assert.equal(body(WIDGETS).match(/<\/table>\s*<p><em>(?:"|&quot;)—(?:"|&quot;): /g)?.length, 3, 'the legend of the dashes does not stand right under each of the three vendor tables');
-  assert.equal(body(WIDGETS).match(/<\/table>\s*<p><em>How we read the credits\. /g)?.length, 1, 'the note «How we read the credits.» does not stand right under the credits table');
+  assert.equal(body(WIDGETS).match(/<\/table><\/div>\s*<p><em>(?:"|&quot;)—(?:"|&quot;): /g)?.length, 3, 'the legend of the dashes does not stand right under each of the three vendor tables');
+  assert.equal(body(WIDGETS).match(/<\/table><\/div>\s*<p><em>How we read the credits\. /g)?.length, 1, 'the note «How we read the credits.» does not stand right under the credits table');
   // the pricing pages of the six vendors that have one (Velaro's returned 404 on 2026-12-05, so its home page stands here), and the pages the credits table rests on (A11 resync): the credits of anny, the calendar-booking page of Famulor, the SiteSpeakAI home page with the FAQ that counts a reply as a credit
   for (const url of ['https://acuityscheduling.com/pricing', 'https://anny.co/en/pricing', 'https://www.famulor.io/pricing', 'https://www.housecallpro.com/pricing/', 'https://meetergo.com/en/pricing', 'https://sitespeak.ai/pricing', 'https://v20.velaro.com/',
     'https://docs.anny.co/en/anny-ai-credits', 'https://docs.famulor.io/assistants/calendar-booking', 'https://sitespeak.ai/']) {
@@ -235,5 +236,24 @@ test('L9(з) updatedAt is the day of the last change of the article, and not bef
     if (committed && updated < committed) bad.push(`${slug}: updatedAt ${updated} is before its last commit ${committed}`);
     if (!page(slug).includes(`datetime="${updated}"`)) bad.push(`${slug}: the page does not carry updatedAt ${updated}`);
   }
+  assert.deepEqual(bad, []);
+});
+
+test('TYL-TBL-1 every table of an article stands in its own wrapper div.md-table-wrap in the bytes of the page, English and Polish', () => {
+  const bodyOf = (html: string) => html.match(/class="blog-post__body"[\s\S]*?<\/markdown>/)?.[0] ?? '';
+  const polish = readdirSync(join(BLOG_DIR, 'pl')).filter((f) => f.endsWith('.mdx')).map((f) => f.replace(/\.mdx$/, '')).sort();
+  const pages: [string, string][] = [
+    ...SLUGS.map((s) => [`blog/${s}`, body(s)] as [string, string]),
+    ...polish.map((s) => [`pl/blog/${s}`, bodyOf(read(`pl/blog/${s}/index.html`))] as [string, string]),
+  ];
+  const bad: string[] = [];
+  let tables = 0;
+  for (const [where, html] of pages) {
+    const n = (html.match(/<table[\s>]/g) ?? []).length;
+    const wrapped = (html.match(/<div class="md-table-wrap"><table[\s>][\s\S]*?<\/table><\/div>/g) ?? []).length;
+    tables += n;
+    if (wrapped !== n) bad.push(`${where}: ${n} tables, ${wrapped} of them in a wrapper`);
+  }
+  assert.ok(tables > 30, `a check that finds no tables proves nothing (found ${tables})`);
   assert.deepEqual(bad, []);
 });

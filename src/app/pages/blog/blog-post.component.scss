@@ -450,6 +450,18 @@
   //  dividers, tangerine pill on <strong> winners.
   // ──────────────────────────────────────────────────────────────────
 
+  // The frame and the horizontal scroll sit on the wrapper `div.md-table-wrap` (site-markdown.ts puts it round every table of an article); the table inside is a real
+  // table that fills the wrapper, so a narrow table reaches the right edge of the frame and a wide one scrolls inside it (TYL-TBL-1, FL-TBL-1).
+  ::ng-deep .md-table-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin: 32px 0;
+    box-shadow: 0 1px 2px rgba(255, 255, 255, 0.03), 0 18px 48px -32px rgba(255, 255, 255, 0.18);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
   ::ng-deep table {
     width: 100%;
     border-collapse: separate;
@@ -458,14 +470,8 @@
     font-size: 13px;
     line-height: 1.5;
     color: var(--text-primary);
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    margin: 32px 0;
-    box-shadow: 0 1px 2px rgba(255, 255, 255, 0.03), 0 18px 48px -32px rgba(255, 255, 255, 0.18);
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    display: block;
+    margin: 0;
+    display: table;
   }
 
   // Restore inner table semantics so cells lay out as a real table.
@@ -699,6 +705,6 @@
 // ── Print ──
 @media print {
   .blog-progress, .blog-post__back, .blog-post__footer, .blog-post__cta { display: none; }
-  .blog-post__body ::ng-deep table { box-shadow: none; }
+  .blog-post__body ::ng-deep .md-table-wrap { box-shadow: none; }
   .blog-post { padding: 0; }
 }

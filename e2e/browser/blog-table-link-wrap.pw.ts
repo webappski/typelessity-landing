@@ -28,7 +28,7 @@ async function brokenWordsInLinksOfTable(page: Page, index: number): Promise<{ w
         }
       }
     }
-    return { words, broken, tableClient: table.clientWidth, docScroll: document.documentElement.scrollWidth, docClient: document.documentElement.clientWidth };
+    return { words, broken, tableClient: table.parentElement!.clientWidth, docScroll: document.documentElement.scrollWidth, docClient: document.documentElement.clientWidth };
   }, index);
 }
 
@@ -46,7 +46,7 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(r.broken, 'words of links in a cell that stand on two lines').toEqual([]);
       expect(r.docScroll, `the page scrolls sideways (scrollWidth ${r.docScroll}, clientWidth ${r.docClient})`).toBeLessThanOrEqual(r.docClient);
       // the table keeps to its column and scrolls inside its own box: the box is not wider than the window
-      expect(r.tableClient, 'the table box').toBeLessThanOrEqual(r.docClient);
+      expect(r.tableClient, 'the frame of the table (the wrapper that scrolls since TYL-TBL-1)').toBeLessThanOrEqual(r.docClient);
     });
   });
 }

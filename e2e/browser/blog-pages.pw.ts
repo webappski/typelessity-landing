@@ -39,12 +39,12 @@ for (const scheme of ['light', 'dark'] as const) {
         await expect(tables).toHaveCount(4);
         // what they do (tool + four columns), data region (tool + three), prices (tool + three), booking requests per plan (tool + three): the columns of the text of A11 after the resync
         for (const [i, columns] of [5, 4, 4, 4].entries()) await expect(tables.nth(i).locator('th')).toHaveCount(columns);
-        const under = page.locator('.blog-post__body table + p');
+        const under = page.locator('.blog-post__body .md-table-wrap + p'); // TYL-TBL-1: the frame of a table is its wrapper, the legend follows the wrapper
         await expect(under).toHaveCount(4);
         for (let i = 0; i < 3; i++) await expect(under.nth(i)).toContainText('"—": ');
         await expect(under.nth(3)).toContainText('How we read the credits.');
         for (let i = 0; i < 4; i++) {
-          const box = await tables.nth(i).boundingBox();
+          const box = await page.locator('.blog-post__body .md-table-wrap').nth(i).boundingBox(); // the frame, not the table: the table fills it and the frame scrolls
           expect(box!.x + box!.width, `table ${i + 1} is wider than the window`).toBeLessThanOrEqual(width + 1);
         }
         await noWiderThanWindow(page);

@@ -51,6 +51,13 @@ function buildRenderer(): MarkedRenderer {
     return `<div class="md-table-wrap"><table><thead><tr>${headerHtml}</tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
   };
 
+  // The tables of the articles are written as raw HTML in the .mdx files, and marked 17 hands each one over as a single html token, so
+  // `renderer.table` above never runs for them (TYL-TBL-1, FL-TBL-1). The same wrapper goes round every `<table>…</table>` of such a token:
+  // the frame and the horizontal scroll live on the wrapper, and the table inside is a real table that fills it.
+  renderer.html = function (token: Tokens.HTML | Tokens.Tag): string {
+    return token.text.replace(/<table[\s>][\s\S]*?<\/table>/g, (table) => `<div class="md-table-wrap">${table}</div>`);
+  };
+
   return renderer;
 }
 
