@@ -93,7 +93,10 @@
   time { font-variant-numeric: tabular-nums; }
 }
 
-.blog-post__item { white-space: nowrap; }
+// TYL-RED-FIX 1.7: an item is an atomic inline, so the line may break before it also where no space stands between two items. The space before the item that follows the «Updated» item is not in
+// the page: `&ngsp;` right after the end of an `@if` block is dropped by the template compiler (the prerendered header has `</span><!----><span class="blog-post__item">`). With plain inline spans the Polish
+// header («· Zaktualizowano 5 gru 2026» then «· 18 min czytania») had no place to break at 320 and widened the page to 358 px; with this, it breaks there like at every other item, and a line that fits looks as before.
+.blog-post__item { white-space: nowrap; display: inline-block; }
 // The author's name leads to /about (L12, C8): the colour and size of the meta line, underlined so it reads as a link.
 .blog-post__author { color: inherit; text-decoration: underline; text-underline-offset: 3px; &:hover { text-decoration-thickness: 2px; } }
 
