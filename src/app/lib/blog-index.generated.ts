@@ -122,7 +122,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "What typelessity.com publishes for AI agents",
     "description": "JSON-LD, llms.txt and the /for-ai-agents page: what each one says about Typelessity, what it is for, and what no AI engine has promised us.",
     "publishedAt": "2026-05-21",
-    "updatedAt": "2026-10-21",
+    "updatedAt": "2026-12-06",
     "category": "AI visibility"
   },
   {

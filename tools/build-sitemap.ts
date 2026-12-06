@@ -66,7 +66,8 @@ const STATIC_PATHS: Url[] = [
   // TY-FSR-WEBDEV-PAGE (2026-12-05): new — the page for people who build websites for businesses that take bookings.
   { path: '/for-web-developers', lastmod: '2026-12-05' },
   // TY-FSR-WEBDEV-PAGE (2026-12-05): new — the Polish page of /for-web-developers.
-  { path: '/pl/dla-tworcow-stron', lastmod: '2026-12-05' },
+  // TYL-RED-FIX (2026-12-06): D7 dates this page by src/app/pages/pl and translations.pl.ts too, which the zloty price line of the Polish hub (TY-FSR-PL-PRICE-ZL) edited on 2026-12-06; the page itself is edited again in the same round.
+  { path: '/pl/dla-tworcow-stron', lastmod: '2026-12-06' },
   // L13 (2026-10-21): new — the notice for a visitor of this website (legal L-2, G-3); a draft for the lawyer. The page prints «Page last updated <date>» with the same constant.
   // TYL fix-pass (2026-11-26, ad-law AL-1): the controller line names the NIP, not a VAT number; PRIVACY_LAST_UPDATED moved with it.
   { path: '/privacy', lastmod: PRIVACY_LAST_UPDATED },
