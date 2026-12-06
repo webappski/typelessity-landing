@@ -27,7 +27,7 @@ const PL_PAGE = 'pl/dla-tworcow-stron/index.html';
 const PL_ADDRESS = 'https://typelessity.com/pl/dla-tworcow-stron';
 const MAILTO = 'mailto:info@webappski.com?subject=Typelessity%20for%20a%20client%20site';
 const SIGNUP = 'https://webappski.com/en/portal/login?start=typelessity&utm_source=webdev&utm_medium=for-web-developers&utm_content=free-pilot';
-const K6 = 'Planned for January 2027: confirmation emails to your customer, and a WordPress plugin.';
+const K6 = 'Planned for January 2027 (a plan; dates can move): confirmation emails to your customer, and a WordPress plugin.';
 const K8 = 'When the request goes by email, it does not confirm the booking: your client receives a booking request and confirms it with the customer.';
 
 const source = (root: string, rel: string): string => {

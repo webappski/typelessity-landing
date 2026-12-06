@@ -86,7 +86,7 @@ export const WEB_DEVELOPERS = {
       FAQ_SLA,
       GDPR.limits.items[1],
       INSTALL.requirements.items[3],
-      'Planned for January 2027: confirmation emails to your customer, and a WordPress plugin.',
+      'Planned for January 2027 (a plan; dates can move): confirmation emails to your customer, and a WordPress plugin.',
     ],
   },
   remove: {

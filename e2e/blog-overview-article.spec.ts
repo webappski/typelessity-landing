@@ -165,7 +165,7 @@ test('no class of the claims dictionary, in the source and on the page', () => {
 });
 
 test('the planned plugin is let through as one whole sentence only: a claim that it works today is counted', () => {
-  const planned = 'Planned for January 2027: confirmation emails to your customer, and a WordPress plugin.';
+  const planned = 'Planned for January 2027 (a plan; dates can move): confirmation emails to your customer, and a WordPress plugin.';
   assert.deepEqual(countClaims(`${planned} ${planned}`), {});
   for (const claim of [`${planned} Typelessity works on WordPress today.`, planned.replace('plugin.', 'plugin that works today.'), 'A WordPress plugin is available.']) {
     assert.ok((countClaims(claim)['K6'] ?? 0) > 0, `K6 does not count «${claim}»`);

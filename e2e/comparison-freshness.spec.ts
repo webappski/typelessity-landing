@@ -55,9 +55,15 @@ test('each Polish pair and the Polish summary say one expiry day, thirty days af
   assert.deepEqual(bad, []);
 });
 
-test('the English summary keeps no expiry line of its own and its first «What changed» note is of the day of the check, without an expiry phrase', () => {
+// TYL-RED-FIX 2.2 (lawyer AL-2, 06.12): the English summary carries the expiry line as the Polish one and every pair do (it kept none before: the lawyer found the asymmetry). One line, the day of the pairs,
+// outside the «What changed» notes (the first note of the day of the check says no expiry day), and without the day the terms were read (that day stands in the method section).
+test('the English summary says one expiry day, thirty days after the check, in a line of its own text and not in a note, and its first «What changed» note is of the day of the check', () => {
   const body = matter(read(`${SUMMARY}.mdx`)).content;
-  assert.doesNotMatch(body, /out of date after/);
+  const days = [...body.matchAll(/out of date after (\d{4}-\d{2}-\d{2})/g)].map((m) => m[1]);
+  assert.deepEqual(days, [EXPIRY_EN], `the expiry of the English summary: ${days.join(', ') || '(none)'}, expected ${EXPIRY_EN} once`);
+  const line = body.split('\n').find((l) => l.includes('out of date after')) ?? '';
+  assert.ok(!line.startsWith('>'), 'the expiry line is part of a «What changed» note');
+  assert.ok(!line.includes('2026-11-26'), 'the expiry line holds the day of the check only: the day of the terms stands in the method section');
   const note = body.split('\n').find((l) => /^> \*\*Updated \d{4}-\d{2}-\d{2} — what changed:/.test(l));
   assert.ok(note?.startsWith(`> **Updated ${CHECK_DAY} — what changed:**`), `first note: ${note?.slice(0, 60)}`);
 });

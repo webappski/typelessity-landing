@@ -167,7 +167,7 @@ export const CLAIM_CLASSES: readonly ClaimClass[] = [
       // TYL pairs (2026-11-26), the meetergo Mira articles (both languages): the vendor's chat page says it has no WordPress plugin; its sentence is quoted between marks (vendorQuote: the exact words).
       vendorQuote('There is no separate WordPress plugin; the code works there the same way.'),
       // TYL-OVERVIEW-ARTICLE (05.12): the planned plugin, founder 02.12 and 03.12; only the whole sentence is cut, a claim that it works today is counted
-      /Planned for January 2027: confirmation emails to your customer, and a WordPress plugin\./gi,
+      /Planned for January 2027 \(a plan; dates can move\): confirmation emails to your customer, and a WordPress plugin\./gi,
     ],
     mutants: ['Works on any site', 'Works with any website', 'Paste it into WordPress', 'Wix and Squarespace', 'Works with Squarespace (https://support.squarespace.com/hc/articles/115012540827)', 'Działa ze Squarespace: https://example.com/squarespace',
       // the vendor's sentence plus a claim about our own widget (English marks and Polish marks); the same words with no marks; the sentence made longer
@@ -175,10 +175,10 @@ export const CLAIM_CLASSES: readonly ClaimClass[] = [
       'There is no separate WordPress plugin; the code works there the same way.', '"There is no separate WordPress plugin; the code works there the same way, and Typelessity too."',
       // TYL phase 3 pass 3 (code-review CR-4, 26.11): a Polish page declines the names («WordPressie», «z WordPressem», «na Wixie»); the pattern read the name with a boundary after it and let every declined form through
       'Typelessity działa na WordPressie', 'Nasz widżet wkleisz do WordPressa', 'Czat działa z WordPressem i Wixem', 'Widżet na Wixie', 'Typelessity działa na Squarespace\'ie',
-      'Planned for January 2027: confirmation emails to your customer, and a WordPress plugin. Typelessity works on WordPress today.',
-      'Planned for January 2027: confirmation emails to your customer, and a WordPress plugin that works today.',
+      'Planned for January 2027 (a plan; dates can move): confirmation emails to your customer, and a WordPress plugin. Typelessity works on WordPress today.',
+      'Planned for January 2027 (a plan; dates can move): confirmation emails to your customer, and a WordPress plugin that works today.',
       'A WordPress plugin is available.'],
-    legal: 'A standard web component you paste into your page; your site must use HTTPS. The comparison links the help page of a vendor: <a href="https://support.squarespace.com/hc/articles/115012540827">pomoc</a>; a vendor\'s sentence: "There is no separate WordPress plugin; the code works there the same way." and in Polish „There is no separate WordPress plugin; the code works there the same way.”. Planned for January 2027: confirmation emails to your customer, and a WordPress plugin.',
+    legal: 'A standard web component you paste into your page; your site must use HTTPS. The comparison links the help page of a vendor: <a href="https://support.squarespace.com/hc/articles/115012540827">pomoc</a>; a vendor\'s sentence: "There is no separate WordPress plugin; the code works there the same way." and in Polish „There is no separate WordPress plugin; the code works there the same way.”. Planned for January 2027 (a plan; dates can move): confirmation emails to your customer, and a WordPress plugin.',
   },
   {
     id: 'K7', name: 'webhook, integrations, unconditional booking-system checks',

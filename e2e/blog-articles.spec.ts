@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import matter from 'gray-matter';
 import { ANY_VENDOR, BASE_EN_ARTICLES, EN_ARTICLE_COUNT, EN_PAIRS, foreignVendors } from './comparison-pairs';
 import { PERCENT_FIGURE, withoutVendorPercents } from './claims-dictionary';
+import { blogSignupUrl } from '../src/app/pages/blog/blog-data';
 
 // L9 (2026-10-20, card «Таблица стражей», classes а–з): the ten articles and the /blog list as a reader and a crawler receive
 // them, read from the built bytes (`npm run build` first). LANDING_DIST points it at another copy of dist/typelessity-landing/browser
@@ -255,5 +256,56 @@ test('TYL-TBL-1 every table of an article stands in its own wrapper div.md-table
     if (wrapped !== n) bad.push(`${where}: ${n} tables, ${wrapped} of them in a wrapper`);
   }
   assert.ok(tables > 30, `a check that finds no tables proves nothing (found ${tables})`);
+  assert.deepEqual(bad, []);
+});
+
+// TYL-RED-FIX 2.1 (CRO A1, 06.12): a link inside an article body into the portal login carries the attribution of the blog's own sign-up links. The helper cannot be called from an .mdx,
+// so the link is a literal, and this guard reads the values from the code that builds the links of the blog (`blogSignupUrl`, src/app/pages/blog/blog-data.ts): the source and the medium are theirs,
+// `utm_content` is the construction of the link and must differ from the one of the block at the end of the article (`free-pilot`), so that the two clicks tell themselves apart in the portal's report.
+const PORTAL_LINK = /https?:\/\/webappski\.com\/[a-z]{2}\/portal\/login[^\s)"'<>]*/g;
+function portalLinkProblems(source: string, lang: 'en' | 'pl' = 'en'): string[] {
+  const expected = new URL(blogSignupUrl(lang, 'blog', 'free-pilot'));
+  const endBlock = expected.searchParams.get('utm_content');
+  const bad: string[] = [];
+  for (const raw of source.match(PORTAL_LINK) ?? []) {
+    const q = new URL(raw.replace(/&amp;/g, '&')).searchParams;
+    for (const key of ['utm_source', 'utm_medium', 'utm_content']) if (!q.get(key)) bad.push(`${raw}: no ${key}`);
+    for (const key of ['start', 'utm_source', 'utm_medium', 'utm_campaign']) if (q.get(key) !== expected.searchParams.get(key)) bad.push(`${raw}: ${key} is «${q.get(key)}», the sign-up links of the blog say «${expected.searchParams.get(key)}»`);
+    if (q.get('utm_content') === endBlock) bad.push(`${raw}: utm_content is the one of the block at the end of the article («${endBlock}»)`);
+  }
+  return bad;
+}
+function mdxFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? mdxFiles(join(dir, e.name)) : e.name.endsWith('.mdx') ? [join(dir, e.name)] : []));
+}
+
+test('L9(и) the checker of the portal links catches a bare link, a missing key, a foreign source or medium and the content of the end block, and lets the right link through', () => {
+  const ok = 'https://webappski.com/en/portal/login?start=typelessity&utm_source=typelessity.com&utm_medium=blog&utm_content=free-pilot-inline';
+  assert.deepEqual(portalLinkProblems(`[free account](${ok}).`), []);
+  for (const mutant of [
+    'https://webappski.com/en/portal/login?start=typelessity',
+    'https://webappski.com/en/portal/login?start=typelessity&utm_source=typelessity.com&utm_medium=blog',
+    'https://webappski.com/en/portal/login?start=typelessity&utm_medium=blog&utm_content=free-pilot-inline',
+    'https://webappski.com/en/portal/login?start=typelessity&utm_source=typelessity.com&utm_content=free-pilot-inline',
+    'https://webappski.com/en/portal/login?start=typelessity&utm_source=newsletter&utm_medium=blog&utm_content=free-pilot-inline',
+    'https://webappski.com/en/portal/login?start=typelessity&utm_source=typelessity.com&utm_medium=email&utm_content=free-pilot-inline',
+    'https://webappski.com/en/portal/login?start=typelessity&utm_source=typelessity.com&utm_medium=blog&utm_content=free-pilot',
+    'https://webappski.com/en/portal/login?utm_source=typelessity.com&utm_medium=blog&utm_content=free-pilot-inline',
+  ]) assert.ok(portalLinkProblems(`[free account](${mutant}).`).length > 0, `the guard does not catch ${mutant}`);
+  // a Polish article has the Polish path of the blog: utm_campaign=pl, as the block at its end
+  assert.ok(portalLinkProblems(`[konto](${ok})`, 'pl').length > 0, 'a Polish article with a link without utm_campaign=pl');
+  assert.deepEqual(portalLinkProblems(`[konto](${ok}&utm_campaign=pl)`, 'pl'), []);
+});
+
+test('L9(и) every link into the portal login in an article (.mdx, English and Polish) carries utm_source, utm_medium and utm_content, as the sign-up links of the blog do', () => {
+  const files = mdxFiles(BLOG_DIR);
+  const bad: string[] = [];
+  let links = 0;
+  for (const f of files) {
+    const source = readFileSync(f, 'utf8');
+    links += (source.match(PORTAL_LINK) ?? []).length;
+    for (const problem of portalLinkProblems(source, f.includes(`${join('blog', 'pl')}/`) ? 'pl' : 'en')) bad.push(`${f.slice(BLOG_DIR.length + 1)}: ${problem}`);
+  }
+  assert.ok(files.length >= EN_ARTICLE_COUNT && links >= 1, `a check that finds no link proves nothing (${files.length} files, ${links} links)`);
   assert.deepEqual(bad, []);
 });

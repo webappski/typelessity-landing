@@ -94,7 +94,7 @@ A second customer, on a computer (4 December 2026), started with the same reques
 
 Yes: before anything is sent she gets one card with every detail, and she can still correct a detail in words.
 
-The card, "Review your booking", showed 8 of 8 required details. She said: "Actually, the car is a 2019 Toyota Yaris." The chat replied "✓ Vehicle year: 2019, Vehicle model: Yaris." Only those two lines changed; the day, the mechanic and the time stayed.
+The card, "Review your booking", showed 8 of 8 required details. She said: "Actually, the car is a 2019 Toyota Yaris." The chat replied "✓ Vehicle year: 2019, Vehicle model: Yaris." Only those two details changed; the day, the mechanic and the time stayed.
 
 The confirm button waits for the required details and for the chat's answer to her last message. Then there are two outcomes:
 
@@ -125,7 +125,7 @@ Into your own booking system if it has an API, or to your email.
 
 ## How do you set it up and install it?
 
-You set it up in a free account in the Webappski portal, along one of three roads, and then paste two lines of code into your site.
+You set it up in a free account in the Webappski portal, along one of three roads, and then, once your config is published, paste two lines of code into your site.
 
 1. **Start from your website** (marked Recommended). In the portal's words: "Send us your address and we draft your setup from your public pages." You check it, and nothing goes live until you press Publish.
 2. **I have API documentation.** You copy our ready message into ChatGPT or Claude with your system's documentation and paste the reply back; the portal checks it.
@@ -135,9 +135,9 @@ You decide the language, brand color, greeting, button text, where bookings go (
 
 Before you publish, "Try it as a customer" runs the real chat: "Practice only: bookings made here go nowhere and don't count towards your monthly limit."
 
-To install, paste the two lines yourself, or choose "Someone else will" to get a ready message with the code for your web person. The code holds no API key; the widget finds your setup by your site's address, which must use HTTPS. "Check installation" then confirms "you're live." Later edits reach customers only when you publish changes.
+To install, paste the two lines of code yourself once your config is published, or choose "Someone else will" to get a ready message with the code for your web person. The code holds no API key; the widget finds your setup by your site's address, which must use HTTPS. "Check installation" then confirms "you're live." Later edits reach customers only when you publish changes.
 
-Your account lists the latest submissions (Booking, Request, Not delivered); the Delivery log shows "what we sent and what your system replied, word for word". The monthly counter starts again on the 1st, and practice runs do not count. At the limit, in the portal's words, "new customers now leave their contact, and you get them as requests by email"; for that your account needs a confirmed email address, or your setup an email address for requests. Against abuse, a conversation takes up to 30 messages per minute, and on the Free Pilot the chat starts up to 20 new conversations in 24 hours.
+Your account lists the latest submissions (Booking, Request, Not delivered); the Delivery log shows "what we sent and what your system replied, word for word". The monthly counter starts again on the 1st, and practice runs do not count. At the limit, in the portal's words, "new customers now leave their contact, and you get them as requests by email"; for that your account needs a confirmed email address, or your setup an email address for requests. Against abuse, a conversation takes up to 30 messages per minute, a conversation holds up to 30 messages and 30 voice recordings in 24 hours, and on the Free Pilot the chat starts up to 20 new conversations in 24 hours.
 
 ## Who is it for, what does it cost, what is planned?
 
@@ -153,7 +153,6 @@ Prices as read on the [pricing page](/pricing) on 5 December 2026:
       <th>Plan</th>
       <th>Price a month</th>
       <th>Booking requests a month</th>
-      <th>Sites</th>
     </tr>
   </thead>
   <tbody>
@@ -161,34 +160,30 @@ Prices as read on the [pricing page](/pricing) on 5 December 2026:
       <td>Free Pilot</td>
       <td>€0, no time limit</td>
       <td>up to 50</td>
-      <td>1</td>
     </tr>
     <tr>
       <td>Starter</td>
       <td>€149</td>
       <td>up to 500</td>
-      <td>up to 5</td>
     </tr>
     <tr>
       <td>Pro</td>
       <td>€369</td>
       <td>up to 2,000</td>
-      <td>up to 10</td>
     </tr>
     <tr>
       <td>Enterprise</td>
       <td>€1,099</td>
       <td>up to 6,000</td>
-      <td>unlimited sites</td>
     </tr>
   </tbody>
 </table>
 
 Every plan starts with the Free Pilot and has support by email; paid plans are invoiced.
 
-Planned for January 2027: confirmation emails to your customer, and a WordPress plugin.
+Planned for January 2027 (a plan; dates can move): confirmation emails to your customer, and a WordPress plugin.
 
-Try the chat as a customer on our [demo](/demo), or start the Free Pilot from a [free Webappski account](https://webappski.com/en/portal/login?start=typelessity).
+Try the chat as a customer on our [demo](/demo), or start the Free Pilot from a [free Webappski account](https://webappski.com/en/portal/login?start=typelessity&utm_source=typelessity.com&utm_medium=blog&utm_content=free-pilot-inline).
 
 ## What does it not do?
 
@@ -202,7 +197,7 @@ It takes no payments, keeps no calendar of its own and does not re-check a time 
 - No address suggestions or map.
 - Of the five messages in setup, the window shows only your greeting and button text.
 - No export of submissions, and no conversation text in the portal.
-- When a conversation expires, the input stops without a message.
+- When a conversation passes its limit or expires, the input stops without a message.
 - Connection errors are in English only, and new replies are not announced to screen readers.
 
 ## FAQ
@@ -220,7 +215,7 @@ One language that you choose in setup: today English, German, Polish or Russian.
 The Free Pilot costs €0, up to 50 booking requests a month on 1 site, with no time limit. Paid plans are Starter €149, Pro €369 and Enterprise €1,099 a month, invoiced.
 
 **Do I need a developer to install it?**
-No, if you can paste two lines of HTML into your site, which must use HTTPS. Otherwise the portal gives you a ready message with the code for whoever runs your site.
+No, if you can publish your config in the portal and then paste two lines of HTML into your site, which must use HTTPS. Otherwise the portal gives you a ready message with the code for whoever runs your site.
 
 **What happens when the monthly limit is reached?**
 New customers leave their contact, and you get them as requests by email instead of in your system, if your account has a confirmed email address or your setup names one for requests. The count starts again on the 1st of the month.
