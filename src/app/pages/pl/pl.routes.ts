@@ -14,6 +14,7 @@ const PL_WEB_DEVELOPERS: WebDevelopersPage = {
   path: '/pl/dla-tworcow-stron',
   signupUrl: `${WEB_DEVELOPERS_SIGNUP_URL}&utm_campaign=pl`,
   ctaNoteKey: 'blog.cta.note',
+  zlotyKey: 'hub.pricing.pln',
 };
 
 /**

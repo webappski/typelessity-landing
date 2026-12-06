@@ -14,6 +14,8 @@ export interface WebDevelopersPage {
   readonly signupUrl: string;
   /** The note under the sign-up button: it says that the portal is in English on a page that is not. */
   readonly ctaNoteKey: 'nav.getStartedNote' | 'blog.cta.note';
+  /** The Polish page prints the three paid prices in złoty under the cards: the key of the line (the same as on the hub /pl); the English page has none. */
+  readonly zlotyKey?: 'hub.pricing.pln';
 }
 
 export const WEB_DEVELOPERS_SIGNUP_URL = pilotSignupUrl('for-web-developers', 'free-pilot', 'webdev');

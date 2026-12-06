@@ -7,15 +7,12 @@ import { JsonLdService } from '../../core/seo/json-ld.service';
 import { blogLd } from '../../core/seo/schemas';
 import { LANDING_LANGUAGES } from '../../core/languages/landing-languages';
 import { blogPaths } from '../../lib/lang';
+import { zlotySlots } from '../../lib/zloty';
 import { HOME, PILOT_REQUESTS } from '../home/home.content';
 import { BLOG_DATA, blogSignupUrl } from './blog-data';
 
 /** A price the Polish way (CLDR `pl`: the number, then «€»; «,» is the decimal mark, no group separator under 10 000): «149 €», «1099 €». The English «€1,099» reads as one euro and nine cents. */
 const EURO_PL = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
-/** The złoty the Polish way: «671 zł» (CLDR `pl`: the number, a no-break space, «zł»; no group separator under 10 000). */
-const PLN_PL = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN', minimumFractionDigits: 0, maximumFractionDigits: 0 });
-/** Founder 2026-12-06 («по 4.5, наверное. Посчитай, сколько это будет в польских злотых, округли, и вот оно и будет сумма»; «мы не выставляем фактуры в евро для ПОЛЯКОВ … просто напиши для них сумму в польских злотых»): the złoty sum of a tier = the euro price × 4,5, rounded. The page prints the sums only: no rate, no date, no «ok.», nothing about the invoice. Changed only by the founder's word. */
-const PLN_PER_EUR = 4.5;
 
 /**
  * The Polish hub `/pl` (TY-PL-SECTION): the meaning of the home page in Polish (what it is, three steps, the four prices, the next step) and, below, the Polish articles.
@@ -104,8 +101,6 @@ export class PlHubComponent implements OnInit, OnDestroy {
   // string (the cards hold whole euros; the same step as `priceDigits` in schemas.ts and PILOT_REQUESTS), so no number is written in the Polish map (owner §2) and the English string is not printed as it is.
   private readonly tiers = HOME.pricing.tiers;
   private readonly euro = (price: string): string => EURO_PL.format(Number(price.replace(/\D/g, '')));
-  /** The same whole euros in złoty at the fixed rate, rounded to a whole złoty, half up (`Math.round`): 149 → 671, 369 → 1661, 1099 → 4946 (each exactly on a half). */
-  private readonly zloty = (price: string): string => PLN_PL.format(Math.round(Number(price.replace(/\D/g, '')) * PLN_PER_EUR));
   protected readonly who = this.t.format('hub.who', { languages: LANDING_LANGUAGES.length });
   protected readonly pricing = this.t.format('hub.pricing', {
     free: this.euro(this.tiers[0].price),
@@ -115,11 +110,7 @@ export class PlHubComponent implements OnInit, OnDestroy {
     enterprise: this.euro(this.tiers[3].price),
   });
   /** TY-FSR-PL-PRICE-ZL: the three paid prices again in złoty, printed in the paragraph of the euro prices. */
-  protected readonly pricingPln = this.t.format('hub.pricing.pln', {
-    starter: this.zloty(this.tiers[1].price),
-    pro: this.zloty(this.tiers[2].price),
-    enterprise: this.zloty(this.tiers[3].price),
-  });
+  protected readonly pricingPln = this.t.format('hub.pricing.pln', zlotySlots(this.tiers));
   /** A sentence with a link in it: the text before and after the slot. */
   protected readonly moreParts = this.t.t('hub.pricing.more').split('{pricingLink}');
 

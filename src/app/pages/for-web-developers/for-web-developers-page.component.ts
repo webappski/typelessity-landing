@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/cor
 import { RouterLink } from '@angular/router';
 import { TranslationService } from '../../i18n/translation.service';
 import { SeoService } from '../../core/seo/seo.service';
+import { zlotySlots } from '../../lib/zloty';
+import { HOME } from '../home/home.content';
 import { WEB_DEVELOPERS_PAGE } from './for-web-developers.page';
 
 @Component({
@@ -31,6 +33,9 @@ import { WEB_DEVELOPERS_PAGE } from './for-web-developers.page';
           </article>
         }
       </div>
+      @if (zlotyLine) {
+        <p class="gdpr-note" data-zloty>{{ zlotyLine }}</p>
+      }
       @for (line of c.price.counts; track line.strong) {
         <p class="gdpr-note"><strong>{{ line.strong }}</strong> {{ line.text }}</p>
       }
@@ -111,6 +116,8 @@ export class ForWebDevelopersPageComponent implements OnInit {
   protected readonly page = inject(WEB_DEVELOPERS_PAGE);
   protected readonly c = this.page.content;
   protected readonly signupUrl = this.page.signupUrl;
+  /** Z1 (founder 2026-12-06, «для ПОЛЯКОВ … просто напиши для них сумму в польских злотых»): the line of the hub /pl, the same key and the same calculation (lib/zloty.ts), under the prices of the Polish page. */
+  protected readonly zlotyLine = this.page.zlotyKey ? this.t.format(this.page.zlotyKey, zlotySlots(HOME.pricing.tiers)) : '';
   /** «/ month» is drawn for the paid tiers only, as on /pricing */
   protected readonly hasPeriod = (tier: object): tier is { period: string } => 'period' in tier;
 

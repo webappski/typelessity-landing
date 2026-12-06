@@ -287,3 +287,96 @@ test('Q1 (C2) the Polish page: its own head, the same facts as the English one, 
   const button = 'portal.typelessityOwner.site.disconnect'.split('.').reduce((o: any, k) => o?.[k], pl) ?? pl['portal.typelessityOwner.site.disconnect'];
   assert.ok(button && words.includes(button), `the page names the button «${button}» of the Polish portal`);
 });
+
+// Z1 (TY-FSR-PL-PRICE-ZL, the page for web developers; founder 2026-12-06, «по 4.5 … округли, и вот оно и будет сумма»; «мы не выставляем фактуры в евро для ПОЛЯКОВ … просто напиши для них сумму в польских злотых»):
+// under the four cards the Polish page prints the three paid prices in złoty, the line of the hub /pl (the same key, the same calculation in src/app/lib/zloty.ts): the euro price × 4,5, rounded half up, «netto» after
+// each, nothing else (no rate, no date, no «ok.», nothing about the invoice). The rate and the sums are the DECISION typed here, not read back from the code: a changed rate or rounding is red, and so is a sum that stays old.
+const ZL_RATE = 4.5;
+const zlOf = (euroPrice: number): number => Math.round(euroPrice * ZL_RATE);
+const ZL_DECIDED: ReadonlyArray<readonly [string, number]> = [['Starter', 671], ['Pro', 1661], ['Enterprise', 4946]];
+/** A sum in złoty in plain text: not preceded by a digit, «,» or «.»; «zł» not the beginning of a longer word. */
+const ZL_SUM = /(?<![\d,.])(\d+(?: \d{3})*) zł(?!\p{L})/gu;
+
+/** What the Polish page must say about the sums; `[]` = it holds. `bodyHtml` is the `<main>` of the page. */
+function zlotyLineProblems(bodyHtml: string): string[] {
+  const out: string[] = [];
+  const lines = [...bodyHtml.matchAll(/<p\b[^>]*\bdata-zloty\b[^>]*>([\s\S]*?)<\/p>/g)];
+  if (lines.length !== 1) return [`the page has ${lines.length} lines of the sums in złoty, one is the decision`];
+  const line = plain(lines[0]![1]!);
+  const found = [...line.matchAll(ZL_SUM)].map((m) => Number(m[1]!.replace(/ /g, '')));
+  if (found.join() !== ZL_DECIDED.map(([, sum]) => sum).join()) out.push(`the sums in the line are [${found.join(', ')}], the decided ones are [${ZL_DECIDED.map(([, sum]) => sum).join(', ')}]`);
+  for (const [name, sum] of ZL_DECIDED) if (!new RegExp(`(?<![\\w])${name} ${sum} zł netto(?!\\p{L})`, 'u').test(line)) out.push(`«${name} ${sum} zł netto» is not in the line`);
+  if ((line.match(/\bnetto\b/g) ?? []).length !== ZL_DECIDED.length) out.push('«netto» stands after each of the three sums, once');
+  if (/\bok\.\s*\d/.test(line)) out.push('a sum is written as an estimate («ok. N zł»)');
+  if (/\bkurs/i.test(line)) out.push('the line names a rate («kurs»)');
+  if (/faktur/i.test(line)) out.push('the line says something about the invoice');
+  if (/\d{1,2}[.\/]\d{1,2}[.\/]20\d\d|\b20\d\d-\d\d-\d\d\b/.test(line)) out.push('the line prints a date next to the sums');
+  // the line stands right under the four cards: after the last card, before the next heading, and no other paragraph between the cards and it
+  const at = lines[0]!.index!;
+  const lastCard = bodyHtml.lastIndexOf('</article>', at);
+  if (lastCard < 0 || /<(?:p|h2)\b/.test(bodyHtml.slice(lastCard, at))) out.push('the line is not the first thing right under the four cards');
+  // nothing else on the page carries a sum in złoty
+  const all = [...plain(bodyHtml).matchAll(ZL_SUM)].length;
+  if (all !== ZL_DECIDED.length) out.push(`the page has ${all} sums in złoty, the line has ${ZL_DECIDED.length} (no other place)`);
+  return out;
+}
+
+/** What a source file of the page must not hold: the rate or a sum in złoty written out (the line is calculated in src/app/lib/zloty.ts from the euro price of the card). */
+const zlotyLiteralsIn = (src: string): string[] => [...src.matchAll(/\d[\d\u00a0 ]*\s?zł(?!\p{L})|\b4[.,]5\b|PLN_PER_EUR\s*=/gu)].map((m) => m[0]);
+
+const srcFiles = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? srcFiles(join(dir, e.name)) : /\.ts$/.test(e.name) && !/\.(spec|generated)\.ts$|\.generated\.ts$/.test(e.name) ? [join(dir, e.name)] : []));
+
+test('Z1 the Polish page prints the three paid prices in złoty under the cards (the euro price × 4,5, half up, «netto»), the same line as /pl from one function; no English page prints a sum in złoty', () => {
+  const tiers = HOME.pricing.tiers;
+  const euroOf = (i: number) => Number(tiers[i]!.price.replace(/\D/g, ''));
+  assert.deepEqual([1, 2, 3].map((i) => tiers[i]!.name), ZL_DECIDED.map(([name]) => name), 'the names of the three paid tiers');
+  assert.deepEqual([1, 2, 3].map((i) => zlOf(euroOf(i))), ZL_DECIDED.map(([, sum]) => sum), 'the decision: 149, 369 and 1099 € × 4,5, each exactly on a half, rounded up');
+  const body = mainHtml(PL_PAGE);
+  assert.deepEqual(zlotyLineProblems(body), [], 'the line of the sums under the cards');
+  // the Polish way: «671 zł» with a no-break space reaches the page as itself
+  assert.match(body, /Starter 671(?:&nbsp;|\u00a0)zł netto, Pro 1661(?:&nbsp;|\u00a0)zł netto, Enterprise 4946(?:&nbsp;|\u00a0)zł netto\./);
+  // the English page and the pages around it print no sum in złoty
+  assert.deepEqual([...plain(main()).matchAll(ZL_SUM)], [], 'the English page for web developers has no sum in złoty');
+  assert.doesNotMatch(main(), /zł\b/, 'no «zł» in the English page at all');
+
+  // one function, one rate: the sums are calculated in src/app/lib/zloty.ts and the two Polish pages use it; no source file of the page and no other file holds the rate or a sum
+  const root = join(process.cwd(), 'src', 'app');
+  const withRate = srcFiles(root).filter((f) => /PLN_PER_EUR\s*=/.test(readFileSync(f, 'utf8'))).map((f) => f.slice(root.length + 1));
+  assert.deepEqual(withRate, ['lib/zloty.ts'], 'the rate is written once');
+  for (const f of ['pages/blog/pl-hub.component.ts', 'pages/for-web-developers/for-web-developers-page.component.ts']) assert.match(readFileSync(join(root, f), 'utf8'), /from '\.\.\/\.\.\/lib\/zloty'/, `${f} takes the sums from lib/zloty.ts`);
+  const literal: string[] = [];
+  for (const file of readdirSync(PAGE_DIR).filter((f) => /\.(ts|html)$/.test(f))) {
+    const hits = zlotyLiteralsIn(readFileSync(join(PAGE_DIR, file), 'utf8'));
+    if (hits.length) literal.push(`${file}: ${hits.join(' | ')}`);
+  }
+  assert.deepEqual(literal, [], 'no sum in złoty and no rate written out in the files of the page');
+
+  // self-check: the guard is red on every way the line can be wrong, green on the real one (a check of nothing proves nothing)
+  const mutants: Array<[string, (h: string) => string]> = [
+    ['floor: 670 / 1660 / 4945', (h) => h.replace('Starter 671', 'Starter 670').replace('Pro 1661', 'Pro 1660').replace('Enterprise 4946', 'Enterprise 4945')],
+    ['half to even: 670 and 1660', (h) => h.replace('Starter 671', 'Starter 670').replace('Pro 1661', 'Pro 1660')],
+    ['the sums of the rate 4,40', (h) => h.replace('Starter 671', 'Starter 656').replace('Pro 1661', 'Pro 1624').replace('Enterprise 4946', 'Enterprise 4836')],
+    ['the sums of the euro price of the old Starter (no rate at all: 149, 369, 1099)', (h) => h.replace('Starter 671', 'Starter 149').replace('Pro 1661', 'Pro 369').replace('Enterprise 4946', 'Enterprise 1099')],
+    ['no «netto» after the first sum', (h) => h.replace('Starter 671&nbsp;zł netto', 'Starter 671&nbsp;zł')],
+    ['«brutto» after the last sum', (h) => h.replace('Enterprise 4946&nbsp;zł netto', 'Enterprise 4946&nbsp;zł brutto')],
+    ['«ok.» before the middle sum', (h) => h.replace('Pro 1661', 'Pro ok. 1661')],
+    ['a rate is named', (h) => h.replace('W&nbsp;złotych:', 'Po kursie 4,50 zł za euro:')],
+    ['a date is printed', (h) => h.replace('W&nbsp;złotych:', 'W złotych (stan na 04.12.2026):')],
+    ['the invoice in euro is announced', (h) => h.replace('W&nbsp;złotych:', 'Faktury wystawiamy w euro. W złotych:')],
+    ['a fourth sum, after Free Pilot', (h) => h.replace('W&nbsp;złotych:', 'W złotych: Free Pilot 0 zł,')],
+    ['the line is gone', (h) => h.replace(/<p\b[^>]*\bdata-zloty\b[^>]*>[\s\S]*?<\/p>/, '')],
+    ['the line is moved below the counts, away from the cards', (h) => { const m = /<p\b[^>]*\bdata-zloty\b[^>]*>[\s\S]*?<\/p>/.exec(h)![0]; return h.replace(m, '').replace(/(<p\b[^>]*class="gdpr-note"[^>]*><strong)/, `${m}$1`).replace(/(<\/article><!---->\s*<\/div>)/, '$1<p class="gdpr-note">Najpierw inny akapit.</p>'); }],
+    ['two lines of the sums', (h) => { const m = /<p\b[^>]*\bdata-zloty\b[^>]*>[\s\S]*?<\/p>/.exec(h)![0]; return h.replace(m, m + m); }],
+  ];
+  for (const [name, mutate] of mutants) {
+    const mutated = mutate(body);
+    assert.notEqual(mutated, body, `the mutant «${name}» changes nothing: its anchor is not on the page`);
+    assert.notDeepEqual(zlotyLineProblems(mutated), [], `the mutant «${name}» stays green`);
+  }
+  // the pattern of a sum and the literal check read the forms of the class and refuse what is no sum
+  assert.deepEqual([...'Starter 671 zł netto; Enterprise 4 946 zł netto.'.matchAll(ZL_SUM)].map((m) => m[1]), ['671', '4 946']);
+  assert.deepEqual([...'po kursie 4,50 zł za euro; to złożone; 5 złotych; 12.5 zł'.matchAll(ZL_SUM)], [], 'a rate, a longer word and a decimal are no sum');
+  for (const mutant of ["price: '671 zł'", 'const PLN_PER_EUR = 4.5;', 'rate: 4,5', "sub: 'od 1\u00a0661\u00a0zł'"]) assert.notDeepEqual(zlotyLiteralsIn(mutant), [], `the literal check does not catch «${mutant}»`);
+  assert.deepEqual(zlotyLiteralsIn("import { zlotySlots } from '../../lib/zloty'; // Z1\nprotected readonly zlotyLine = this.t.format(key, zlotySlots(HOME.pricing.tiers));"), [], 'the legal use of the function is no literal');
+});
