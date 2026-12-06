@@ -34,7 +34,7 @@ export const PL: TranslationMap = {
   "cat.Comparison": "Porównanie",
   "cat.Engineering": "Inżynieria",
   "cat.Business": "Biznes",
-  "cat.AEO": "Widoczność w AI",
+  "cat.AI visibility": "Widoczność w AI",
   "cat.Compliance": "Prawo i ochrona danych",
   "cat.Product": "Produkt",
   "cat.Founder": "Od założyciela",

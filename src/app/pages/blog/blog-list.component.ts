@@ -127,7 +127,7 @@ export class BlogListComponent implements OnInit, OnDestroy {
       map.get(key)!.push(p);
     }
     // Stable, hand-tuned order — most-cited categories first
-    const order = ['Comparison', 'Engineering', 'Compliance', 'Product', 'Business', 'AEO', 'Founder'];
+    const order = ['Comparison', 'Engineering', 'Compliance', 'Product', 'Business', 'AI visibility', 'Founder'];
     return [...map.entries()]
       .sort((a, b) => {
         const ai = order.indexOf(a[0]);

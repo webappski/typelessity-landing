@@ -123,7 +123,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "description": "JSON-LD, llms.txt and the /for-ai-agents page: what each one says about Typelessity, what it is for, and what no AI engine has promised us.",
     "publishedAt": "2026-05-21",
     "updatedAt": "2026-10-21",
-    "category": "AEO"
+    "category": "AI visibility"
   },
   {
     "slug": "whisper-vs-webspeech",
