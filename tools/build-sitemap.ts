@@ -64,7 +64,7 @@ const STATIC_PATHS: Url[] = [
   // TY-INSTALL (2026-10-27): the line under «Get it free» in the closing strip.
   { path: '/gdpr', lastmod: '2026-10-27' },
   // TY-FSR-WEBDEV-PAGE (2026-12-05): new — the page for people who build websites for businesses that take bookings.
-  { path: '/for-web-developers', lastmod: '2026-12-05' },
+  { path: '/for-web-developers', lastmod: '2026-12-06' },
   // TY-FSR-WEBDEV-PAGE (2026-12-05): new — the Polish page of /for-web-developers.
   // TYL-RED-FIX (2026-12-06): D7 dates this page by src/app/pages/pl and translations.pl.ts too, which the zloty price line of the Polish hub (TY-FSR-PL-PRICE-ZL) edited on 2026-12-06; the page itself is edited again in the same round.
   { path: '/pl/dla-tworcow-stron', lastmod: '2026-12-06' },

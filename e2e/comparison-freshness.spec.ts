@@ -23,15 +23,40 @@ const EN_FILES = EN_PAIRS.map((p) => `${p.slug}.mdx`);
 const PL_FILES = PL_PAIRS.map((p) => `pl/${p.slug}.mdx`);
 const ALL_FILES = [...EN_FILES, ...PL_FILES, `${SUMMARY}.mdx`, `pl/${SUMMARY}.mdx`];
 
+// TYL-RED-FIX 2.8 (06.12): a text correction after the day of the check moves `updatedAt` to the day of the correction (the guard L9(з) of blog-articles.spec.ts holds `updatedAt` not before the last
+// commit of the file), so the rule of these sixteen files is «not older than the day of the check», not «equal to it»; what stays is that the newest «What changed» note of an English file is of its
+// `updatedAt` and that the note of the day of the check is still there as history. FLAGGED FOR VETO: the equality `updatedAt === CHECK_DAY` of 05.12 is relaxed here, on the word of the coordinator.
+/** What the date rule says of one file: `updatedAt` as the front matter has it, the days of the «What changed» notes newest first (empty for a file with no notes); `[]` = it holds. */
+function dateProblems(updatedAt: string, notes: readonly string[]): string[] {
+  const out: string[] = [];
+  if (!(updatedAt >= CHECK_DAY)) out.push(`updatedAt ${updatedAt} is older than the day of the check ${CHECK_DAY}`);
+  if (notes.length > 0 && notes[0] !== updatedAt) out.push(`the first «What changed» note is of ${notes[0]}, updatedAt is ${updatedAt}`);
+  if (notes.length > 0 && !notes.includes(CHECK_DAY)) out.push(`no note of the day of the check ${CHECK_DAY} (the history of the recheck is gone)`);
+  return out;
+}
+const noteDays = (body: string): string[] => [...body.matchAll(/^> \*\*Updated (\d{4}-\d{2}-\d{2}) — what changed:/gm)].map((m) => m[1]!);
+
 test('the set is the sixteen files of the recheck: seven pairs in each language and the summary in each', () => {
   assert.equal(EN_FILES.length, 7);
   assert.equal(PL_FILES.length, 7);
   assert.equal(ALL_FILES.length, 16);
 });
 
-test('each of the sixteen files carries the day of the check as updatedAt', () => {
-  const bad = ALL_FILES.filter((f) => String(matter(read(f)).data['updatedAt']) !== CHECK_DAY).map((f) => `${f}: ${matter(read(f)).data['updatedAt']}`);
+test('each of the sixteen files carries a day of change that is not older than the day of the check as updatedAt', () => {
+  const bad = ALL_FILES.filter((f) => !(String(matter(read(f)).data['updatedAt']) >= CHECK_DAY)).map((f) => `${f}: ${matter(read(f)).data['updatedAt']}`);
   assert.deepEqual(bad, []);
+});
+
+test('the date rule is red on a file older than the check, on a first note that is not of updatedAt and on a lost note of the check, and green on the files as they are', () => {
+  for (const [name, updatedAt, notes] of [
+    ['updatedAt a day before the check', '2026-12-04', ['2026-12-04', '2026-11-27']],
+    ['a correction after the check with no note of its day', '2026-12-06', ['2026-12-05', '2026-11-27']],
+    ['a note of a day the file does not carry as updatedAt', '2026-12-05', ['2026-12-06', '2026-12-05']],
+    ['the note of the day of the check removed', '2026-12-06', ['2026-12-06', '2026-11-27']],
+  ] as const) assert.notDeepEqual(dateProblems(updatedAt, notes), [], `the date rule stays green on: ${name}`);
+  assert.deepEqual(dateProblems('2026-12-05', ['2026-12-05', '2026-11-27']), [], 'a file of the day of the check');
+  assert.deepEqual(dateProblems('2026-12-06', ['2026-12-06', '2026-12-05', '2026-11-27']), [], 'a file corrected after the check');
+  assert.deepEqual(dateProblems('2026-12-05', []), [], 'a Polish file has no notes');
 });
 
 test('each English pair says one expiry day, thirty days after the check, and its newest «What changed» note is of the day of the check', () => {
@@ -40,8 +65,9 @@ test('each English pair says one expiry day, thirty days after the check, and it
     const body = matter(read(f)).content;
     const days = [...body.matchAll(/out of date after (\d{4}-\d{2}-\d{2})/g)].map((m) => m[1]);
     if (days.length !== 1 || days[0] !== EXPIRY_EN) bad.push(`${f}: expiry ${days.join(', ') || '(none)'}, expected ${EXPIRY_EN} once`);
-    const newest = [...body.matchAll(/^> \*\*Updated (\d{4}-\d{2}-\d{2}) — what changed:/gm)].map((m) => m[1])[0];
-    if (newest !== CHECK_DAY) bad.push(`${f}: first «Updated» note ${newest ?? '(none)'}, expected ${CHECK_DAY}`);
+    const notes = noteDays(body);
+    if (notes.length === 0) bad.push(`${f}: no «Updated» note`);
+    bad.push(...dateProblems(String(matter(read(f)).data['updatedAt']), notes).map((x) => `${f}: ${x}`));
   }
   assert.deepEqual(bad, []);
 });
@@ -64,8 +90,9 @@ test('the English summary says one expiry day, thirty days after the check, in a
   const line = body.split('\n').find((l) => l.includes('out of date after')) ?? '';
   assert.ok(!line.startsWith('>'), 'the expiry line is part of a «What changed» note');
   assert.ok(!line.includes('2026-11-26'), 'the expiry line holds the day of the check only: the day of the terms stands in the method section');
-  const note = body.split('\n').find((l) => /^> \*\*Updated \d{4}-\d{2}-\d{2} — what changed:/.test(l));
-  assert.ok(note?.startsWith(`> **Updated ${CHECK_DAY} — what changed:**`), `first note: ${note?.slice(0, 60)}`);
+  const notes = noteDays(body);
+  assert.ok(notes.length > 0, 'the English summary has «What changed» notes');
+  assert.deepEqual(dateProblems(String(matter(read(`${SUMMARY}.mdx`)).data['updatedAt']), notes), [], 'the date rule for the English summary');
 });
 
 // Q-1 of the card: the pages of Jotform AI Agents and SimplyBook.me are not read again, so the one thing the summary says about them (their terms

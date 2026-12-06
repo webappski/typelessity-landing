@@ -66,7 +66,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "SiteSpeakAI or Typelessity: answers or booking requests?",
     "description": "Typelessity and SiteSpeakAI compared on purpose, how a booking ends, voice, data processing and price units, from SiteSpeakAI pages checked 2026-12-05.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-05",
+    "updatedAt": "2026-12-06",
     "category": "Comparison"
   },
   {
@@ -98,7 +98,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "Best AI booking widgets to embed in 2026",
     "description": "Nine AI booking tools, seven compared from their own public pages: which can sit on your site, take text and voice and send the request to your own system.",
     "publishedAt": "2026-05-21",
-    "updatedAt": "2026-12-05",
+    "updatedAt": "2026-12-06",
     "category": "Comparison"
   },
   {
