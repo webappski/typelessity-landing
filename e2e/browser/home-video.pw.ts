@@ -504,7 +504,31 @@ test('video S13c (control, 1440x900): when the hero grows over the block the obs
   expect((await shiftsInVideo(page)).length, 'the observer sees the block move when the hero above it grows by 40 px').toBeGreaterThan(0);
 });
 
-test('video S10: after another page and back, the still is there again and nothing is asked of YouTube', async ({ page }) => {
+/** The attributes of the image of a still in the HTML a server makes, by name. */
+const attrOfTag = (tag: string, name: string): string | undefined => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
+
+/**
+ * TYL-RED-FIX 2.9: the image of the still of a facade that the browser made (a step from another page) has the same `src`, `srcset` and `sizes` as the one of the prerendered page, the picture
+ * is decoded, and the still is asked for exactly once after the step. The values are read from the HTML the server sends for `/`, so a directive that writes nothing (no still at all) or
+ * another value than the server's is red.
+ */
+async function stillMadeInTheBrowserIsComplete(page: Page): Promise<void> {
+  const served = await (await page.request.get('/')).text();
+  const tag = /<img\b[^>]*\bvideo-facade-poster\b[^>]*>/.exec(served)?.[0];
+  expect(tag, 'the prerendered page has the image of the still').toBeTruthy();
+  const want = { src: attrOfTag(tag!, 'src'), srcset: attrOfTag(tag!, 'srcset'), sizes: attrOfTag(tag!, 'sizes') };
+  expect(want.src && want.srcset && want.sizes, 'the server writes the three attributes').toBeTruthy();
+  const img = page.locator('#video img.video-facade-poster');
+  await expect(img).toHaveCount(1);
+  await expect(img).toHaveAttribute('src', want.src!);
+  await expect(img).toHaveAttribute('srcset', want.srcset!);
+  await expect(img).toHaveAttribute('sizes', want.sizes!);
+  await posterLoaded(page);
+  expect(await img.evaluate((i: HTMLImageElement) => i.naturalWidth), 'the still is decoded').toBeGreaterThan(0);
+}
+
+test('video S10: after another page and back, the still is there again and nothing is asked of YouTube', async ({ page, context }) => {
+  const net = track(context);
   const youtube = await stubYoutube(page);
   await openHome(page);
   const facade = facadeOf(page);
@@ -513,6 +537,8 @@ test('video S10: after another page and back, the still is there again and nothi
   await facade.click();
   await expect(iframeOf(page)).toHaveCount(1);
   await expect.poll(() => youtube.hits).toBe(1);
+  const stills = () => net.seen.filter((x) => new URL(x.url).pathname.startsWith('/video/')).length;
+  const askedBeforeTheStep = stills();
   await page.locator('header.vc-nav a[href="/pricing"]').first().click();
   await expect(page).toHaveURL(`${BASE}/pricing`);
   await expect(page.locator('#video')).toHaveCount(0);
@@ -522,6 +548,10 @@ test('video S10: after another page and back, the still is there again and nothi
   await expect(iframeOf(page)).toHaveCount(0);
   await hydrated(page);
   expect(youtube.hits).toBe(1);
+  // TYL-RED-FIX 2.9 (R59 / R67 p.3): this facade was made in the browser, not by the server, so the still carries what the server writes only because the directive of the still wrote it
+  // (a facade without `src` shows no still at all). The three attributes are compared with the ones of the prerendered page, read from the server, not typed here.
+  await stillMadeInTheBrowserIsComplete(page);
+  expect(stills() - askedBeforeTheStep, 'the still is asked for once after the step: the browser made the image and the directive wrote its sources').toBe(1);
   // the facade made in the browser (not by the server) keeps the press on the page too
   await aim(page);
   await facade.click();

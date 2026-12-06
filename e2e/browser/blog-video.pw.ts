@@ -175,6 +175,25 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
 // TYL release round (test-design A4, R68 п.3): the player of the article by the other ways in — keyboard, touch, a press before the page is
 // hydrated, no JavaScript — and its look in the dark theme (A5). The same component as on the home page, asked on the article's own page.
 const facadeOf = (page: Page) => page.locator('app-home-video a.video-facade');
+
+/**
+ * TYL-RED-FIX 2.9 (R59 / R67 p.3): the image of the still of a player that the browser made (a step from another article) has the `src`, `srcset` and `sizes` the server writes for that article, and is decoded.
+ * What the server writes is read from the HTML it sends for the path, not typed here: a directive that writes nothing leaves an image with no source (no still at all).
+ */
+async function stillIsAsTheServerWritesIt(page: Page, path: string): Promise<void> {
+  const served = await (await page.request.get(path)).text();
+  const tag = /<img\b[^>]*\bvideo-facade-poster\b[^>]*>/.exec(served)?.[0];
+  expect(tag, `${path}: the served page has the image of the still`).toBeTruthy();
+  const attr = (name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(tag!)?.[1];
+  const [src, srcset, sizes] = [attr('src'), attr('srcset'), attr('sizes')];
+  expect(src && srcset && sizes, `${path}: the server writes the three attributes`).toBeTruthy();
+  const img = facadeOf(page).locator('img.video-facade-poster');
+  await expect(img).toHaveCount(1);
+  await expect(img).toHaveAttribute('src', src!);
+  await expect(img).toHaveAttribute('srcset', srcset!);
+  await expect(img).toHaveAttribute('sizes', sizes!);
+  await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), `${path}: the still is loaded and decoded`).toBe(true);
+}
 const playerOf = (page: Page) => page.locator('app-home-video iframe');
 
 /** The player is YouTube's page (an external service): answered here; counts how often it was asked for. */
@@ -316,8 +335,10 @@ const stepTo = (page: Page, path: string) => page.evaluate((p) => {
 // TYL-OVERVIEW-ARTICLE: a step from article to article inside the app reuses the component, so the head and the player have to follow the post.
 test('article video A8: a step from article to article inside the app takes the player and the VideoObject along, or away', async ({ page, context }) => {
   const youtube: string[] = [];
+  const stills: string[] = [];
   context.on('request', (r) => {
     if (/(^|\.)(youtube-nocookie|youtube|ytimg)\.com$/.test(new URL(r.url()).hostname)) youtube.push(r.url());
+    if (new URL(r.url()).pathname.startsWith('/video/')) stills.push(new URL(r.url()).pathname);
   });
   const step = (path: string) => stepTo(page, path);
   const videos = async () => (await videoObjects(page)).length;
@@ -333,8 +354,10 @@ test('article video A8: a step from article to article inside the app takes the 
   await expect(page.locator('h1')).toHaveText(TITLE);
   await expect.poll(videos).toBe(1);
   await expect(facadeOf(page)).toHaveCount(1);
+  await stillIsAsTheServerWritesIt(page, PATH);
 
   // the overview has the facts of its upload (K2): its own player and its own VideoObject, the one of the comparison gone with the page
+  const askedBeforeTheStep = stills.length;
   await step(OV_PATH);
   await expect(page.locator('h1')).toHaveText(OV_TITLE);
   await expect.poll(videos).toBe(1);
@@ -343,6 +366,9 @@ test('article video A8: a step from article to article inside the app takes the 
   await expect(facadeOf(page)).toHaveAttribute('href', OV_WATCH);
   await expect(page.locator('#video-lead')).toHaveCount(1);
   await expect(page.locator('#video-note')).toContainText(OV_NOTE);
+  // TYL-RED-FIX 2.9: the still of the overview, made by the browser after the step, is complete and asked for once (the first still of this article: no other file of /video/ with it)
+  await stillIsAsTheServerWritesIt(page, OV_PATH);
+  expect(stills.slice(askedBeforeTheStep).filter((p) => p.startsWith('/video/overview-poster-')), 'the still of the overview is asked for once after the step').toHaveLength(1);
   expect(await page.evaluate(() => document.documentElement.dataset['sameDocument']), 'control: the page was never loaded anew').toBe('yes');
   expect(youtube, 'nothing is asked of YouTube without a press').toEqual([]);
 });
