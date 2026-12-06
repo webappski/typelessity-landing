@@ -30,7 +30,7 @@ interface PageWords { path: string; h1: string; emailName: string; codeName: str
 const EN_PAGE: PageWords = { path: '/for-web-developers', h1: H1, emailName: EMAIL_NAME, codeName: 'Embed code, scrolls sideways', primary: 'Get it free', ghost: 'Write to us', period: '/ month' };
 const PL_PAGE: PageWords = {
   path: '/pl/dla-tworcow-stron', h1: 'Typelessity na stronach, które tworzysz dla klientów', emailName: 'Przykładowy e-mail ze zgłoszeniem',
-  codeName: 'Kod osadzenia, przewija się w bok', primary: 'Wypróbuj Free Pilot', ghost: 'Napisz do nas', period: '/ mies. netto',
+  codeName: 'Kod osadzenia, przewija się w\u00a0bok', primary: 'Wypróbuj Free Pilot', ghost: 'Napisz do nas', period: '/ mies. netto',
 };
 
 /** The three paid tiers print the period under the price, never beside it. */
