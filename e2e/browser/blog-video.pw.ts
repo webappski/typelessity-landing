@@ -48,7 +48,7 @@ const OV_VIDEO_OBJECT = {
   description: `${OV_NOTE} A walkthrough of one booking with Typelessity, an AI booking chat for your website: voice, choices, review, delivery. The business is a made-up car workshop and the customer's voice is synthetic.`,
   thumbnailUrl: ['https://typelessity.com/video/overview-poster-1280.webp'],
   uploadDate: '2026-12-05T00:51:00+01:00',
-  duration: 'PT7M57S',
+  duration: 'PT7M58S',
   embedUrl: `https://www.youtube-nocookie.com/embed/${OV_ID}`,
 };
 
@@ -396,7 +396,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await expect(page.locator('#video-note').getByRole('link', { name: 'privacy notice' })).toHaveAttribute('href', '/privacy');
     const facade = facadeOf(page);
     await expect(facade).toHaveAttribute('href', OV_WATCH);
-    await expect(facade).toHaveAttribute('aria-label', 'Play the video (7:57)');
+    await expect(facade).toHaveAttribute('aria-label', 'Play the video (7:58)');
     const poster = facade.locator('img.video-facade-poster');
     await expect(poster).toHaveAttribute('src', '/video/overview-poster-720.webp');
     await expect(poster).toHaveAttribute('srcset', '/video/overview-poster-720.webp 720w, /video/overview-poster-1280.webp 1280w');
