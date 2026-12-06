@@ -474,3 +474,34 @@ test('article video A10: a player pressed on one article is not carried over to 
   await expect(facadeOf(page)).toHaveAttribute('href', WATCH);
   expect(await page.evaluate(() => document.documentElement.dataset['sameDocument']), 'control: the page was never loaded anew').toBe('yes');
 });
+
+// TYL-RED-FIX 2.5 (founder 26.10 «Ни в коем случае мы не должны показывать, что эти только две строчки», and 27.10): the still of the overview article is the cover without the
+// yellow pill «2 lines of code». The pill stood at x 56 px, y 470 px of the 1280 x 720 picture, on the purple-pink gradient left of the phone; the headline «widget?» is the same yellow.
+// The two files are decoded by the browser into a canvas (the pictures are of this site, so the canvas is not tainted), the region of the pill is scaled to the size of the file, and the yellow
+// pixels of the pill's colour (#ffd83d, within the loss of the webp) are counted there and, as a control that the count sees yellow at all, under the headline.
+for (const w of [720, 1280] as const) {
+  test(`article video A11 (${w}): the still of the overview has no yellow pill «2 lines of code» (the region of the pill is without its colour, the headline is yellow)`, async ({ page }) => {
+    await page.goto(OV_PATH, { waitUntil: 'domcontentloaded' });
+    const count = await page.evaluate(async (file) => {
+      const img = new Image();
+      img.src = file;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const ctx = c.getContext('2d')!;
+      ctx.drawImage(img, 0, 0);
+      const k = img.naturalWidth / 1280;
+      const yellow = (x0: number, y0: number, x1: number, y1: number): number => {
+        const d = ctx.getImageData(Math.round(x0 * k), Math.round(y0 * k), Math.round((x1 - x0) * k), Math.round((y1 - y0) * k)).data;
+        let n = 0;
+        for (let i = 0; i < d.length; i += 4) if (d[i]! > 225 && d[i + 1]! > 190 && d[i + 1]! < 236 && d[i + 2]! < 120) n++;
+        return n;
+      };
+      return { pill: yellow(40, 460, 480, 600), headline: yellow(40, 290, 560, 420), size: [img.naturalWidth, img.naturalHeight] };
+    }, `/video/overview-poster-${w}.webp`);
+    expect(count.size, 'the file has the size of the markup').toEqual(w === 720 ? [720, 405] : [1280, 720]);
+    expect(count.headline, 'control: the yellow headline «widget?» is counted').toBeGreaterThan(1000);
+    expect(count.pill, 'no yellow of the pill «2 lines of code» in its region').toBeLessThan(30);
+  });
+}
