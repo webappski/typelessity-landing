@@ -87,7 +87,7 @@ test('the overview article has the player of its own video between the header an
   // the facade is the link to the video on YouTube: its own id, its own length, and no player before a press
   const facade = markup.match(/<a\b[^>]*video-facade[^>]*>/)?.[0] ?? '';
   assert.ok(facade.includes(`href="https://www.youtube.com/watch?v=${VIDEO.id}"`), facade);
-  assert.ok(facade.includes('aria-label="Play the video (7:58)"'), facade);
+  assert.ok(facade.includes('aria-label="Play the video (7:57)"'), facade);
   assert.equal(markup.match(/<a\b[^>]*video-facade[^>]*>/g)?.length, 1, 'one player on the page');
   assert.doesNotMatch(markup, /<iframe/);
   // its still is a file of this site, named for the overview, and it is the first thing the page asks for
@@ -116,7 +116,7 @@ test('the overview article has the player of its own video between the header an
     description: `${VIDEO.note} ${VIDEO.lead}`,
     thumbnailUrl: ['https://typelessity.com/video/overview-poster-1280.webp'],
     uploadDate: '2026-12-05T00:51:00+01:00',
-    duration: 'PT7M58S',
+    duration: 'PT7M57S',
     embedUrl: `https://www.youtube-nocookie.com/embed/${VIDEO.id}`,
   });
 });

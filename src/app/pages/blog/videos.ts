@@ -25,7 +25,7 @@ const overview = {
   id: 'lSZV6MR1mSM',
   name: 'AI booking widget for a small business website: what Typelessity does, step by step (2026)',
   uploadDate: '2026-12-05T00:51:00+01:00',
-  duration: '7:58',
+  duration: '7:57',
   lead: "A walkthrough of one booking with Typelessity, an AI booking chat for your website: voice, choices, review, delivery. The business is a made-up car workshop and the customer's voice is synthetic.",
 };
 
