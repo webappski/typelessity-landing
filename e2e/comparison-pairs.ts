@@ -57,6 +57,14 @@ export interface ComparisonPair {
    */
   readonly quotedVendorPrices?: ReadonlyArray<{ readonly lang: 'en' | 'pl'; readonly words: string }>;
   /**
+   * The vendor's own prices that carry an amount OUR price list retired (Starter €39, Pro €149, Enterprise €399 until 2026-11-25): anny's AI plan «Sidekick €39» and its price bar «€39, €79, €169 and €599». Exact spans of the BUILT
+   * page of that language as a visitor reads it: tags out, white space folded, a no-break space as the entity `&nbsp;` the page prints (the way e2e/price-decision.spec.ts reads a page). The rule «no retired price of ours is left on a
+   * built page» (price-decision.spec.ts) cuts these spans out of THIS pair's page only (see `vendorRetiredPricesOf`), so the same amount outside the span, beside the name of our tier («Starter €39») or on any other page stays red.
+   * Not `quotedVendorPrices`: those words carry a CURRENT amount of ours and stand between quotation marks in the source (src/app/lib/price-labels.spec.ts holds that); these carry a retired amount and most of them stand in no quote.
+   * The same spec holds each span: it stands on its built page and holds a retired amount (a stale entry is red).
+   */
+  readonly vendorRetiredPrices?: ReadonlyArray<{ readonly lang: 'en' | 'pl'; readonly words: string }>;
+  /**
    * A word of a dictionary class (e2e/claims-dictionary.ts) that the pages of THIS pair do not count (the English page `blog/<slug>` and the Polish page `pl/blog/<slug>`), because on them it
    * names a company and not a promise about our widget: `Squarespace` (class `K6`) on the pages of Acuity Scheduling, whose legal pages are the parent company's. Read by
    * countClaims(text, page): only this word, only this class, only on these pages; an occurrence that puts our product next to the word («Typelessity works with Squarespace») is counted as before,
@@ -108,6 +116,15 @@ export const COMPARISON_PAIRS: readonly ComparisonPair[] = [
     hasPl: true,
     title: 'anny Assistant or Typelessity: booking system or chat?',
     description: "anny Assistant and Typelessity compared on where the booking lives, channels, data and price units, from anny's docs and pages checked 2026-12-05.",
+    // anny's AI plans and its price bar (read 2026-12-05): «Sidekick €39», «€39, €79, €169 and €599», «€39, €179 and €749». €39 is also the Starter price our list retired on 2026-11-25; here it is anny's, with anny's plan name or its own list beside it.
+    vendorRetiredPrices: [
+      { lang: 'en', words: 'Sidekick (AI plan) €39' },
+      { lang: 'en', words: 'a price bar with €39, €79, €169 and €599' },
+      { lang: 'en', words: 'show €39, €179 and €749' },
+      { lang: 'pl', words: 'Sidekick (plan asystenta) „€39”' },
+      { lang: 'pl', words: '„€39”, „€79”, „€169” i&nbsp;„€599”' },
+      { lang: 'pl', words: 'Sidekick „€39”, Employee „€179” i&nbsp;Team „€749”' },
+    ],
   },
   {
     slug: 'typelessity-vs-velaro',
@@ -216,6 +233,31 @@ export const SUMMARY_PAGE_WORDS: ReadonlyArray<{ readonly slug: string; readonly
     })),
   },
 ];
+
+/**
+ * The vendor prices of the summary article (the comparison of nine tools, English and Polish) that carry an amount our list retired: the same mechanism as `vendorRetiredPrices` of a pair (anny's AI plans in the
+ * line of the vendor and in the table of price units). Spans of the built page, see the field.
+ */
+export const SUMMARY_PAGE_VENDOR_RETIRED_PRICES: ReadonlyArray<{ readonly slug: string; readonly vendorRetiredPrices: NonNullable<ComparisonPair['vendorRetiredPrices']> }> = [
+  {
+    slug: 'best-ai-booking-widgets-2026',
+    vendorRetiredPrices: [
+      { lang: 'en', words: 'AI plans from €39 with 1,000 credits' },
+      { lang: 'en', words: 'Sidekick €39 a month' },
+      { lang: 'pl', words: 'Sidekick 39&nbsp;€, Employee 179&nbsp;€, Team 749&nbsp;€' },
+      { lang: 'pl', words: 'Sidekick 39&nbsp;€ za miesiąc' },
+    ],
+  },
+];
+
+/** The spans of `vendorRetiredPrices` that belong to the built page `rel` (`blog/<slug>/index.html`, `pl/blog/<slug>/index.html`): its pair's or its summary entry's, in the language of the page; none for any other page. */
+export function vendorRetiredPricesOf(rel: string): string[] {
+  const m = /^(pl\/)?blog\/([^/]+)\/index\.html$/.exec(rel);
+  if (!m) return [];
+  const lang = m[1] ? 'pl' : 'en';
+  const entries: ReadonlyArray<{ readonly slug: string; readonly vendorRetiredPrices?: ComparisonPair['vendorRetiredPrices'] }> = [...COMPARISON_PAIRS, ...SUMMARY_PAGE_VENDOR_RETIRED_PRICES];
+  return entries.filter((e) => e.slug === m[2]).flatMap((e) => (e.vendorRetiredPrices ?? []).filter((q) => q.lang === lang).map((q) => q.words));
+}
 
 /** The pairs that exist in both languages under one slug: hreflang records and the switch of language lead to the twin. */
 export const BOTH_PAIRS: readonly ComparisonPair[] = COMPARISON_PAIRS.filter((p) => p.hasEn && p.hasPl);

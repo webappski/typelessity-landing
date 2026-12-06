@@ -62,9 +62,9 @@ const AS_OF = /^ as of \d{4}-\d{2}-\d{2}\b/;
 const VENDOR_QUOTES_NAMING_A_MODEL: readonly RegExp[] = COMPARISON_PAIRS.flatMap((p) => (p.quotedModelNames ?? []).map((q) => vendorQuote(q.words)));
 
 /** The GPT model names in a body that are not the model the product runs on, not a transcription model, not a dated older name and not inside a quote of a vendor's own words. */
-function staleModelNames(body: string, current: string): string[] {
+function staleModelNames(body: string, current: string, quotes: readonly RegExp[] = VENDOR_QUOTES_NAMING_A_MODEL): string[] {
   let text = body;
-  for (const quote of VENDOR_QUOTES_NAMING_A_MODEL) text = text.replace(quote, ' ');
+  for (const quote of quotes) text = text.replace(quote, ' ');
   const stale: string[] = [];
   for (const m of text.matchAll(MODEL_NAME)) {
     const name = m[0];
@@ -264,28 +264,41 @@ test('model guard mutants: an old name as the model of today is caught, a dated 
   assert.deepEqual(staleModelNames('the conversation runs on gpt-0-mutant now', now), ['gpt-0-mutant'], 'an unknown model');
 });
 
-// Mutants of the vendor-quote exception (TYL pairs, 2026-11-26): the two quotes of the vendors pass in every form a page or a script prints them; the same words with no marks, the quote with our
+// Mutants of the vendor-quote exception (TYL pairs, 2026-11-26): the quotes of the vendors pass in every form a page or a script prints them; the same words with no marks, the quote with our
 // own claim after it, a longer quote and the same name in another sentence do not.
+// TYL-RED-FIX (06.12): the words are the DATA of the pairs (`quotedModelNames` of e2e/comparison-pairs.ts: the list the guard itself reads), not a copy typed here: b3fb413 took the Velaro record out of
+// the data and the typed copy of it went red. One fixture of our own keeps the shape that the data does not have any more (brackets inside the words); it goes through the same function by the `quotes` parameter.
 test('model guard mutants: a vendor quote that names a model passes in each form it is printed in; the names outside it, bare or beside our claim, are caught', () => {
   const now = 'gpt-6-luna';
-  const velaro = 'All AI models (GPT-4 class)';
-  const sitespeak = 'in any language that GPT-3 and GPT-4 supports';
+  const dataQuotes = COMPARISON_PAIRS.flatMap((p) => (p.quotedModelNames ?? []).map((q) => q.words));
+  assert.ok(dataQuotes.length > 0, 'no pair quotes a vendor that names a model: this test would mutate nothing');
+  const FIXTURE = 'All AI models (GPT-4 class)';
+  const cases: ReadonlyArray<{ readonly words: string; readonly stale: (body: string) => string[] }> = [
+    ...dataQuotes.map((words) => ({ words, stale: (body: string) => staleModelNames(body, now) })),
+    { words: FIXTURE, stale: (body: string) => staleModelNames(body, now, [vendorQuote(FIXTURE)]) },
+  ];
   const forms = (words: string, open: string, close: string): string[] => [`${open}${words}${close}`, `&quot;${words}&quot;`, `\\"${words}\\"`, `"${words}"`];
-  // M3: each real quote, in the marks of an English page, of an entity, of a double-quoted script string and of a chunk (the Polish marks as \u201E…\u201D)
-  for (const f of forms(velaro, '"', '"')) assert.deepEqual(staleModelNames(`The pricing page lists ${f} on the Professional card.`, now), [], `M3: ${f}`);
-  for (const f of [...forms(sitespeak, '„', '”'), `\\u201E${sitespeak}\\u201D`]) assert.deepEqual(staleModelNames(`pisze, że chatbota można uczyć ${f}. Polskiego nie wymienia.`, now), [], `M3: ${f}`);
-  // M4: the same words with no marks, or with one mark only, name a model of today
-  assert.deepEqual(staleModelNames(`The pricing page lists ${velaro} on the Professional card.`, now), ['GPT-4'], 'M4: the Velaro words with no marks');
-  assert.deepEqual(staleModelNames(`The pricing page lists "${velaro} on the Professional card.`, now), ['GPT-4'], 'M4: the Velaro words with no closing mark');
-  assert.deepEqual(staleModelNames(`uczyć ${sitespeak}.`, now), ['GPT-3', 'GPT-4'], 'M4: the SiteSpeakAI words with no marks');
-  // M5: the quote, and after it our own claim with a name — the quote is cut out, the claim is not
-  assert.deepEqual(staleModelNames(`lists "${velaro}" on the card. Typelessity runs on GPT-4.`, now), ['GPT-4'], 'M5: the quote and our own claim in English');
-  assert.deepEqual(staleModelNames(`uczyć „${sitespeak}” i Typelessity działa na GPT-4.`, now), ['GPT-4'], 'M5: the quote and our own claim in Polish');
-  assert.deepEqual(staleModelNames(`\\u201E${sitespeak}\\u201D Typelessity runs on gpt-5.4-mini.`, now), ['gpt-5.4-mini'], 'M5: the quote in a chunk and our own claim');
-  // M6: a longer quote than the vendor's words, the name in another sentence, and an unmarked GPT-4 on its own
-  assert.deepEqual(staleModelNames(`lists "${velaro} and GPT-5" on the card.`, now), ['GPT-4', 'GPT-5'], 'M6: a longer quote');
+  for (const { words, stale } of cases) {
+    const names = words.match(MODEL_NAME) ?? [];
+    assert.ok(names.length > 0, `«${words}» names no model: an entry that needs no cut is a stale entry`);
+    // M3: the quote, in the marks of an English page, of an entity, of a double-quoted script string, of the Polish marks and of a chunk (the Polish marks as \u201E…\u201D)
+    for (const [open, close] of [['"', '"'], ['„', '”']] as const) {
+      for (const f of forms(words, open, close)) assert.deepEqual(stale(`The page lists ${f} on the card, and says no more.`), [], `M3: ${f}`);
+    }
+    assert.deepEqual(stale(`pisze: \\u201E${words}\\u201D. Polskiego nie wymienia.`), [], `M3: «${words}» in a chunk`);
+    // M4: the same words with no marks, or with one mark only, name a model of today
+    assert.deepEqual(stale(`The page lists ${words} on the card.`), names, `M4: «${words}» with no marks`);
+    assert.deepEqual(stale(`The page lists "${words} on the card.`), names, `M4: «${words}» with no closing mark`);
+    // M5: the quote, and after it our own claim with a name — the quote is cut out, the claim is not
+    assert.deepEqual(stale(`lists "${words}" on the card. Typelessity runs on GPT-4.`), ['GPT-4'], `M5: «${words}» and our own claim in English`);
+    assert.deepEqual(stale(`uczyć „${words}” i Typelessity działa na GPT-4.`), ['GPT-4'], `M5: «${words}» and our own claim in Polish`);
+    assert.deepEqual(stale(`\\u201E${words}\\u201D Typelessity runs on gpt-5.4-mini.`), ['gpt-5.4-mini'], `M5: «${words}» in a chunk and our own claim`);
+    // M6: a longer quote than the vendor's words, and another quote with the name
+    assert.deepEqual(stale(`lists "${words} and GPT-5" on the card.`), [...names, 'GPT-5'], `M6: «${words}», a longer quote`);
+    assert.deepEqual(stale(`lists "${words}" and also "GPT-4 class" models.`), ['GPT-4'], `M6: «${words}» and another quote with the name`);
+  }
+  // M6: the name in another article, and an unmarked GPT-4 on its own — no quote of any list reaches it
   assert.deepEqual(staleModelNames('Another article: the assistant uses GPT-4 class models.', now), ['GPT-4'], 'M6: the name in another article');
-  assert.deepEqual(staleModelNames(`lists "${velaro}" and also "GPT-4 class" models.`, now), ['GPT-4'], 'M6: another quote with the name');
 });
 
 // A45c. The hero used to rotate five demos; only the first was prerendered, so the rest were checked in the scripts the build
