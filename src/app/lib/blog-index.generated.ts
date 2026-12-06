@@ -95,7 +95,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
   },
   {
     "slug": "best-ai-booking-widgets-2026",
-    "title": "Best AI booking widgets to embed in 2026",
+    "title": "AI booking widgets to embed, 2026: one is ours",
     "description": "Nine AI booking tools, seven compared from their own public pages: which can sit on your site, take text and voice and send the request to your own system.",
     "publishedAt": "2026-05-21",
     "updatedAt": "2026-12-06",

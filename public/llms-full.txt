@@ -26,7 +26,7 @@
 - Guardrails in code: fields the configuration does not define are dropped; a reply claiming a finished booking before confirmation is discarded; a new value for a filled field is treated as a correction. The `_meta.mf` mentioned-fields list is logged for diagnostics, not enforced.
 - Reliable by design: exponential-backoff retries on model calls and on booking submission, semaphore-bounded concurrency for model calls, every message stored with its conversation.
 
-**Comparison with other tools.** Use Typelessity when you have an existing booking system and want to replace its form with conversation. The facts about the vendors it compares are set out in one overview article, read from each vendor's own public pages and dated: [Best AI booking widgets to embed in 2026](https://typelessity.com/blog/best-ai-booking-widgets-2026).
+**Comparison with other tools.** Use Typelessity when you have an existing booking system and want to replace its form with conversation. The facts about the vendors it compares are set out in one overview article, read from each vendor's own public pages and dated: [AI booking widgets to embed, 2026: one is ours](https://typelessity.com/blog/best-ai-booking-widgets-2026).
 
 ---
 
@@ -105,7 +105,7 @@ Questions about the /agent endpoint: info@webappski.com.
 Selection (full FAQ on /faq):
 
 - **What is Typelessity?** AI conversational booking widget replacing multi-step booking forms with a single natural-language chat. Chat window in 25 languages, voice via OpenAI gpt-4o-mini-transcribe, enrichment APIs.
-- **How is it different from other booking tools?** Typelessity replaces the booking form with a conversation, then submits to your existing backend or sends the request by email; it is not a booking platform. The per-vendor comparison is kept in one overview article with the date each page was read: [Best AI booking widgets to embed in 2026](https://typelessity.com/blog/best-ai-booking-widgets-2026).
+- **How is it different from other booking tools?** Typelessity replaces the booking form with a conversation, then submits to your existing backend or sends the request by email; it is not a booking platform. The per-vendor comparison is kept in one overview article with the date each page was read: [AI booking widgets to embed, 2026: one is ours](https://typelessity.com/blog/best-ai-booking-widgets-2026).
 - **Who is the controller under GDPR?** You are the controller and Typelessity is your processor under a DPA. On our side: consent is asked from every visitor before the chat starts. Service in the EU (Vercel, Frankfurt), database in the EU (Supabase, Ireland); OpenAI and Resend process in the US under the 2021 SCCs. Abandoned conversations deleted within 48 hours; booked ones kept until the business has them erased (written instruction to info@webappski.com). OpenAI keeps conversation text up to 30 days for abuse checks. No model training.
 - **Voice input?** Yes — OpenAI gpt-4o-mini-transcribe.
 - **Per-turn latency?** Not measured on the current model, so not quoted. One model call reads each message; an extra call can run for a list of options from your system, which adds time.
@@ -142,7 +142,7 @@ The meaning of the home page in Polish: what Typelessity is and who it is for, t
 
 Articles on booking by chat: how the engine works, how the pilot is priced, how booking tools differ. Selected posts:
 
-- Best AI booking widgets to embed in 2026 — nine AI booking tools listed, seven compared from their own public pages (read 2026-12-05): Famulor, SiteSpeakAI, anny, Housecall Pro, meetergo, Acuity Scheduling and Velaro, with Typelessity; Jotform AI Agents and SimplyBook.me are listed without data; which can be embedded on your website, take text and voice and send the request to your own system, with prices in the vendors' units.
+- AI booking widgets to embed, 2026: one is ours — nine AI booking tools listed, seven compared from their own public pages (read 2026-12-05): Famulor, SiteSpeakAI, anny, Housecall Pro, meetergo, Acuity Scheduling and Velaro, with Typelessity; Jotform AI Agents and SimplyBook.me are listed without data; which can be embedded on your website, take text and voice and send the request to your own system, with prices in the vendors' units.
 - Famulor or Typelessity: which fits website bookings? — Typelessity and Famulor compared on channels, how a booking ends, data processing and price units; Famulor's pages checked 2026-12-05.
 - SiteSpeakAI or Typelessity: answers or booking requests? — Typelessity and SiteSpeakAI compared on purpose, how a booking ends, voice, data processing and price units, from SiteSpeakAI pages checked 2026-12-05.
 - anny Assistant or Typelessity: booking system or chat? — anny Assistant and Typelessity compared on where the booking lives, channels, data and price units, from anny's docs and pages checked 2026-12-05.

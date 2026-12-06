@@ -29,7 +29,7 @@ const text = (html: string) => decode(html.replace(/<script[\s\S]*?<\/script>/gi
 
 /** (а) the pairs: literals, title WITHOUT the « — Typelessity» suffix. The ten articles of L9 first, then one row for each English pair of the list. */
 const BASE_PAGES: ReadonlyArray<readonly [slug: string, title: string, description: string]> = [
-  ['best-ai-booking-widgets-2026', 'Best AI booking widgets to embed in 2026', 'Nine AI booking tools, seven compared from their own public pages: which can sit on your site, take text and voice and send the request to your own system.'],
+  ['best-ai-booking-widgets-2026', 'AI booking widgets to embed, 2026: one is ours', 'Nine AI booking tools, seven compared from their own public pages: which can sit on your site, take text and voice and send the request to your own system.'],
   ['best-ai-booking-beauty-salons-2026', 'AI booking widgets for beauty salons, compared', 'What a hair or beauty salon needs from online booking, how booking platforms differ from a booking chat on your own site, and what to ask each vendor.'],
   ['best-ai-booking-transfer-services-2026', 'AI booking widget for transfer services 2026', 'What a chauffeur or airport-transfer company needs from online booking, and how dispatch platforms differ from a booking chat on its own site.'],
   ['pricing-ai-products', 'Pricing an AI product: why our pilot is free', 'Free pilot with no time limit (50 booking requests a month), then Starter €149, Pro €369 and Enterprise €1,099 a month: our reasoning and its limits.'],

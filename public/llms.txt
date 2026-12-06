@@ -46,7 +46,7 @@
 - [Blog](https://typelessity.com/blog) — AI booking guides and comparisons
 - [Polish version](https://typelessity.com/pl) — the meaning of the home page in Polish (what it is, three steps, the four prices, the next step) and the Polish articles; the product pages are in English
 - [For web developers, in Polish](https://typelessity.com/pl/dla-tworcow-stron) — the page for people who build client websites, in Polish
-- [Best AI booking widgets to embed in 2026](https://typelessity.com/blog/best-ai-booking-widgets-2026) — Famulor, SiteSpeakAI, anny, Housecall Pro, meetergo, Acuity Scheduling, Velaro and Typelessity compared from the vendors' own public pages, read 2026-12-05; Jotform AI Agents and SimplyBook.me are listed without data
+- [AI booking widgets to embed, 2026: one is ours](https://typelessity.com/blog/best-ai-booking-widgets-2026) — Famulor, SiteSpeakAI, anny, Housecall Pro, meetergo, Acuity Scheduling, Velaro and Typelessity compared from the vendors' own public pages, read 2026-12-05; Jotform AI Agents and SimplyBook.me are listed without data
 - [Famulor or Typelessity: which fits website bookings?](https://typelessity.com/blog/typelessity-vs-famulor) — Typelessity and Famulor compared on channels, how a booking ends, data processing and price units; Famulor's pages checked 2026-12-05
 - [SiteSpeakAI or Typelessity: answers or booking requests?](https://typelessity.com/blog/typelessity-vs-sitespeakai) — Typelessity and SiteSpeakAI compared on purpose, how a booking ends, voice, data processing and price units, from SiteSpeakAI pages checked 2026-12-05
 - [anny Assistant or Typelessity: booking system or chat?](https://typelessity.com/blog/typelessity-vs-anny) — anny Assistant and Typelessity compared on where the booking lives, channels, data and price units, from anny's docs and pages checked 2026-12-05
@@ -62,7 +62,7 @@
 
 ## Comparison with other tools
 
-- The facts about the vendors it compares are set out in one overview article, read from each vendor's own public pages and dated: [Best AI booking widgets to embed in 2026](https://typelessity.com/blog/best-ai-booking-widgets-2026). Typelessity replaces the booking form with a conversation and sends the request to your booking system or by email; it is not a booking platform.
+- The facts about the vendors it compares are set out in one overview article, read from each vendor's own public pages and dated: [AI booking widgets to embed, 2026: one is ours](https://typelessity.com/blog/best-ai-booking-widgets-2026). Typelessity replaces the booking form with a conversation and sends the request to your booking system or by email; it is not a booking platform.
 - One vendor at a time: [Famulor or Typelessity: which fits website bookings?](https://typelessity.com/blog/typelessity-vs-famulor) compares Typelessity with Famulor alone, from Famulor's own pages, each dated.
 - [SiteSpeakAI or Typelessity: answers or booking requests?](https://typelessity.com/blog/typelessity-vs-sitespeakai) compares Typelessity with SiteSpeakAI alone, from SiteSpeakAI's own pages, each dated.
 - [anny Assistant or Typelessity: booking system or chat?](https://typelessity.com/blog/typelessity-vs-anny) compares Typelessity with anny alone, from anny's own pages, each dated.

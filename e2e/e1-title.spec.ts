@@ -16,7 +16,7 @@ const ROOT = new URL('..', import.meta.url).pathname;
 const DIST = process.env['LANDING_DIST'] ?? join(ROOT, 'dist', 'typelessity-landing', 'browser');
 const SLUG = 'best-ai-booking-widgets-2026';
 const URL_PATH = `https://typelessity.com/blog/${SLUG}`;
-const TITLE = 'Best AI booking widgets to embed in 2026'; // without the « — Typelessity» suffix
+const TITLE = 'AI booking widgets to embed, 2026: one is ours'; // without the « — Typelessity» suffix
 const SUFFIX = ' — Typelessity';
 // The nine tools of the A11 comparison and Typelessity. Jotform AI Agents and SimplyBook.me stand in it without data, and the first paragraph still names them.
 const VENDORS = ['Famulor', 'SiteSpeakAI', 'anny', 'Jotform AI Agents', 'SimplyBook.me', 'Housecall Pro', 'meetergo', 'Acuity Scheduling', 'Velaro', 'Typelessity'];
@@ -56,7 +56,7 @@ test('E1(а) the <title> says «embed» and «booking widgets», keeps the year,
   assert.equal(tag, `${TITLE}${SUFFIX}`);
   assert.match(tag, /embed/i);
   assert.match(tag, /booking widgets/i);
-  assert.match(tag, /2026/, 'the superlative «Best» stands with a date');
+  assert.match(tag, /2026/, 'the title keeps the year');
   assert.ok(tag.length <= 60, `<title> is ${tag.length} characters`);
 });
 

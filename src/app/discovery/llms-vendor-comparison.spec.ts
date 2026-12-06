@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import matter from 'gray-matter';
 import { EN_PAIRS } from '../../../e2e/comparison-pairs';
 
 // AEO24-TYL-1 (night of 2026-10-24, decision D-23 of the judge round; landing rule L9): the facts about other vendors have ONE owner,
@@ -15,7 +16,10 @@ import { EN_PAIRS } from '../../../e2e/comparison-pairs';
 
 const ROOT = new URL('../../../', import.meta.url);
 const ARTICLE = 'https://typelessity.com/blog/best-ai-booking-widgets-2026';
-const ARTICLE_TITLE = 'Best AI booking widgets to embed in 2026';
+// The article's own file (LANDING_ARTICLE points a mutant run at another copy). The title is read from its front matter, not typed here: the lines of llms.txt that name the article by its title
+// are checked against the title the article carries (R67 item 3: the value comes from the other side of the seam).
+const ARTICLE_FILE = process.env['LANDING_ARTICLE'] ?? new URL('src/assets/content/blog/best-ai-booking-widgets-2026.mdx', ROOT);
+const ARTICLE_TITLE = String(matter(readFileSync(ARTICLE_FILE, 'utf8')).data['title']);
 // Names the article compares or the fit rules point to. A new vendor in the article joins this list in the same commit (the test of the list below).
 // A11 (2026-11-26): the article lists nine tools (Famulor, SiteSpeakAI, anny, Jotform AI Agents, SimplyBook.me, Housecall Pro, meetergo, Acuity Scheduling, Velaro); the five
 // that are new here join the list, the old names stay (the fit rules still point to some of them). `anny` is a whole word: «uncanny» is not a vendor.
@@ -139,7 +143,7 @@ test('the fit rules of llms.txt stay a pointer: every line names a vendor to rec
 // The three vendor tables (what they do, data region, prices) keep every rule of the first version, and the legend of the dashes stays under each of them.
 // A11 resync 2 (2026-11-26, the second text of the strategist): the Typelessity row of the first two tables says «as of 2026-11-26», like the rows of the third and fourth table. The label was «read» there:
 // «read» is the word for a vendor page we read; our own entry is stated as of a day. The rule «a Typelessity row says «as of»» now holds in every table, not only in the credits table.
-const ARTICLE_SRC = readFileSync(process.env['LANDING_ARTICLE'] ?? new URL('src/assets/content/blog/best-ai-booking-widgets-2026.mdx', ROOT), 'utf8');
+const ARTICLE_SRC = readFileSync(ARTICLE_FILE, 'utf8');
 
 // The class is «a vendor row without its read date», not a list of phrases: the names below are the article's nine tools, Typelessity excluded (its own row says «as of»).
 const COMPARED = ['Acuity Scheduling', 'anny', 'Famulor', 'Housecall Pro', 'meetergo', 'SiteSpeakAI', 'Velaro'];
