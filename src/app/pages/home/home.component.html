@@ -90,10 +90,27 @@
       </div>
     </div>
 
-    <!-- ── The Webappski strip: after the demo, before «Behind the chat» (L17 D4, founder 22.10) ── -->
+    <!-- ── The Webappski strip: after the demo, the last thing of the hero; the comparison video comes right after it (L17 D4, founder 22.10; TYL-VIDEO-UP, founder 06.12) ── -->
     <app-free-pilot-offer />
+  </div>
+</section>
 
-    <!-- ── Behind the chat: say → extracted → your system ── -->
+<!-- ── The comparison video ── -->
+<section class="sec sec--alt" id="video">
+  <div class="vc-wrap">
+    <div class="sec__head">
+      <span class="eyebrow"><i></i>{{ c.video.kicker }}</span>
+      <h2 class="h2">{{ c.video.h2Lead }} <span class="gtext">{{ c.video.h2Grad }}</span></h2>
+      <p class="lead" id="video-lead">{{ c.video.lead }}</p>
+    </div>
+    <app-home-video [linkArticle]="true" />
+    <p class="more"><a class="link" routerLink="/pricing">{{ c.video.more }}</a></p>
+  </div>
+</section>
+
+<!-- ── Behind the chat: say → extracted → your system ── -->
+<section class="sec">
+  <div class="vc-wrap">
     <div class="chain is-idle" id="chain" data-ty-chain>
       <div class="chain__intro">
         <span class="eyebrow"><i></i>{{ c.chain.kicker }}</span>
@@ -204,19 +221,6 @@
       </div>
     </div>
     <p class="more"><a class="link" routerLink="/how-it-works">{{ c.steps.more }}</a></p>
-  </div>
-</section>
-
-<!-- ── The comparison video ── -->
-<section class="sec sec--alt" id="video">
-  <div class="vc-wrap">
-    <div class="sec__head">
-      <span class="eyebrow"><i></i>{{ c.video.kicker }}</span>
-      <h2 class="h2">{{ c.video.h2Lead }} <span class="gtext">{{ c.video.h2Grad }}</span></h2>
-      <p class="lead" id="video-lead">{{ c.video.lead }}</p>
-    </div>
-    <app-home-video [linkArticle]="true" />
-    <p class="more"><a class="link" routerLink="/pricing">{{ c.video.more }}</a></p>
   </div>
 </section>
 

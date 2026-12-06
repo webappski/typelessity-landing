@@ -154,7 +154,7 @@ export const HOME = {
     more: 'See the four phases and how the AI works →',
   },
 
-  // TYL-VIDEO-COMPARE (founder 03.12): the comparison video, under the three steps. The price and the number of sites come from the tiers, as the
+  // TYL-VIDEO-COMPARE (founder 03.12): the comparison video, right under the Webappski strip and above «Behind the chat» (TYL-VIDEO-UP, founder 06.12). The price and the number of sites come from the tiers, as the
   // YouTube description says them. The other chats of the video are named in no byte of this block.
   video: {
     kicker: 'Video · 6:26',

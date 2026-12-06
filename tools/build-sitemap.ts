@@ -40,7 +40,8 @@ const STATIC_PATHS: Url[] = [
   // TYL-VIDEO-COMPARE (2026-12-03): the block with the comparison video under the three steps (a still of this site, the YouTube player after a press).
   // TYL-OVERVIEW-ARTICLE (2026-12-05): the player of the home page takes its video from the register of the articles' videos.
   // TY-FSR-WEBDEV-PAGE (2026-12-05): the sign-up address of the page folder takes its source as an argument; «For web developers» in the footer.
-  { path: '/', lastmod: '2026-12-05' },
+  // TYL-VIDEO-UP (2026-12-06): the comparison video moved from under the three steps to right under the Webappski strip, above «Behind the chat».
+  { path: '/', lastmod: '2026-12-06' },
   // TY-DEMO (2026-10-25): new — four made-up businesses and what a booking looks like on each (what the visitor says, what the widget asks, the request the business gets).
   // TY-INSTALL (2026-10-27): the strip says to set up the config first; the line under «Get it free».
   // TYL-DEMO-LIVE (2026-10-28): every scenario card carries the preview of its demo site and the button «Open the demo site».

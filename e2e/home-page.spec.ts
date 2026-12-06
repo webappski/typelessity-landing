@@ -270,10 +270,10 @@ test('C2(j) the pilot plaque and the offers: 50 and the Starter price come from 
 test('C2(k) the sections come in the order of D7', () => {
   const kickers = [...home.matchAll(/<span\b[^>]*class="eyebrow[^"]*"[^>]*>([\s\S]*?)<\/span>/g)].map((m) => textOf(m[1]!));
   const at = (needle: string): number => { const i = home.indexOf(needle); assert.ok(i >= 0, `${needle} is not on /`); return i; };
-  const order = ['class="hero"', 'free-pilot-offer', 'data-ty-chain', 'id="how"', 'id="video"', 'id="any-business"', 'class="plaque"', 'id="languages"', 'class="cta-band"'].map(at);
-  assert.deepEqual([...order].sort((a, b) => a - b), order, 'hero, the Webappski strip (after the demo, L17 D4), chain, how, the video, any business, plaque, languages, call to action');
+  const order = ['class="hero"', 'free-pilot-offer', 'id="video"', 'data-ty-chain', 'id="how"', 'id="any-business"', 'class="plaque"', 'id="languages"', 'class="cta-band"'].map(at);
+  assert.deepEqual([...order].sort((a, b) => a - b), order, 'hero, the Webappski strip (after the demo, L17 D4), the video (TYL-VIDEO-UP, founder 06.12: right under the strip), chain, how, any business, plaque, languages, call to action');
   assert.deepEqual(kickers, [
-    HOME.chain.kicker, HOME.whatItIs.kicker, HOME.steps.kicker, HOME.video.kicker, HOME.business.kicker, HOME.data.kicker, HOME.blog.kicker, HOME.faq.kicker, HOME.languages.kicker, HOME.cta.eyebrow,
+    HOME.video.kicker, HOME.chain.kicker, HOME.whatItIs.kicker, HOME.steps.kicker, HOME.business.kicker, HOME.data.kicker, HOME.blog.kicker, HOME.faq.kicker, HOME.languages.kicker, HOME.cta.eyebrow,
   ]);
 });
 
@@ -295,10 +295,30 @@ const videoSection = (): string => {
 };
 const WATCH = 'https://www.youtube.com/watch?v=p0EFSlF3iAc';
 
-test('video D1: one section#video, on the band, between «how» and «any business», and the player facade is on one other page, the article of the video', () => {
+test('video D1: one section#video, straight after the hero (the Webappski strip) and before «Behind the chat», on the band, the old place under «how» is empty, and the player facade is on one other page, the article of the video', () => {
   const section = videoSection();
   assert.match(section, /^<section\b[^>]*class="sec sec--alt"/);
-  assert.ok(home.indexOf('id="how"') < home.indexOf('id="video"') && home.indexOf('id="video"') < home.indexOf('id="any-business"'));
+  // TYL-VIDEO-UP (founder 06.12, place B): the hero ends with the Webappski strip, the block is the first thing after it, and «Behind the chat» is a section of its own under the block.
+  // The hero holds no <section> of its own, so the first </section> after it is its end.
+  const gap = '(?:\\s|<!--[\\s\\S]*?-->)*';
+  const heroAt = home.indexOf('class="hero"');
+  const heroEnd = home.indexOf('</section>', heroAt);
+  assert.ok(heroAt >= 0 && heroEnd > heroAt, 'no hero on /');
+  const hero = home.slice(heroAt, heroEnd);
+  assert.ok(hero.includes('free-pilot-offer') && hero.includes('data-chain="#chain"'), 'the hero holds the demo and the Webappski strip');
+  assert.ok(!hero.includes('data-ty-chain') && !hero.includes('id="video"'), 'the hero ends after the strip: neither «Behind the chat» nor the video is inside it');
+  assert.match(home.slice(heroEnd + '</section>'.length), new RegExp(`^${gap}<section\\b[^>]*\\bid="video"`), 'the section right after the hero is the video');
+  const afterVideo = home.slice(home.indexOf(section) + section.length);
+  const chainSection = new RegExp(`^${gap}<section\\b[^>]*class="sec"[^>]*>([\\s\\S]*?)</section>`).exec(afterVideo)?.[1] ?? '';
+  assert.ok(/<div\b(?=[^>]*\bdata-ty-chain)(?=[^>]*\bid="chain")(?=[^>]*class="chain is-idle")[^>]*>/.test(chainSection), 'the section right after the video holds the chain');
+  assert.equal(textOf(/<span\b[^>]*class="eyebrow[^"]*"[^>]*>([\s\S]*?)<\/span>/.exec(chainSection)?.[1] ?? ''), HOME.chain.kicker, 'the section right after the video is «Behind the chat»');
+  const afterChain = afterVideo.slice(afterVideo.indexOf(chainSection) + chainSection.length);
+  const next = new RegExp(`^</section>${gap}<section\\b[^>]*class="sec"[^>]*>([\\s\\S]*?)</section>`).exec(afterChain)?.[1] ?? '';
+  assert.equal(textOf(/<span\b[^>]*class="eyebrow[^"]*"[^>]*>([\s\S]*?)<\/span>/.exec(next)?.[1] ?? ''), HOME.whatItIs.kicker, 'the section right after «Behind the chat» is «What it is»');
+  const how = /<section\b[^>]*\bid="how"[^>]*>[\s\S]*?<\/section>/.exec(home)?.[0] ?? '';
+  assert.ok(how, 'no section#how on /');
+  assert.match(home.slice(home.indexOf(how) + how.length), new RegExp(`^${gap}<section\\b[^>]*\\bid="any-business"`), 'under «how» comes «any business»: the old place of the video is empty');
+  assert.deepEqual([...section.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => textOf(m[1]!)), [`${HOME.video.h2Lead} ${HOME.video.h2Grad}`], 'the block keeps its one heading, an h2');
   const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : []));
   assert.deepEqual(walk(DIST).filter((f) => readFileSync(f, 'utf8').includes('video-facade')).sort(), [join(DIST, 'blog', 'which-booking-widget-for-your-website-2026', 'index.html'), join(DIST, 'index.html')]);
 });
@@ -353,6 +373,7 @@ test('video D3: the still is a picture of this site, lazy, with its size, and it
   assert.ok(img, 'no img in section#video');
   for (const attr of ['alt=""', 'loading="lazy"', 'decoding="async"', 'width="720"', 'height="405"']) assert.ok(img.includes(attr), `the still lost ${attr}: ${img}`);
   assert.ok(/sizes="[^"]*\(max-width: 540px\) 100vw/.test(img), img);
+  assert.doesNotMatch(img, /fetchpriority/, 'the still of the home page is not asked for first: it is below the first screen (TYL-VIDEO-UP), the article is where it is high');
   assert.equal(/\bsrc="([^"]+)"/.exec(img)?.[1], HOME_VIDEO.poster.w720);
   assert.equal(/\bsrcset="([^"]+)"/.exec(img)?.[1], `${HOME_VIDEO.poster.w720} 720w, ${HOME_VIDEO.poster.w1280} 1280w`);
   const needle = new RegExp([['book', 'ivy'].join(''), ['re', 'thought'].join('-'), ['geri', 'cke'].join('')].join('|'), 'i');

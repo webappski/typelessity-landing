@@ -103,6 +103,14 @@ async function section(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: join(FRAMES, name), fullPage: true, clip, animations: 'disabled' });
 }
 
+/** TYL-VIDEO-UP: the page from its top down to the end of the band (+120 px), the pair of frames «before / after» for the founder (owner.md). S9 calls it before its statements, so a red build still leaves its frame. */
+async function pageToBand(page: Page, name: string): Promise<void> {
+  if (!FRAMES) return;
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const clip = await page.evaluate(() => ({ x: 0, y: 0, width: document.documentElement.clientWidth, height: Math.max(...['#video', '[data-ty-chain]'].map((q) => (q === '#video' ? document.querySelector(q)! : document.querySelector(q)!.closest('section')!).getBoundingClientRect().bottom)) + window.scrollY + 120 }));
+  await page.screenshot({ path: join(FRAMES, name), fullPage: true, clip, animations: 'disabled' });
+}
+
 for (const width of [1440, 390]) {
   test(`video S1 (${width}): until the press the page asks nobody but itself, the demo's origins and its own still`, async ({ page, context }) => {
     const net = track(context);
@@ -198,9 +206,16 @@ for (const scheme of ['light', 'dark'] as const) {
       await openHome(page);
       const facade = facadeOf(page);
       await expect(facade).toHaveCount(1);
-      // from the link that stands right before the block: the next stop is the facade
-      await page.locator('#how p.more a').focus();
+      // TYL-VIDEO-UP (founder 06.12, place B): the block stands right under the Webappski strip, which is the last thing of the hero. From the button of
+      // the strip ONE Tab is the facade: nothing sits between them, and the facade is not inside the hero.
+      await page.getByTestId('pilot-hook-button').focus();
       await page.keyboard.press('Tab');
+      const stop = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement;
+        return { inHero: !!el.closest('.hero'), facade: el.matches('#video a.video-facade'), label: `${el.tagName.toLowerCase()}.${el.className} ${(el as HTMLAnchorElement).getAttribute?.('href') ?? ''}` };
+      });
+      expect(stop.facade, `one Tab from the button of the strip is the facade, the focus is on: ${stop.label}`).toBe(true);
+      expect(stop.inHero, 'the facade is outside the hero').toBe(false);
       await expect(facade).toBeFocused();
       const ring = await facade.evaluate((el) => [getComputedStyle(el), getComputedStyle(el, '::after')]
         .map((s) => ({ style: s.outlineStyle, width: parseFloat(s.outlineWidth) })));
@@ -329,18 +344,38 @@ for (const scheme of ['light', 'dark'] as const) {
         await expect(facade).toHaveCount(1);
         await aim(page);
         await posterLoaded(page);
+        await pageToBand(page, `page-${width}-${scheme}.png`);
         await expect(page.locator('#video')).toHaveClass(/\bsec--alt\b/);
         const bg = (selector: string) => page.locator(selector).evaluate((el) => getComputedStyle(el).backgroundColor);
-        expect(await bg('#video')).toBe(await bg('#any-business'));
-        expect(await bg('#video')).not.toBe(await bg('#how'));
-        const accent = await page.evaluate(() => {
+        const token = (name: string) => page.evaluate((n) => {
           const probe = document.createElement('span');
-          probe.style.backgroundColor = 'var(--accent)';
+          probe.style.backgroundColor = `var(--${n})`;
           document.body.appendChild(probe);
           const value = getComputedStyle(probe).backgroundColor;
           probe.remove();
           return value;
+        }, name);
+        // TYL-VIDEO-UP (place B): the band stands between the hero (it ends with the Webappski strip) and «Behind the chat», and both of them are bare. Only the band is painted
+        // (the colour of --bg2, which is not the colour of the page), and one hair line of --line parts it from the block under it; the hero ends without a line of its own, the line above the band is the band's own.
+        const band = await token('bg2');
+        const line = await token('line');
+        expect(band, 'the band is not the colour of the page').not.toBe(await token('bg'));
+        expect(await bg('#video')).toBe(band);
+        expect(await bg('body')).toBe(await token('bg'));
+        const around = await page.evaluate(() => {
+          const video = document.querySelector('#video')!;
+          const side = (el: Element | null) => { const s = getComputedStyle(el!); return { cls: (el as HTMLElement).className, bg: s.backgroundColor, top: `${s.borderTopWidth} ${s.borderTopColor}`, bottom: s.borderBottomWidth }; };
+          return { before: side(video.previousElementSibling), band: side(video), after: side(video.nextElementSibling) };
         });
+        expect(around.before.cls, 'the hero stands right above the band').toMatch(/\bhero\b/);
+        expect(around.before.bg, 'the hero is bare').toBe('rgba(0, 0, 0, 0)');
+        expect(around.before.bottom, 'the hero ends without a line').toBe('0px');
+        expect(around.band.top, 'the line above the band').toBe(`1px ${line}`);
+        expect(around.after.cls, '«Behind the chat» stands right under the band, a section as every block of the page').toBe('sec');
+        expect(around.after.bg, '«Behind the chat» is bare').toBe('rgba(0, 0, 0, 0)');
+        expect(around.after.top, 'the line between the band and «Behind the chat»').toBe(`1px ${line}`);
+        expect(await page.locator('#video + section.sec > .vc-wrap > .chain[data-ty-chain]').count(), 'the section under the band holds the chain, in its own wrap').toBe(1);
+        const accent = await token('accent');
         const style = (selector: string, prop: 'fill' | 'stroke') => page.locator(selector).evaluate((el, p) => getComputedStyle(el)[p], prop);
         expect(await style('#video .video-facade-icon rect', 'stroke'), 'the ring is the colour of the page').toBe(await bg('body'));
         expect(await style('#video .video-facade-icon rect', 'fill')).toBe(accent);
@@ -361,6 +396,113 @@ for (const scheme of ['light', 'dark'] as const) {
     });
   }
 }
+
+// ── TYL-VIDEO-UP (founder 06.12): the block stands right under the hero ───────────────────────────────────────────────────────────────────────
+// S13 prints where the top of the block and of the frame lie, and the layout shift of the page (the table for the founder, on the build before the move and on the build after it), and only then
+// asserts; one test per size, so that a red build prints every size. The woff2 files never arrive, as in free-ai-visibility-pilot.pw.ts: the swap of the page's own font is the one layout shift
+// that depends on the machine (l15-font-cls.pw.ts holds it), and here it would only be noise in a number that must be exact.
+
+interface VideoShiftWindow { __videoShifts: { value: number; inVideo: boolean }[]; __cls: number }
+
+async function openWatched(page: Page, width: number, height: number): Promise<void> {
+  await underPolicy(page);
+  await page.route((url) => url.hostname === 'localhost' && url.pathname.endsWith('.woff2'), (route) => route.abort());
+  await page.addInitScript(() => {
+    const w = window as unknown as VideoShiftWindow;
+    w.__videoShifts = [];
+    try {
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean; sources?: { node: Node | null }[] }[]) {
+          if (e.hadRecentInput) continue;
+          w.__videoShifts.push({ value: e.value, inVideo: (e.sources ?? []).some((s) => { const el = s.node instanceof Element ? s.node : s.node?.parentElement; return !!el?.closest('#video'); }) });
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+    } catch { /* an engine without layout-shift: the statements below fail on the missing list */ }
+  });
+  await openHome(page, { width, height });
+}
+
+/** Where the block lies (document coordinates, before any scroll of the test) and what stands around it. Null-safe: a build without the block still prints. */
+const topsOf = (page: Page) => page.evaluate(() => {
+  const edge = (el: Element | null | undefined, side: 'top' | 'bottom') => (el ? Math.round((el.getBoundingClientRect()[side] + window.scrollY) * 10) / 10 : null);
+  const hero = document.querySelector('section.hero');
+  const video = document.querySelector('#video');
+  const chain = document.querySelector('[data-ty-chain]');
+  const chainSec = chain?.closest('section') ?? null;
+  const whatSec = chainSec?.nextElementSibling ?? null;
+  const padTop = (el: Element | null) => (el ? parseFloat(getComputedStyle(el).paddingTop) : null);
+  return {
+    vh: window.innerHeight,
+    heroNext: hero?.nextElementSibling?.id ?? null,
+    heroTop: edge(hero, 'top'),
+    heroBottom: edge(hero, 'bottom'),
+    chainInHero: chainSec?.classList.contains('hero') ?? null,
+    chainPadTop: padTop(chainSec),
+    whatPadTop: padTop(whatSec),
+    chainOffset: chain && chainSec ? Math.round((chain.getBoundingClientRect().top - chainSec.getBoundingClientRect().top) * 10) / 10 : null,
+    videoTop: edge(video, 'top'),
+    videoBottom: edge(video, 'bottom'),
+    nextTop: edge(video?.nextElementSibling, 'top'),
+    facadeTop: edge(document.querySelector('#video a.video-facade'), 'top'),
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    cls: (window as unknown as VideoShiftWindow).__cls,
+  };
+});
+
+function printTops(width: number, height: number, t: Awaited<ReturnType<typeof topsOf>>): void {
+  const text = `TYL-VIDEO-UP top ${width}x${height} heroTop=${t.heroTop} heroBottom=${t.heroBottom} chainPadTop=${t.chainPadTop} videoTop=${t.videoTop} facadeTop=${t.facadeTop} vh=${t.vh} screens=${t.facadeTop === null ? 'none' : (t.facadeTop / t.vh).toFixed(2)} cls=${t.cls}`;
+  console.log(text);
+  test.info().annotations.push({ type: 'top', description: text });
+}
+
+const shiftsInVideo = (page: Page) => page.evaluate(() => (window as unknown as VideoShiftWindow).__videoShifts.filter((s) => s.inVideo));
+const twoFrames = (page: Page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
+for (const [width, height] of [[390, 844], [412, 823], [1350, 940], [1440, 900]] as const) {
+  test(`video S13 (${width}x${height}): the block is the section right under the hero (it ends with the Webappski strip), «Behind the chat» is a section of its own under it, seam to seam, its frame is below the first screen, and nothing in it moves`, async ({ page }) => {
+    await openWatched(page, width, height);
+    const t = await topsOf(page);
+    printTops(width, height, t);
+    expect(t.heroNext, 'the section right under the hero').toBe('video');
+    expect(Math.abs(t.videoTop! - t.heroBottom!), 'no gap and no overlap between the hero and the band').toBeLessThanOrEqual(1);
+    expect(Math.abs(t.nextTop! - t.videoBottom!), 'no gap and no overlap between the band and the block under it').toBeLessThanOrEqual(1);
+    // (2b) TYL-VIDEO-UP, place B: «Behind the chat» is a section as every block of the page: the room above it is the room of the section (as above «What it is»), no margin of its own on top of it
+    expect(t.chainInHero, 'the chain is no longer inside the hero').toBe(false);
+    expect(t.chainPadTop, 'the section of «Behind the chat» has the top room of «What it is»').toBe(t.whatPadTop);
+    expect(Math.abs(t.chainOffset! - 1 - t.chainPadTop!), 'the chain starts at the top room of its section, one hair line above it: no extra 56 px').toBeLessThanOrEqual(1);
+    expect(t.facadeTop!, 'the top of the frame lies below the first screen, so its still stays lazy (above it is a question for the founder, not a change of the attribute)').toBeGreaterThanOrEqual(t.vh);
+    expect(t.overflow, 'no sideways scroll').toBeLessThanOrEqual(0);
+    // FL-124: the page's own layout shift is 0 at these two sizes; at the other two it is only printed
+    if ((width === 390 && height === 844) || (width === 1440 && height === 900)) expect(t.cls, `CLS of the page at ${width}x${height}`).toBeLessThanOrEqual(0);
+    await aim(page);
+    await posterLoaded(page);
+    await twoFrames(page);
+    expect(await shiftsInVideo(page), 'nothing inside the block moves once its frame is looked at and its still has come').toEqual([]);
+  });
+}
+
+// The sizes the CLS guards of the page use (free-ai-visibility-pilot.pw.ts, l15-font-cls.pw.ts) and a very tall window: only printed, for the table of the founder.
+for (const [width, height] of [[1440, 844], [1280, 800], [768, 1024], [2560, 1440]] as const) {
+  test(`video S13p (${width}x${height}): where the block lies, printed and not asserted`, async ({ page }) => {
+    await openWatched(page, width, height);
+    printTops(width, height, await topsOf(page));
+  });
+}
+
+test('video S13c (control, 1440x900): when the hero grows over the block the observer sees a shift inside it, so "nothing moves" above is not empty by construction', async ({ page }) => {
+  await openWatched(page, 1440, 900);
+  await aim(page);
+  await posterLoaded(page);
+  // A visitor has the scroll anchoring of the browser, which keeps the block in place when what stands above it grows; the control takes it off, or the block would not move on the screen at all.
+  await page.evaluate(() => {
+    document.documentElement.style.overflowAnchor = 'none';
+    document.body.style.overflowAnchor = 'none';
+    (window as unknown as VideoShiftWindow).__videoShifts.length = 0;
+    document.querySelector<HTMLElement>('section.hero')!.style.paddingBottom = '96px';
+  });
+  await twoFrames(page);
+  expect((await shiftsInVideo(page)).length, 'the observer sees the block move when the hero above it grows by 40 px').toBeGreaterThan(0);
+});
 
 test('video S10: after another page and back, the still is there again and nothing is asked of YouTube', async ({ page }) => {
   const youtube = await stubYoutube(page);

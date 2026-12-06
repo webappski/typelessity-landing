@@ -193,7 +193,6 @@
 .kv { display: flex; flex-direction: column; }
 
 // ── the chain: say → extracted.json → your system ──
-.chain { margin-top: 56px; }
 .chain__intro { display: flex; flex-direction: column; gap: 10px; margin-bottom: 26px; max-width: 46em; }
 .chain__grid { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr) 40px minmax(0, 1fr); align-items: stretch; gap: 0; }
 .chain__col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
