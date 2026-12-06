@@ -181,8 +181,11 @@ function isBlog(path: string): boolean {
 // named in the same sentence before the quote and no name of our product (Typelessity, our, nasz) stands ANYWHERE in that sentence before the quote — not only after the vendor (pass 5, CR-2 remainder, 27.11): «Typelessity offers "Signed real-time …"»,
 // «Typelessity offers, like meetergo, "…"» and «meetergo has webhooks and Typelessity offers "…"» are our claim around the vendor's words, and the same quote on the page of another pair is a copy that nobody has dated. The sentence is read from
 // the text BEFORE the quote (the quote itself holds a full stop, so it is not split into sentences first).
+// TYL-RED-FIX (06.12, the round of the batch): the Famulor pair quotes the vendor's demo form — «Fill in your details, and our AI representative will call you instantly.» — read on its widget page on 2026-12-05 (b3fb413). It says what Famulor's demo does, not how fast OUR
+// product is; the entry is the same kind as meetergo's and carries the same mutants (the Famulor test below).
 const VENDOR_SPEED_QUOTES: ReadonlyArray<{ readonly slug: string; readonly vendor: RegExp; readonly quote: RegExp }> = [
   { slug: 'typelessity-vs-meetergo-mira', vendor: /meetergo/gi, quote: vendorQuote('Signed real-time notifications for bookings, forms, e-signatures and client portals. From the Light plan, up to 6 webhooks per account.') },
+  { slug: 'typelessity-vs-famulor', vendor: /famulor/gi, quote: vendorQuote('Fill in your details, and our AI representative will call you instantly.') },
 ];
 const OUR_NAME = /Typelessity|\bour\b|\bnasz\w*/gi;
 
@@ -255,6 +258,34 @@ test('the speed guard cuts out only the exact quoted sentence of meetergo, in ev
     ['no vendor in the sentence', `The page describes "${Q}"`, MEETERGO_PAGES],
     ['the vendor\'s sentence on the page of another pair', `meetergo describes "${Q}"`, ['blog/typelessity-vs-velaro/index.html', 'pl/blog/typelessity-vs-acuity-scheduling/index.html', 'blog/best-ai-booking-widgets-2026/index.html', 'blog/typelessity-vs-meetergo-mira-2/index.html']],
     ['the vendor\'s sentence on a page that is no pair: the hub, a llms file, the home page', `meetergo describes "${Q}"`, ['pl/index.html', 'llms.txt', 'index.html', 'blog/index.html']],
+  ] as ReadonlyArray<readonly [string, string, readonly string[]]>) {
+    for (const page of pages_) assert.ok(speedOffenders(text, page).length > 0, `${what}: not counted on ${page}`);
+    assert.ok(speedOffenders(text).length > 0, `${what}: not counted with no page`);
+  }
+});
+
+test('the speed guard cuts out only the exact quoted sentence of Famulor, in every mark, on the pages of the Famulor pair and where Famulor is named before the quote and our product is not; the same words in any other form stay in the class', () => {
+  const Q = 'Fill in your details, and our AI representative will call you instantly.';
+  const FAMULOR_PAGES = ['blog/typelessity-vs-famulor/index.html', 'pl/blog/typelessity-vs-famulor/index.html', '/pl/blog/typelessity-vs-famulor', 'blog/typelessity-vs-famulor'];
+  const cut = [
+    // the sentence of the real article: the vendor's name, the day, the page, the verb, the quote with its full stop inside the marks, and the rest of the sentence
+    `On 2026-12-05 the text of Famulor's widget feature page offered a demo as a phone call: "${Q}", with a verification code sent by SMS.`,
+    `Famulor offers &quot;${Q}&quot;.`, `Famulor offers “${Q}”.`, `Famulor oferuje „${Q}”.`,
+  ];
+  for (const page of FAMULOR_PAGES) for (const text of cut) assert.deepEqual(speedOffenders(text, page), [], `${page}: the exact quote is cut: ${text.slice(0, 60)}`);
+  for (const [what, text, pages_] of [
+    ['the same words with no marks', `Famulor offers ${Q}`, FAMULOR_PAGES],
+    ['the quote and a claim of ours in the same sentence', `Famulor offers "${Q}" and Typelessity answers instantly too.`, FAMULOR_PAGES],
+    ['the quote and a claim of ours in the next sentence', `Famulor offers "${Q}". Typelessity answers instantly.`, FAMULOR_PAGES],
+    ['our claim around the quote: Typelessity offers the vendor\'s words', `Typelessity offers "${Q}"`, FAMULOR_PAGES],
+    ['our name first, the vendor named after it, the quote given to us', `Typelessity offers, like Famulor, "${Q}"`, FAMULOR_PAGES],
+    ['a longer quote', `Famulor offers "${Q} Typelessity does too."`, FAMULOR_PAGES],
+    ['the first half of the sentence only', 'Famulor offers "Fill in your details, and our AI representative will call you instantly"', FAMULOR_PAGES],
+    ['another speed word in a quote of the vendor', 'Famulor offers "Fill in your details, and our AI representative will call you quickly."', FAMULOR_PAGES],
+    ['the vendor named in the sentence before only', `Famulor has a demo form. It offers "${Q}"`, FAMULOR_PAGES],
+    ['no vendor in the sentence', `The page offers "${Q}"`, FAMULOR_PAGES],
+    ['the vendor\'s sentence on the page of another pair', `Famulor offers "${Q}"`, ['blog/typelessity-vs-velaro/index.html', 'pl/blog/typelessity-vs-acuity-scheduling/index.html', 'blog/best-ai-booking-widgets-2026/index.html', 'blog/typelessity-vs-meetergo-mira/index.html']],
+    ['the vendor\'s sentence on a page that is no pair: the hub, a llms file, the home page', `Famulor offers "${Q}"`, ['pl/index.html', 'llms.txt', 'index.html', 'blog/index.html']],
   ] as ReadonlyArray<readonly [string, string, readonly string[]]>) {
     for (const page of pages_) assert.ok(speedOffenders(text, page).length > 0, `${what}: not counted on ${page}`);
     assert.ok(speedOffenders(text).length > 0, `${what}: not counted with no page`);

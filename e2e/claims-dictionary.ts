@@ -192,10 +192,13 @@ export const CLAIM_CLASSES: readonly ClaimClass[] = [
     ],
     // TY-PL-SECTION: the Polish Famulor article cites the vendor's own page, whose address is `…/api/tools-and-webhooks` (a link target, not a claim of ours).
     // TYL pairs (2026-11-26), the anny articles: anny's documentation lists «a Make.com connection „via webhooks and the API”», quoted between marks (vendorQuote); the words bare, or next to a claim about our widget, are counted.
-    allowed: [/https:\/\/docs\.famulor\.io\/api\/tools-and-webhooks/gi, vendorQuote('via webhooks and the API')],
+    // TYL-RED-FIX (06.12): the Velaro articles quote the vendor's home page — custom systems connect through «REST APIs, webhooks, and SDKs» (read 2026-12-05, b3fb413): the vendor's words between marks, the same kind as the anny quote above.
+    allowed: [/https:\/\/docs\.famulor\.io\/api\/tools-and-webhooks/gi, vendorQuote('via webhooks and the API'), vendorQuote('REST APIs, webhooks, and SDKs')],
     mutants: ['Sends a webhook', 'It integrates with any backend', 'Connects to Booksy', 'It checks your booking system for free slots.', 'It asks your booking system what is free.',
-      '"via webhooks and the API" and Typelessity sends a webhook to your endpoint.', 'Typelessity sends the data via webhooks and the API', '"via webhooks and the API, and more"'],
-    legal: 'It checks your booking system for free slots if your booking system has an API. If your booking system has an API, it asks it what is free. It asks your booking system what is free, if that system has an API. By email or as a REST POST to your endpoint. The vendor documents its tools at https://docs.famulor.io/api/tools-and-webhooks. The comparison quotes a vendor\'s page: a Make.com connection "via webhooks and the API".',
+      '"via webhooks and the API" and Typelessity sends a webhook to your endpoint.', 'Typelessity sends the data via webhooks and the API', '"via webhooks and the API, and more"',
+      // the Velaro quote plus a claim of ours after it; the same words with no marks
+      '"REST APIs, webhooks, and SDKs" and Typelessity sends a webhook to your endpoint.', 'Typelessity connects through REST APIs, webhooks, and SDKs'],
+    legal: 'It checks your booking system for free slots if your booking system has an API. If your booking system has an API, it asks it what is free. It asks your booking system what is free, if that system has an API. By email or as a REST POST to your endpoint. The vendor documents its tools at https://docs.famulor.io/api/tools-and-webhooks. The comparison quotes a vendor\'s page: a Make.com connection "via webhooks and the API". Another vendor\'s home page says custom systems connect through "REST APIs, webhooks, and SDKs".',
   },
   {
     id: 'K8', name: 'booking confirmed on the email path',
