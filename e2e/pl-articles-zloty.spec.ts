@@ -15,6 +15,8 @@ import { HOME } from '../src/app/pages/home/home.content';
 //   P3 inside the brackets of a sum nothing but the sum: no rate, no date, no «ok.», no word about the invoice (zlotySaysTooMuch of e2e/zloty-guard.ts, the rule of the hub; read on the brackets, not on the line:
 //      the lines that carry our prices carry «stan na 05.12.2026» of the euro prices too, and that date stays);
 //   P4 the English articles carry no «zł» at all.
+//   P5 (TYL-ZL-ARTICLES part 3, F3 of the test design) no Polish text says that we settle, invoice or take payment in euro («rozliczać się w euro», «faktura w euro», «zapłacisz w euro»): a Pole is invoiced in złoty,
+//      and the pages do not write a word about the invoice at all.
 // A vendor's price is never converted: the guard reads the price of a vendor only to refuse a sum next to it. The vendor's own words with a number of ours («€79 and €149 a month» of meetergo) are cut out of P1 as in
 // src/app/lib/price-labels.spec.ts (quotedVendorPrices of e2e/comparison-pairs.ts). The hub, the page for web developers and every non-Polish page are held by pl-section 1i and webdev-page Z1; the rules ZL_SUM and zlotySaysTooMuch are theirs, moved to e2e/zloty-guard.ts.
 
@@ -22,7 +24,7 @@ const BLOG = new URL('../src/assets/content/blog/', import.meta.url);
 const PL_DIR = new URL('pl/', BLOG);
 const files = (dir: URL): string[] => readdirSync(dir).filter((f) => f.endsWith('.mdx')).sort();
 const read = (dir: URL, file: string): string => readFileSync(new URL(file, dir), 'utf8');
-const NBSP = ' ';
+const NBSP = '\u00a0';
 
 // ── what the code of the site says our prices are ─────────────────────────────────────────────────────────────────────────────────
 const PAID = [1, 2, 3].map((i) => HOME.pricing.tiers[i]!);
@@ -41,7 +43,9 @@ const cutsOf = (slug: string): string[] => (COMPARISON_PAIRS.find((p) => p.slug 
 /** The source with the vendor's own words that carry a number of ours replaced by § of the same length (the line and the column of everything else stay). */
 const cutQuotes = (source: string, cuts: readonly string[]): string => cuts.reduce((text, words) => text.split(words).join('§'.repeat(words.length)), source);
 const lineAt = (text: string, index: number): number => text.slice(0, index).split('\n').length;
-const pairOf = (amount: number): RegExp => new RegExp(`^[${NBSP} ]netto \\(${escapeRe(SUM_OF.get(amount)!)}[${NBSP} ]netto\\)`);
+/** What may follow the sum inside the brackets: nothing, or the limit of the plan the sentence names («; do 500»: the Housecall Pro lists print «(671 zł netto; do 500)»). A rate, a date or any other word is not a limit. */
+const LIMIT = '(?:; do \\d+)?';
+const pairOf = (amount: number): RegExp => new RegExp(`^[${NBSP} ]netto \\(${escapeRe(SUM_OF.get(amount)!)}[${NBSP} ]netto${LIMIT}\\)`);
 
 interface Hit { readonly index: number; readonly end: number; readonly text: string; readonly amount: number }
 const ourPrices = (text: string): Hit[] => [...text.matchAll(new RegExp(OUR_PRICE_SOURCE, 'g'))].map((m) => ({ index: m.index!, end: m.index! + m[0].length, text: m[0], amount: Number(m[1]!.replace(/\D/g, '')) }));
@@ -49,12 +53,12 @@ const ourPrices = (text: string): Hit[] => [...text.matchAll(new RegExp(OUR_PRIC
 /** P1: the sum of the code after each price of ours. */
 function pairingProblems(source: string, cuts: readonly string[] = []): string[] {
   const text = cutQuotes(source, cuts);
-  return ourPrices(text).filter((h) => !pairOf(h.amount).test(text.slice(h.end))).map((h) => `line ${lineAt(text, h.index)}: «${h.text.replace(/\u00a0/g, ' ')}» is not followed by « netto (${SUM_OF.get(h.amount)!.replace(/\u00a0/g, ' ')} netto)» (the no-break space inside the sum is the code's)`);
+  return ourPrices(text).filter((h) => !pairOf(h.amount).test(text.slice(h.end))).map((h) => `line ${lineAt(text, h.index)}: «${h.text.replace(/\u00a0/g, ' ')}» is not followed by « netto (${SUM_OF.get(h.amount)!.replace(/\u00a0/g, ' ')} netto)», or with «; do N» before the bracket closes (the no-break space inside the sum is the code's)`);
 }
 
 /** P2: a sum in złoty stands only right after a price of ours with «netto»; every «zł» is such a sum. `flat` folds the no-break spaces one for one, so the columns stay. */
 function strangersProblems(source: string): string[] {
-  const flat = source.replace(/[  ]/g, ' ');
+  const flat = source.replace(/[\u00a0\u202f]/g, ' ');
   const after = new RegExp(`${OUR_PRICE_SOURCE} netto \\($`);
   const out: string[] = [];
   const sums = new Set<number>();
@@ -68,7 +72,7 @@ function strangersProblems(source: string): string[] {
 
 /** P3: the brackets that hold a sum hold nothing but the sum. */
 function bracketProblems(source: string): string[] {
-  const flat = source.replace(/[  ]/g, ' ');
+  const flat = source.replace(/[\u00a0\u202f]/g, ' ');
   return [...flat.matchAll(/\([^()]*(?<!\p{L})zł(?!\p{L})[^()]*\)/gu)].flatMap((m) => zlotySaysTooMuch(m[0]).map((p) => `line ${lineAt(flat, m.index!)}: ${p}`));
 }
 
@@ -87,7 +91,7 @@ test('the sums of the code are the decided ones: 149, 369 and 1099 € × 4,5 ro
   const decided = DECIDED_TIERS.filter((t) => t.price > 0);
   assert.deepEqual(PAID.map((t) => amountOf(t.price)), decided.map((t) => t.price), 'the paid tiers of the site are the decided ones');
   assert.deepEqual(PAID.map((t) => amountOf(zloty(t.price))), decided.map((t) => zlOf(t.price)), 'the sums of the code are the decided ones');
-  for (const sum of SUM_OF.values()) assert.match(sum, /^\d+ zł$/, 'the Polish form: the number, U+00A0, «zł»');
+  for (const sum of SUM_OF.values()) assert.match(sum, /^\d+\u00a0zł$/, 'the Polish form: the number, U+00A0, «zł»');
 });
 
 test('every Polish article: after each price of ours in euro stands its sum in złoty from the code, «netto» after both, and no other sum, rate, date, «ok.» or word about the invoice stands in the brackets', () => {
@@ -104,15 +108,50 @@ test('the guard is not empty: each paid amount of the site is found in the ten-t
   for (const file of PL_FILES) {
     const text = read(PL_DIR, file);
     prices += ourPrices(cutQuotes(text, cutsOf(slugOf(file)))).length;
-    sums += [...text.replace(/[  ]/g, ' ').matchAll(ZL_SUM)].length;
+    sums += [...text.replace(/[\u00a0\u202f]/g, ' ').matchAll(ZL_SUM)].length;
   }
   assert.ok(prices > inSummary.length, 'a pair names our prices (a guard that reads only the summary)');
+  const limitForm = PL_FILES.reduce((n, file) => n + (read(PL_DIR, file).match(/netto; do \d+\)/g) ?? []).length, 0);
+  assert.ok(limitForm > 0, 'the form «(671 zł netto; do 500)» of the Housecall Pro lists is on the page (a limit the guard never reads is a dead branch)');
   assert.equal(sums, prices, `the sums in złoty (${sums}) are as many as the prices of ours in euro (${prices})`);
 });
 
 test('P4 no English article carries «zł»', () => {
   assert.ok(EN_FILES.length >= 10, 'the English articles are read');
   for (const file of EN_FILES) assert.deepEqual(englishProblems(read(BLOG, file)), [], file);
+});
+
+// ── P5: no Polish text says that we settle in euro ────────────────────────────────────────────────────────────────────────────────
+
+/** The words of settling, invoicing or paying, then «w euro» (`\p{L}`, not `\w`: in JS `\w` is ASCII, «rozlicz\w*» would stop before the «ć» of «rozliczać»; `\s` reads the no-break space too). */
+const SETTLES_IN_EURO = /(rozlicz\p{L}*|faktur\p{L}*|płac\p{L}*|płać\p{L}*|płat\p{L}*|zapłac\p{L}*|zapłać\p{L}*)[\s\u00a0]+(się[\s\u00a0]+)?w[\s\u00a0]+euro/giu;
+const SRC = new URL('../src/', import.meta.url);
+/** Every Polish text a visitor reads on the landing as a source: the eight articles, the page for web developers and the Polish dictionary of the site. */
+const POLISH_TEXTS: ReadonlyArray<{ readonly name: string; readonly source: string }> = [
+  ...PL_FILES.map((file) => ({ name: `blog/pl/${file}`, source: read(PL_DIR, file) })),
+  ...['app/pages/for-web-developers/for-web-developers.content.pl.ts', 'app/i18n/translations.pl.ts'].map((file) => ({ name: file, source: readFileSync(new URL(file, SRC), 'utf8') })),
+];
+const settlesInEuro = (source: string): string[] => [...source.matchAll(SETTLES_IN_EURO)].map((m) => `line ${lineAt(source, m.index!)}: «${m[0].replace(/\u00a0/g, ' ')}»`);
+
+test('P5 no Polish article, no Polish text of the page for web developers and no Polish string of the site says that we settle, invoice or take payment in euro', () => {
+  assert.ok(POLISH_TEXTS.length >= 10, 'the Polish texts are read');
+  for (const { name, source } of POLISH_TEXTS) assert.deepEqual(settlesInEuro(source), [], name);
+});
+
+test('P5 mutants: the sentence that stood at typelessity-vs-housecall-pro.mdx:199, and the other forms of the class, are red in every Polish text; the true words about the euro stay green', () => {
+  const housecall = POLISH_TEXTS.find((x) => x.name.endsWith('typelessity-vs-housecall-pro.mdx'))!.source;
+  const anchor = `Chcesz zacząć od planu Free Pilot 0${NBSP}€ do 50 zgłoszeń`;
+  assert.ok(housecall.includes(anchor), 'the item of Housecall Pro is in the source');
+  const restored = housecall.replace('- **Chcesz zacząć od planu Free Pilot', `- **Chcesz rozliczać się w${NBSP}euro i${NBSP}zacząć od planu Free Pilot`);
+  assert.notEqual(restored, housecall, 'the mutant «the sentence of 199 restored» changes nothing');
+  assert.notDeepEqual(settlesInEuro(restored), [], 'the sentence that stood at line 199 («Chcesz rozliczać się w euro i zacząć od planu Free Pilot…») stays green');
+  for (const sentence of [
+    `Chcesz rozliczać się w${NBSP}euro.`, 'Zapłacisz w euro.', 'Zapłacisz w\u00a0euro.', 'Faktura w euro.', 'Faktury w euro co miesiąc.', 'Płatności w euro są możliwe.', 'Płatność w\u00a0euro.',
+    'Rozliczamy się w euro.', 'Rozliczamy w euro.', 'Płacisz w euro.', 'Płacić w euro.',
+  ]) for (const { name, source } of POLISH_TEXTS) assert.notDeepEqual(settlesInEuro(`${source}\n\n${sentence}\n`), [], `${name}: «${sentence}» stays green`);
+  // the true words about the euro are no claim about our settling: the plans in euro, the price of a vendor, a payment we do not take
+  for (const legal of [`Plany w${NBSP}euro za miesiąc.`, `Płatności od Twoich klientów Typelessity nie przyjmuje.`, `Ceny w${NBSP}euro, tak jak na stronie.`, `przy rozliczeniu rocznym w${NBSP}euro`, 'Ceny podajemy w euro, a obok w złotych.'])
+    assert.deepEqual(settlesInEuro(legal), [], `a true sentence is red: ${legal}`);
 });
 
 // ── the class, by mutants of the real texts (in memory only: the files of src/assets/content/blog are never written) ───────────────
@@ -146,8 +185,10 @@ test('mutants of the pairing: a wrong sum, no sum, a plain space before «zł»,
   mutantsEverywhere('the sum of the old rate 4,40', (tail, amount) => tail.replace(sumNumber(amount), String(Math.round((amount * 4.4)))));
   mutantsEverywhere('the euro price printed as the sum («149 zł»)', (tail, amount) => tail.replace(sumNumber(amount), String(amount)));
   mutantsEverywhere('a plain space before «zł»', (tail) => tail.replace(`${NBSP}zł`, ' zł'));
-  mutantsEverywhere('no «netto» after the sum', (tail) => tail.replace(/[  ]netto\)$/, ')'));
-  mutantsEverywhere('«brutto» after the sum', (tail) => tail.replace(/netto\)$/, 'brutto)'));
+  mutantsEverywhere('no «netto» after the sum', (tail) => tail.replace(/[\u00a0 ]netto(?=(?:; do \d+)?\)$)/, ''));
+  mutantsEverywhere('«brutto» after the sum', (tail) => tail.replace(/netto(?=(?:; do \d+)?\)$)/, 'brutto'));
+  mutantsEverywhere('something after the sum that is no limit of the plan (the limit is «; do N»)', (tail) => tail.replace(/\)$/, '; do końca roku)'));
+  mutantsEverywhere('the limit with a comma instead of the semicolon', (tail) => tail.replace(/\)$/, ', do 500)'));
   mutantsEverywhere('the sum of the next tier', (tail, amount) => {
     const all = [...SUM_OF.keys()];
     return tail.replace(sumNumber(amount), sumNumber(all[(all.indexOf(amount) + 1) % all.length]!));
@@ -174,7 +215,7 @@ test('mutants of the scope: a sum after a vendor\'s price, inside a vendor\'s qu
     assert.deepEqual(articleProblems(source, slug), [], `${file}: the real text is green before the mutant`);
     const ours = new Set(ourPrices(cutQuotes(source, cutsOf(slug))).map((h) => h.index));
     // a price of a vendor: a number, a no-break space, «€» or «USD» (the notation of the Polish articles); the ones that are ours are skipped
-    for (const m of source.matchAll(/(?<![\d.,])\d+(?:,\d+)?[  ](?:€|USD(?!\w))/g)) {
+    for (const m of source.matchAll(/(?<![\d.,])\d+(?:,\d+)?[\u00a0 ](?:€|USD(?!\w))/g)) {
       if (ours.has(m.index!)) continue;
       const end = m.index! + m[0].length;
       const mutated = `${source.slice(0, end)} (${SUM_OF.get([...SUM_OF.keys()][0]!)!}${NBSP}netto)${source.slice(end)}`;

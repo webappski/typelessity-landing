@@ -5,9 +5,12 @@ import { DECIDED_TIERS } from './price-decision-2026-11-25';
 // no date, no «ok.», no word about the currency of the invoice (for a Pole it is the złoty, so «Faktury wystawiamy w euro» would be false). The rate and the sums are the DECISION typed here, not read back from the component:
 // a change of the rate or of the rounding in the code is red, and so is a sum that stays old. All three sums stand exactly on a half (670,5 / 1660,5 / 4945,5), so the round-half-up is held by the numbers themselves.
 //
-// TYL-ZL-ARTICLES (founder 2026-12-07, «Да, злоты на странице для создателей сайтов тоже, и в статьях!»): these rules moved here from e2e/pl-section.spec.ts, word for word, because two specs read them now: the hub (1i, on the built
-// page) and the Polish articles (e2e/pl-articles-zloty.spec.ts, on the sources). The hub keeps the decision typed here; the articles take the expected sums from the code of the site (src/app/lib/zloty.ts), and one test there holds the two
+// TYL-ZL-ARTICLES (founder 2026-12-07, «Да, злоты на странице для создателей сайтов тоже, и в статьях!»): these rules moved here from e2e/pl-section.spec.ts, word for word, because two specs read them: the hub (1i, on the built
+// page) and the Polish articles (e2e/pl-articles-zloty.spec.ts, on the sources); a third, webdev-page Z1, takes ZL_SUM and zlOf (part 3, below). The hub keeps the decision typed here; the articles take the expected sums from the code of the site (src/app/lib/zloty.ts), and one test there holds the two
 // together.
+// Part 3 (07.12): e2e/webdev-page.spec.ts (Z1) imports ZL_SUM and zlOf from here too and its own copies are gone, so the rate (ZL_RATE) and the rounding (zlOf) are written once in the guards, and every guard
+// of a złoty sum reads them from this file. The three sums themselves stand as typed numbers in two places by design, each the check of its own page against the decision: pl-section 1i ([671, 1661, 4946]) and
+// webdev-page Z1 (ZL_DECIDED).
 export const ZL_RATE = 4.5;
 export const zlOf = (euro: number): number => Math.round(euro * ZL_RATE);
 /** A sum in złoty: the number (a group separator only above 9 999), a space, «zł» that is not the beginning of a longer word («złożyć», «złotych»); not preceded by a digit, «,» or «.», so the rate «4,50 zł» is not a sum. */

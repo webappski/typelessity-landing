@@ -10,6 +10,7 @@ import { INSTALL } from '../src/app/pages/install/install.content';
 import { PRICING_FAQ } from '../src/app/pages/pricing/pricing.content';
 import { plNotationIssues } from '../src/app/lib/pl-notation';
 import { countClaims } from './claims-dictionary';
+import { ZL_SUM, zlOf } from './zloty-guard';
 import { distFilesystem, follow, loadRoutes } from './vercel-effective';
 
 // TY-FSR-WEBDEV-PAGE: /for-web-developers (C1) and its Polish page /pl/dla-tworcow-stron (C2), for people who build websites for businesses that take bookings.
@@ -290,12 +291,8 @@ test('Q1 (C2) the Polish page: its own head, the same facts as the English one, 
 
 // Z1 (TY-FSR-PL-PRICE-ZL, the page for web developers; founder 2026-12-06, «по 4.5 … округли, и вот оно и будет сумма»; «мы не выставляем фактуры в евро для ПОЛЯКОВ … просто напиши для них сумму в польских злотых»):
 // under the four cards the Polish page prints the three paid prices in złoty, the line of the hub /pl (the same key, the same calculation in src/app/lib/zloty.ts): the euro price × 4,5, rounded half up, «netto» after
-// each, nothing else (no rate, no date, no «ok.», nothing about the invoice). The rate and the sums are the DECISION typed here, not read back from the code: a changed rate or rounding is red, and so is a sum that stays old.
-const ZL_RATE = 4.5;
-const zlOf = (euroPrice: number): number => Math.round(euroPrice * ZL_RATE);
+// each, nothing else (no rate, no date, no «ok.», nothing about the invoice). The rate and the rounding (ZL_RATE, zlOf of e2e/zloty-guard.ts, shared with pl-section 1i and pl-articles-zloty) and the sums (ZL_DECIDED below) are the DECISION typed in the specs, not read back from the code: a changed rate or rounding is red, and so is a sum that stays old.
 const ZL_DECIDED: ReadonlyArray<readonly [string, number]> = [['Starter', 671], ['Pro', 1661], ['Enterprise', 4946]];
-/** A sum in złoty in plain text: not preceded by a digit, «,» or «.»; «zł» not the beginning of a longer word. */
-const ZL_SUM = /(?<![\d,.])(\d+(?: \d{3})*) zł(?!\p{L})/gu;
 
 /** What the Polish page must say about the sums; `[]` = it holds. `bodyHtml` is the `<main>` of the page. */
 function zlotyLineProblems(bodyHtml: string): string[] {
