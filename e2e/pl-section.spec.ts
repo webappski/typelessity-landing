@@ -10,6 +10,7 @@ import { DECIDED_TIERS, RETIRED_PAIRS } from './price-decision-2026-11-25';
 import { distFilesystem, follow, loadRoutes, respond } from './vercel-effective';
 import { EN } from '../src/app/i18n/translations.en';
 import { PL } from '../src/app/i18n/translations.pl';
+import { ZL_SUM, zlOf, zlotyProblems, zlotySaysTooMuch } from './zloty-guard';
 
 // TY-PL-SECTION C3b-2b: the Polish section as a crawler and a browser receive it. Reads the bytes of `npm run build` (run it first).
 // Every scenario reads dist INSIDE its own test(): a spec that read it at load would give one load error instead of a red per scenario
@@ -242,34 +243,8 @@ test('1h the prices on the hub are the four decided ones, in the Polish form («
   assert.match('Enterprise €1,099', /€\s?\d/);
 });
 
-// TY-FSR-PL-PRICE-ZL (founder 2026-12-06, «по 4.5, наверное. Посчитай, сколько это будет в польских злотых, округли, и вот оно и будет сумма»; then «мы не выставляем фактуры в евро для ПОЛЯКОВ потому что мы польская
-// фирма — просто напиши для них сумму в польских злотых и ВСЕ»): the hub prints, next to the euro prices, the same three prices in złoty — the euro price × 4,5, rounded to a whole złoty, half up — and nothing else: no rate,
-// no date, no «ok.», no word about the currency of the invoice (for a Pole it is the złoty, so «Faktury wystawiamy w euro» would be false). The rate and the sums are the DECISION typed here, not read back from the component:
-// a change of the rate or of the rounding in the code is red, and so is a sum that stays old. All three sums stand exactly on a half (670,5 / 1660,5 / 4945,5), so the round-half-up is held by the numbers themselves.
-const ZL_RATE = 4.5;
-const zlOf = (euro: number): number => Math.round(euro * ZL_RATE);
-/** A sum in złoty: the number (a group separator only above 9 999), a space, «zł» that is not the beginning of a longer word («złożyć», «złotych»); not preceded by a digit, «,» or «.», so the rate «4,50 zł» is not a sum. */
-const ZL_SUM = /(?<![\d,.])(\d+(?: \d{3})*) zł(?!\p{L})/gu;
-
-/** What the złoty line of the hub must say; `[]` = it does. `text` is visible text with every space plain (the whole page or the paragraph of the prices). */
-function zlotyProblems(text: string): string[] {
-  const paid = DECIDED_TIERS.filter((t) => t.price > 0);
-  const out: string[] = [];
-  const found = [...text.matchAll(ZL_SUM)].map((m) => Number(m[1]!.replace(/ /g, '')));
-  const want = paid.map((t) => zlOf(t.price));
-  if (found.join() !== want.join()) out.push(`the sums in złoty are [${found.join(', ')}], the decided ones are [${want.join(', ')}] (in the order of the tiers, nothing else with «zł»)`);
-  for (const t of paid) if (!new RegExp(`(?<![\\w])${t.name} ${zlOf(t.price)} zł netto(?!\\p{L})`, 'u').test(text)) out.push(`${t.name}: «${t.name} ${zlOf(t.price)} zł netto» is not on the hub`);
-  return out;
-}
-/** What the paragraph of the prices must NOT say: the sum is the price, not a conversion («ok.», a rate, a date), and the invoice of a Pole is not in euro (it is in złoty; the page says nothing about it). Read on the paragraph only: a Polish article listed below may say «faktury». */
-function zlotySaysTooMuch(paragraph: string): string[] {
-  const out: string[] = [];
-  if (/\bok\.\s*\d/.test(paragraph)) out.push('a sum is written as an estimate («ok. N zł»); the founder wants the sum');
-  if (/\bkurs/i.test(paragraph)) out.push('the paragraph names a rate («kurs»); the founder wants the sums only');
-  if (/faktur/i.test(paragraph)) out.push('the paragraph says something about the invoice («faktur…»); the invoice of a Pole is in złoty and the page does not say it either way');
-  if (/\d{1,2}[.\/]\d{1,2}[.\/]20\d\d|\b20\d\d-\d\d-\d\d\b/.test(paragraph)) out.push('the paragraph prints a date next to the sums (no date of a rate: the rate is fixed)');
-  return out;
-}
+// TY-FSR-PL-PRICE-ZL (founder 2026-12-06): the rate, the sums and the rules of the złoty line (ZL_RATE, zlOf, ZL_SUM, zlotyProblems, zlotySaysTooMuch) moved word for word to e2e/zloty-guard.ts (TYL-ZL-ARTICLES, 07.12):
+// the Polish articles read the same rules now (e2e/pl-articles-zloty.spec.ts). Test 1i below is unchanged.
 
 test('1i the hub prints the three paid prices in złoty (the euro price × 4,5, rounded half up), «netto» after each, nothing about a rate or an invoice, in the paragraph of the euro prices, and no page outside the Polish ones prints a sum in złoty', () => {
   const paid = DECIDED_TIERS.filter((t) => t.price > 0);

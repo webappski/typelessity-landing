@@ -10,7 +10,7 @@ export const BLOG_INDEX_PL: BlogIndexEntry[] = [
     "title": "Widżet rezerwacji z AI na stronę: 9 narzędzi",
     "description": "Dziewięć czatów AI do rezerwacji na liście, siedem porównanych według stron producentów z 05.12.2026: który oddaje zgłoszenie do Twojego systemu?",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-05",
+    "updatedAt": "2026-12-07",
     "category": "Comparison"
   },
   {
@@ -18,7 +18,7 @@ export const BLOG_INDEX_PL: BlogIndexEntry[] = [
     "title": "Acuity Booking Assistant czy Typelessity: co wybrać?",
     "description": "Acuity Booking Assistant i Typelessity: język odpowiedzi (polski niewymieniony), plan i cena w USD, dane i RODO. Strony Acuity z 05.12.2026.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-05",
+    "updatedAt": "2026-12-07",
     "category": "Comparison"
   },
   {
@@ -26,7 +26,7 @@ export const BLOG_INDEX_PL: BlogIndexEntry[] = [
     "title": "anny czy Typelessity: system rezerwacji czy czat zamiast formularza",
     "description": "anny i Typelessity porównane: system rezerwacji z asystentem czy czat w miejsce formularza, język polski, RODO, dane, jednostki cen. Stan anny: 05.12.2026.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-05",
+    "updatedAt": "2026-12-07",
     "category": "Comparison"
   },
   {
@@ -42,7 +42,7 @@ export const BLOG_INDEX_PL: BlogIndexEntry[] = [
     "title": "Housecall Pro CSR AI czy Typelessity: który czat pasuje do strony?",
     "description": "Typelessity i Housecall Pro CSR AI: gdzie żyje asystent, ceny w dolarach i euro, język polski, dane i regulamin (RODO). Strony Housecall Pro z 05.12.2026.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-05",
+    "updatedAt": "2026-12-07",
     "category": "Comparison"
   },
   {
@@ -50,7 +50,7 @@ export const BLOG_INDEX_PL: BlogIndexEntry[] = [
     "title": "meetergo Mira czy Typelessity: który czat na stronę?",
     "description": "Typelessity i meetergo Mira: gdzie działa asystent, polski w czacie i telefonie, dane i podwykonawcy (RODO), ceny w euro. Strony z 05.12.2026.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-05",
+    "updatedAt": "2026-12-07",
     "category": "Comparison"
   },
   {
@@ -58,7 +58,7 @@ export const BLOG_INDEX_PL: BlogIndexEntry[] = [
     "title": "SiteSpeakAI czy Typelessity: odpowiedzi czy zgłoszenie rezerwacji?",
     "description": "SiteSpeakAI i Typelessity porównane: odpowiedzi czy zgłoszenie rezerwacji, język polski, dane i RODO, jednostki cen. Strony SiteSpeakAI z 05.12.2026.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-05",
+    "updatedAt": "2026-12-07",
     "category": "Comparison"
   },
   {
@@ -66,7 +66,7 @@ export const BLOG_INDEX_PL: BlogIndexEntry[] = [
     "title": "Velaro czy Typelessity: platforma czatu czy czat rezerwacji",
     "description": "Typelessity i Velaro: cennik, rezerwacje przez Square i Mindbody, język polski, DPA i region danych. Stan na 05.12.2026.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-05",
+    "updatedAt": "2026-12-07",
     "category": "Comparison"
   }
 ];
