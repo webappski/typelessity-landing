@@ -34,7 +34,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "anny Assistant or Typelessity: booking system or chat?",
     "description": "anny Assistant and Typelessity compared on where the booking lives, channels, data and price units, from anny's docs and pages checked 2026-12-05.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-05",
+    "updatedAt": "2026-12-08",
     "category": "Comparison"
   },
   {
@@ -42,7 +42,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "Famulor or Typelessity: which fits website bookings?",
     "description": "Typelessity and Famulor compared on channels, how a booking ends, data processing and price units; Famulor's pages checked 2026-12-05.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-05",
+    "updatedAt": "2026-12-08",
     "category": "Comparison"
   },
   {
@@ -50,7 +50,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "Housecall Pro CSR AI or Typelessity: which fits your site?",
     "description": "Typelessity and Housecall Pro CSR AI chat compared: where a booking ends, setup, platform prices versus requests, data; vendor pages read 2026-12-05.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-05",
+    "updatedAt": "2026-12-08",
     "category": "Comparison"
   },
   {
@@ -66,7 +66,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "SiteSpeakAI or Typelessity: answers or booking requests?",
     "description": "Typelessity and SiteSpeakAI compared on purpose, how a booking ends, voice, data processing and price units, from SiteSpeakAI pages checked 2026-12-05.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-06",
+    "updatedAt": "2026-12-08",
     "category": "Comparison"
   },
   {
@@ -82,7 +82,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "AI booking widgets for beauty salons, compared",
     "description": "What a hair or beauty salon needs from online booking, how booking platforms differ from a booking chat on your own site, and what to ask each vendor.",
     "publishedAt": "2026-05-21",
-    "updatedAt": "2026-11-27",
+    "updatedAt": "2026-12-08",
     "category": "Comparison"
   },
   {
@@ -90,7 +90,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "AI booking widget for transfer services 2026",
     "description": "What a chauffeur or airport-transfer company needs from online booking, and how dispatch platforms differ from a booking chat on its own site.",
     "publishedAt": "2026-05-21",
-    "updatedAt": "2026-11-27",
+    "updatedAt": "2026-12-08",
     "category": "Comparison"
   },
   {
