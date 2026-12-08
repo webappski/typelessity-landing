@@ -152,13 +152,15 @@ test('L9(г) vendor facts live in the comparison only; there they are the figure
     // the credits table (A11 resync): our stated assumption, and the cheapest plan of each of the three vendors that count chat in credits, with the credits and the count that follow from them
     'a booking takes 8 replies from the assistant',
     'Plus €27 a month, billed yearly 3,000 34 (22–68)', 'Starter $29 billed monthly, $24 a month billed yearly 1,000 125 (83–250)', 'Sidekick €39 a month 1,000 125 (83–250)',
-    // A11 resync 2 (26.11, the second frozen text): SiteSpeakAI's «Yes» in the first table is «on a plan with actions», with the plan that has none, and the Famulor cell says «on the page we read»
-    'Yes, on a plan with actions.', 'the Free plan has 0 actions per agent', 'monthly prices were not visible on the page we read',
+    // A11 resync 2 (26.11, the second frozen text): SiteSpeakAI's «Yes» in the first table is «on a plan with actions», with the plan that has none
+    'Yes, on a plan with actions.', 'the Free plan has 0 actions per agent',
+    // TY-A11-FAMULOR-MONTHLY (08.12): the Famulor cell quotes the monthly prices read behind the Monthly toggle; «monthly prices were not visible» is in the list of the gone below
+    'Monthly toggle (read 2026-12-08): "Plus €35/mo", "Pro €129/mo", "Agency €259/mo"',
   ]) {
     assert.ok(t.includes(must), `the comparison lost «${must}»`);
   }
   // the figures and phrases of the five-tool text (checked 2026-10-15) are gone with it: the first five are new in this list, the rest the older guard already held out
-  for (const gone of ['$150/mo', '$10 /seat/mo', '$29 / for the first month then $99 / month', '€11.9 per month, billed annually', 'checked 2026-10-15', 'low double digits', 'Free open-source tier', 'mid double digits', 'scaling with leads captured', 'scaling by features', 'low-to-mid monthly fee', '$12 monthly', '189', 'saved page']) {
+  for (const gone of ['$150/mo', '$10 /seat/mo', '$29 / for the first month then $99 / month', '€11.9 per month, billed annually', 'checked 2026-10-15', 'low double digits', 'Free open-source tier', 'mid double digits', 'scaling with leads captured', 'scaling by features', 'low-to-mid monthly fee', '$12 monthly', '189', 'saved page', 'monthly prices were not visible on the page we read']) {
     assert.ok(!t.includes(gone), `the comparison still says «${gone}»`);
   }
   // (TYL-TBL-1: every table stands in its own wrapper `div.md-table-wrap`, so the legend follows `</table></div>`.)
