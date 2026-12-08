@@ -148,9 +148,16 @@ test.describe('PL-SW', () => {
             h1: norm(await page.locator('main h1').first().textContent()),
             overflowX: await overflowX(page),
             footerSwitch: await page.locator('footer.vc-footer a[hreflang]').evaluate((a) => ({ text: (a.textContent ?? '').trim(), href: a.getAttribute('href'), lang: a.getAttribute('lang') })),
+            // TYL-PL-HUB-CONSENT: the data paragraph links /gdpr, the note links the Polish page for web developers (evaluateAll: none yet is an empty list, not a wait)
+            dataLink: await page.locator('main [data-hub-data] a').evaluateAll((as) => as.map((a) => ({ text: (a.textContent ?? '').replace(/\s+/g, ' ').trim(), href: a.getAttribute('href') }))),
+            webdevLink: await page.locator('main a[href="/pl/dla-tworcow-stron"]').evaluateAll((as) => as.map((a) => ({ text: (a.textContent ?? '').replace(/\s+/g, ' ').trim(), href: a.getAttribute('href') }))),
           };
           await shot(page, `after-pl-hub-${width}-${scheme}`, true);
-          expect(state).toEqual({ lang: 'pl', surface: scheme, h1: norm(PL['hub.h1']), overflowX: false, footerSwitch: { text: 'English', href: '/', lang: 'en' } });
+          expect(state).toEqual({
+            lang: 'pl', surface: scheme, h1: norm(PL['hub.h1']), overflowX: false, footerSwitch: { text: 'English', href: '/', lang: 'en' },
+            dataLink: [{ text: norm(PL['hub.data.link']), href: '/gdpr' }],
+            webdevLink: [{ text: norm(PL['hub.note.link']), href: '/pl/dla-tworcow-stron' }],
+          });
         });
 
         test(`[after-pl-post-${width}-${scheme}] /pl/blog/<first article>: Polish page, ${scheme} surface, the title of the file as h1, back to /pl, no English month, no sideways scroll`, async ({ page }) => {

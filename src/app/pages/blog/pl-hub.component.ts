@@ -51,6 +51,8 @@ const EURO_PL = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'E
           <li>{{ t.t('hub.how.2') }}</li>
           <li>{{ t.t('hub.how.3') }}</li>
         </ol>
+        <!-- TYL-PL-HUB-CONSENT (founder 2026-12-08, the three Polish lines word for word): consent and where the data is processed, CLAIMS.md:43–44 in Polish; the link to /gdpr says it is in English. -->
+        <p class="blog-row__desc" data-hub-data>{{ dataParts[0] }}<a routerLink="/gdpr">{{ t.t('hub.data.link') }}</a>{{ dataParts[1] }}</p>
         <p class="blog-row__desc">{{ pricing }} {{ pricingPln }}</p>
         <p class="blog-row__desc">{{ moreParts[0] }}<a routerLink="/pricing">{{ t.t('hub.pricing.link') }}</a>{{ moreParts[1] }}</p>
         <!-- A2+B1 (founder 2026-11-26): the next step stands right after the prices and before the list of articles — the block that ends every Polish article (blog-post.component.ts), the keys blog.cta.*.
@@ -64,7 +66,7 @@ const EURO_PL = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'E
           </div>
         </section>
         <p class="blog-row__desc">{{ t.t('hub.next') }}</p>
-        <p class="blog-row__desc">{{ t.t('hub.note') }}</p>
+        <p class="blog-row__desc">{{ noteParts[0] }}<a routerLink="/pl/dla-tworcow-stron">{{ t.t('hub.note.link') }}</a>{{ noteParts[1] }}</p>
       </div>
 
       <div class="blog-archive__group">
@@ -113,6 +115,8 @@ export class PlHubComponent implements OnInit, OnDestroy {
   protected readonly pricingPln = this.t.format('hub.pricing.pln', zlotySlots(this.tiers));
   /** A sentence with a link in it: the text before and after the slot. */
   protected readonly moreParts = this.t.t('hub.pricing.more').split('{pricingLink}');
+  protected readonly dataParts = this.t.t('hub.data').split('{gdprLink}');
+  protected readonly noteParts = this.t.t('hub.note').split('{webdevLink}');
 
   ngOnInit(): void {
     this.seo.apply({

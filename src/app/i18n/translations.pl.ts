@@ -1,6 +1,6 @@
 // PL — the strings of the Polish section (TY-PL-SECTION). The shell (header, footer, skip-link) stays English on a Polish page, so this map holds only the strings of the Polish pages themselves.
 // A key missing here is answered with its English value (TranslationService.t), never with the key.
-// 50 keys, not 53: `switch.toPl`, `switch.toEn` and `switch.articleToPl` are drawn by the English shell and by English articles, so they live in translations.en.ts (FL-168: this map is loaded only by the Polish routes).
+// 55 keys, not 58: `switch.toPl`, `switch.toEn` and `switch.articleToPl` are drawn by the English shell and by English articles, so they live in translations.en.ts (FL-168: this map is loaded only by the Polish routes).
 // Source: pending-review/2026-11-25/TY-PL-SECTION/pl-strings.md (content-writer, 25.11), moved verbatim; the counted nouns are the three CLDR forms (`.one`, `.few`, `.many`).
 
 import type { TranslationMap } from './translation.types';
@@ -47,12 +47,15 @@ export const PL: TranslationMap = {
   "hub.how.1": "Klient pisze albo mówi po swojemu, na przykład: „Czy mogę przyjść w sobotę po południu?”",
   "hub.how.2": "Asystent dopytuje o to, czego brakuje, i podsuwa opcje do wyboru, na przykład rodzaj usługi; na końcu prosi o imię i numer telefonu.",
   "hub.how.3": "Klient sprawdza szczegóły i wysyła je, a Ty dostajesz zgłoszenie rezerwacji e-mailem albo, jeśli Twój system rezerwacji ma API, bezpośrednio w nim.",
+  "hub.data": "Typelessity pyta o zgodę, zanim rozpocznie się czat. Usługa i baza danych działają w UE; OpenAI i Resend przetwarzają dane w USA na podstawie standardowych klauzul umownych z 2021 r. OpenAI przechowuje treść rozmów do 30 dni w celu wykrywania nadużyć; dłuższe przechowywanie dopuszcza w dwóch przypadkach, gdy wymaga tego prawo albo gdy chodzi o ochronę jego usługi lub innych osób przed szkodą. Zgodnie z umową powierzenia przetwarzania danych (DPA) Typelessity nie trenuje modeli na treści rozmów. {gdprLink}.",
+  "hub.data.link": "Dane i prywatność (po angielsku)",
   "hub.pricing": "Free Pilot kosztuje {free}, a miesięczny limit zgłoszeń rezerwacji to {pilotRequests}; plany płatne kosztują miesięcznie: Starter {starter} netto, Pro {pro} netto, Enterprise {enterprise} netto.",
   "hub.pricing.pln": "W złotych: Starter {starter} netto, Pro {pro} netto, Enterprise {enterprise} netto.",
   "hub.pricing.more": "{pricingLink} – po angielsku.",
   "hub.pricing.link": "Pełny cennik",
   "hub.next": "Nasz zespół pomaga, jeśli poprosisz.",
-  "hub.note": "Po angielsku są strony produktu (cennik, instalacja, FAQ, strona o danych i RODO), rejestracja w portalu Webappski oraz menu i stopka serwisu. Po polsku są ta strona i artykuły poniżej.",
+  "hub.note": "Po angielsku są strony produktu (cennik, instalacja, FAQ, strona o danych i RODO), rejestracja w portalu Webappski oraz menu i stopka serwisu. Po polsku są też artykuły poniżej i {webdevLink}.",
+  "hub.note.link": "strona dla twórców stron internetowych",
   "hub.articles": "Artykuły po polsku",
   "seo.plHub.title": "Rezerwacja wizyt online przez czat na stronie",
   "seo.plHub.description": "Widżet czatu zamiast formularza: rezerwacja wizyt online zaczyna się od zdania klienta, a Ty dostajesz zgłoszenie rezerwacji. Artykuły po polsku.",
