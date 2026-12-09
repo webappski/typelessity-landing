@@ -41,14 +41,17 @@ const STATIC_PATHS: Url[] = [
   // TYL-OVERVIEW-ARTICLE (2026-12-05): the player of the home page takes its video from the register of the articles' videos.
   // TY-FSR-WEBDEV-PAGE (2026-12-05): the sign-up address of the page folder takes its source as an argument; «For web developers» in the footer.
   // TYL-VIDEO-UP (2026-12-06): the comparison video moved from under the three steps to right under the Webappski strip, above «Behind the chat».
-  { path: '/', lastmod: '2026-12-06' },
+  // Q1208-6 (2026-12-09): the «Consent» row of the home content says OpenAI processes under the 2021 SCCs and Resend under the EU–US Data Privacy Framework and the 2021 SCCs.
+  // TY-NO-REGEX-CLAIM (2026-12-09): the date moved through the files the home page also reads, not through its own folder: the FAQ answers (faq.content.ts) and the steps of /how-it-works (how-it-works.content.ts) say what the model does and what code checks, with no «no regex».
+  { path: '/', lastmod: '2026-12-09' },
   // TY-DEMO (2026-10-25): new — four made-up businesses and what a booking looks like on each (what the visitor says, what the widget asks, the request the business gets).
   // TY-INSTALL (2026-10-27): the strip says to set up the config first; the line under «Get it free».
   // TYL-DEMO-LIVE (2026-10-28): every scenario card carries the preview of its demo site and the button «Open the demo site».
   { path: '/demo', lastmod: '2026-10-28' },
   // TY-INSTALL (2026-10-27): «Config first, then the code» with the note above the code; the line under «Get it free»; the feature line of the markup.
   // TYL-F332-CLAIMS (2026-11-15): no «one AI call per turn» and no «sees every field»: one model call reads each message, an extra one can run for a list from your system; the diagram says «Reads each message».
-  { path: '/how-it-works', lastmod: '2026-11-15' },
+  // TY-NO-REGEX-CLAIM (2026-12-09): the Chat step and the pillar «Config-driven: the model reads, code checks» say that code checks the values the model returns (the shape of an email, phone number, date or time, and the limits and patterns you set); «No regex, no hardcoded patterns, no language switches» and «No hardcoding» are gone.
+  { path: '/how-it-works', lastmod: '2026-12-09' },
   // L14 (2026-10-21): the CSP section says that the current widget asks Google Fonts until its next release; the code blocks scroll with a cue.
   // TY-INSTALL (2026-10-27): the page starts with the config of the site (two ways, the form of /pricing, the note above the code); the description and the lines under «Get it free».
   // TY-F111 (2026-11-05): the owner's email is «New booking request from <brand>», a row is named by the field's label, Reply goes to the customer when the form has one email field.
@@ -67,7 +70,8 @@ const STATIC_PATHS: Url[] = [
   { path: '/for-web-developers', lastmod: '2026-12-06' },
   // TY-FSR-WEBDEV-PAGE (2026-12-05): new — the Polish page of /for-web-developers.
   // TYL-RED-FIX (2026-12-06): D7 dates this page by src/app/pages/pl and translations.pl.ts too, which the zloty price line of the Polish hub (TY-FSR-PL-PRICE-ZL) edited on 2026-12-06; the page itself is edited again in the same round.
-  { path: '/pl/dla-tworcow-stron', lastmod: '2026-12-06' },
+  // TYL-PL-HUB-CONSENT (2026-12-08): the page itself is not edited; D7 dates it by translations.pl.ts too, which the new keys of the Polish hub (hub.data, hub.note.link) moved.
+  { path: '/pl/dla-tworcow-stron', lastmod: '2026-12-08' },
   // L13 (2026-10-21): new — the notice for a visitor of this website (legal L-2, G-3); a draft for the lawyer. The page prints «Page last updated <date>» with the same constant.
   // TYL fix-pass (2026-11-26, ad-law AL-1): the controller line names the NIP, not a VAT number; PRIVACY_LAST_UPDATED moved with it.
   { path: '/privacy', lastmod: PRIVACY_LAST_UPDATED },
@@ -83,9 +87,12 @@ const STATIC_PATHS: Url[] = [
   // TYL-NO-SETUP-FOR-YOU-COPY (2026-11-15): the answer about setup says «ask our team», not «we set it up with you for free».
   // TYL-MODEL-LUNA-TEXT (2026-11-18): the answers about the model and about speed name the model the product runs on now.
   // TY-PRICE-CUT (2026-11-25): the answers about the price name the four tiers: €0, €149, €369, €1,099 a month (no «from»).
-  { path: '/faq', lastmod: '2026-11-27' },
+  // Q1208-6 (2026-12-09): the answers about GDPR and about where the data is stored name both bases for Resend (the EU–US Data Privacy Framework and the 2021 SCCs) and the 2021 SCCs for OpenAI.
+  // TY-NO-REGEX-CLAIM (2026-12-09): the answer about extraction accuracy says GPT fills in the fields and code checks the values; no «never uses hardcoded regex patterns».
+  { path: '/faq', lastmod: '2026-12-09' },
   // TYL-F332-CLAIMS (2026-11-15): «single-call extraction» became «whole-message extraction»; no «one AI call per turn».
-  { path: '/about', lastmod: '2026-11-15' },
+  // TY-NO-REGEX-CLAIM (2026-12-09): the value «GPT decides. Code orchestrates.» says the model fills in the fields and code checks the values; no «No regex. No hardcoded patterns.»
+  { path: '/about', lastmod: '2026-12-09' },
   // L9 (2026-10-20): the h1, the subtitle, the title and description of the list and its Blog markup changed.
   // L12 (2026-10-21): the list no longer carries BreadcrumbList.
   // TY-INSTALL (2026-10-27): the closing strip of an article carries the line under «Get it free» (the folder of the page holds the post component).
@@ -97,7 +104,8 @@ const STATIC_PATHS: Url[] = [
   // TYL pairs (2026-11-26): the list names the first pair article (Famulor, English). The date of the list is the day of that change, 2026-11-26, the date it already had: D7 reads the page folder and the seo.blog keys, which that change does not touch.
   // TYL-OVERVIEW-ARTICLE (2026-12-05): a new article, about the overview video.
   // TYL-OVERVIEW-ARTICLE K2 (2026-12-06): the overview article has its player (the register of the videos is filled); D7 dates the list by the blog folder, which changed on 2026-12-06 (it already had, with the table and the section label).
-  { path: '/blog', lastmod: '2026-12-06' },
+  // TYL-PL-HUB-CONSENT (2026-12-08): the Polish hub component lives in the blog folder (pl-hub.component.ts): its data paragraph and the link to /pl/dla-tworcow-stron; D7 dates the list by that folder.
+  { path: '/blog', lastmod: '2026-12-08' },
   // TY-PL-SECTION (2026-11-25): new — the Polish hub: the meaning of the home page in Polish (what it is, three steps, the four prices, the next step) and the list of the Polish articles.
   // TY-PL-SECTION (2026-11-26, C3b-2b): D7 dates the hub by the blog folder too, and the article component changed (see /blog); the hub itself now names its English twin (hreflang).
   // TYL fix-pass (2026-11-26, A1 + B2): the four prices of the hub are printed the Polish way («149 €», «1099 €») and the three paid ones say «netto» (the hub file and translations.pl.ts moved; the literal was already the day of the commit).
@@ -105,12 +113,14 @@ const STATIC_PATHS: Url[] = [
   // TYL fix-pass (2026-11-26, A10): the title of the Polish article, which the hub lists as a card, no longer says «alternatywa do rezerwacji» (the article is dated by its own file: its updatedAt is not moved, it is not published yet).
   // TYL-OVERVIEW-ARTICLE (2026-12-05): the files of pages/blog/ changed (the register of the videos).
   // TYL-OVERVIEW-ARTICLE K2 (2026-12-06): the same folder changed again (the register is filled), and the hub is dated by it.
-  { path: '/pl', lastmod: '2026-12-06' },
+  // TYL-PL-HUB-CONSENT (2026-12-08): the hub says that consent comes before the chat and where the data is processed (hub.data, with the link to /gdpr), and its note links /pl/dla-tworcow-stron (hub.note.link); the hub component and translations.pl.ts moved.
+  { path: '/pl', lastmod: '2026-12-08' },
   // Only /legal/security is a page on this domain. The other legal documents live on
   // webappski.com and are 308-redirected there by vercel.json, so listing them here
   // would advertise redirects as indexable URLs — see src/app/discovery/legal-redirects.spec.ts.
   // L12 (2026-10-21): the page no longer carries BreadcrumbList (no breadcrumb is shown).
-  { path: '/legal/security', lastmod: '2026-10-21' },
+  // Q1208-6 (2026-12-09): the Infrastructure section says OpenAI processes in the United States under the 2021 SCCs and Resend under the EU–US Data Privacy Framework and the 2021 SCCs.
+  { path: '/legal/security', lastmod: '2026-12-09' },
 ];
 
 /** A post's date is its own: the last update, else the day it was published. */
