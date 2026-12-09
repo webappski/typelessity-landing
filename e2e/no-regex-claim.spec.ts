@@ -14,6 +14,8 @@ import { join, relative } from 'node:path';
 //   R4  the language-specific part is named where the old text denied it (25-languages-one-prompt, llms-full.txt) and both posts carry
 //       the note «Updated 2026-12-09 — what changed»;
 //   R5  the checker itself: it catches each old form and lets the new sentences through.
+// H-1 of the round of 09.12 (acceptance FL-1209-3, ad-law H1): four more forms of the same class, «the language part of the code is only the labels»,
+// stood in 25-languages-one-prompt (the summary, the section on language detection, the FAQ answer «what is translated by hand»); they are listed in FORBIDDEN too.
 // It reads the bytes a visitor and an AI crawler receive (dist/typelessity-landing/browser: html and txt, JSON-LD included) and the sources
 // of src/. Run `npm run build` first. LANDING_DIST / LANDING_SRC point the guard at another copy (the mutation runs feed them a copy with
 // the old text put back; each must go red).
@@ -59,6 +61,14 @@ const FORBIDDEN: ReadonlyArray<readonly [string, RegExp]> = [
   ['never matches words with regex', /\bmatches words like .{0,12}airport.{0,12} with regex\b/i],
   ['no multi-turn state machine', /\bno multi-turn state machine\b/i],
   ['not pattern-driven', /\bnot pattern-driven\b/i],
+  // H-1 (09.12): the code of the product also keeps word lists per language (name-words.ts, sensitive-data.ts, guards.ts, described-need.ts, date.ts) and a row of
+  // messages per locale (ui-presets.ts), so a new language is more than translated widget strings and the code is not only the labels.
+  ['code is the labels layer', /\bcode is the labels layer\b/i],
+  ['adding a language is a translation of widget strings', /\badding a new language is a translation of widget strings\b/i],
+  ['that is the translation effort', /\bthat is the translation effort\b/i],
+  // The old answer to «What is actually translated by hand?» began with the sentence-initial «About 150 short widget strings per locale» and named nothing else. Case-sensitive on
+  // purpose: the new answer says «include about 150 short widget strings per locale» in the middle of its sentence.
+  ['the answer «translated by hand» is the widget strings only', /\bAbout 150 short widget strings per locale\b/],
 ];
 
 function offences(text: string): string[] {
@@ -86,6 +96,10 @@ test('[R5] the checker catches every old form and lets the new sentences through
     'No language has required a separate codepath.',
     'How does Typelessity serve 25 languages without a per-language codepath?',
     'Only the per-locale widget strings.',
+    '**Bottom line:** the model is the language layer. Code is the labels layer.',
+    'and we have not measured extraction quality per language. Adding a new language is a translation of widget strings. See how it works for the four phases.',
+    'Typelessity keeps those in one TypeScript module per locale: about 150 short strings each, across 25 locales. That is the translation effort.',
+    '**What is actually translated by hand?**\nAbout 150 short widget strings per locale — widget text, consent notice, review and error messages — in one TypeScript module per locale.',
   ]) assert.ok(offences(mutant).length > 0, `R5 does not catch «${mutant}»`);
   for (const legal of [
     `- Config-driven: the model fills in the fields from your configuration; code checks the values (${SHAPE}; the limits and patterns you set)`,
@@ -98,6 +112,10 @@ test('[R5] the checker catches every old form and lets the new sentences through
     'maintain a regex/grammar/intent set per locale.',
     'The server code adds some word lists in several languages and checks the shape of the values the model returns.',
     'no hardcoded relationships',
+    'and we have not measured extraction quality per language. See how it works for the four phases.',
+    'Typelessity keeps those in one TypeScript module per locale: about 150 short strings each, across 25 locales.',
+    'The parts translated by hand include about 150 short widget strings per locale — widget text, consent notice, review and error messages — in one TypeScript module per locale, and some word lists in the server code (for example, the word "please").',
+    'The summary at the top and the section on language detection no longer say that adding a language takes only translated widget strings, or that code holds only the labels.',
   ]) assert.deepEqual(offences(legal), [], `R5 flags the legal form «${legal}»`);
 });
 

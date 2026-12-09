@@ -8,7 +8,7 @@ category: "Engineering"
 tags: ["i18n", "prompts", "architecture", "gpt-6-luna"]
 ---
 
-<strong>The Typelessity chat window comes in 25 languages with one English-language prompt template, one per-business config, and about 150 translated widget strings per locale. The server code adds some word lists in several languages and checks the shape of the values the model returns. The model — OpenAI, currently gpt-6-luna — handles normalization and extraction in one model call. The assistant replies in the language set for the business; the customer can write in another language, and we have not measured extraction quality per language. Adding a new language is a translation of widget strings. See <a href="/how-it-works">how it works</a> for the four phases.</strong>
+<strong>The Typelessity chat window comes in 25 languages with one English-language prompt template, one per-business config, and about 150 translated widget strings per locale. The server code adds some word lists in several languages and checks the shape of the values the model returns. The model — OpenAI, currently gpt-6-luna — handles normalization and extraction in one model call. The assistant replies in the language set for the business; the customer can write in another language, and we have not measured extraction quality per language. See <a href="/how-it-works">how it works</a> for the four phases.</strong>
 
 When engineers hear that the Typelessity chat window comes in 25 languages, the next question is always the same: *"How big is your i18n team?"* Zero. There is no i18n team. There is one prompt template and per-business configs. Languages are an emergent property of the model (OpenAI, currently gpt-6-luna), not a feature built per market.
 
@@ -34,9 +34,7 @@ A config is stored on our side, one per widget. The business builds it in the We
 
 There is no language-detection step. The reply language is the one set in the business's configuration; the user can write in any supported language, and the model extracts the fields from whatever they wrote. The orchestration layer never branches on the user's language.
 
-The other place language matters is the widget's own text — buttons, the consent notice, review and error messages. Typelessity keeps those in one TypeScript module per locale: about 150 short strings each, across 25 locales. That is the translation effort.
-
-**Bottom line:** the model is the language layer. Code is the labels layer.
+The other place language matters is the widget's own text — buttons, the consent notice, review and error messages. Typelessity keeps those in one TypeScript module per locale: about 150 short strings each, across 25 locales.
 
 ## How much does latency vary across languages?
 
@@ -68,7 +66,7 @@ If the use case is open-ended advisory dialogue with deep cultural nuance — th
 One English-language prompt template plus per-business config. The model handles translation, normalization, and extraction in one model call and returns structured JSON.
 
 **What is actually translated by hand?**
-About 150 short widget strings per locale — widget text, consent notice, review and error messages — in one TypeScript module per locale.
+The parts translated by hand include about 150 short widget strings per locale — widget text, consent notice, review and error messages — in one TypeScript module per locale, and some word lists in the server code (for example, the word "please").
 
 **Does Typelessity detect the user's language?**
 No. The reply language is set in the configuration; the user can write in any supported language and the model extracts from it.
@@ -87,7 +85,7 @@ For the whole-message extraction architecture, see [Replacing a booking form wit
 
 ## What changed in this article
 
-> **Updated 2026-12-09 — what changed:** the article no longer says that the per-locale widget strings are the only language-specific part, or that no language needs code of its own: the server code also keeps some word lists in several languages (for example, the word "please" in all 25 languages, so that it is not saved as a name), and it checks the shape of the values the model returns. One FAQ question is shorter. Nothing else changed.
+> **Updated 2026-12-09 — what changed:** the article no longer says that the per-locale widget strings are the only language-specific part, or that no language needs code of its own: the server code also keeps some word lists in several languages (for example, the word "please" in all 25 languages, so that it is not saved as a name), and it checks the shape of the values the model returns. The summary at the top and the section on language detection no longer say that adding a language takes only translated widget strings, or that code holds only the labels, and the answer to "What is actually translated by hand?" names the word lists in the server code. One FAQ question is shorter. Nothing else changed.
 
 > **Updated 2026-11-27 — what changed:** the article names the model the conversation runs on now, OpenAI gpt-6-luna, a newer model than the one it named before; the older notes below now date the model they name ("as of 2026-09-25"). Nothing else changed.
 
