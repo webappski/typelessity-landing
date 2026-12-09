@@ -2,7 +2,7 @@
 title: "Replacing a booking form with one sentence"
 description: "One model call reads the customer's whole sentence and fills the details it states; the chat asks for the rest. When an extra call runs, and the limits."
 publishedAt: "2026-05-21"
-updatedAt: "2026-11-27"
+updatedAt: "2026-12-09"
 author: "Alex Isa"
 category: "Engineering"
 tags: ["architecture", "gpt-6-luna", "conversion"]
@@ -16,7 +16,7 @@ We rebuilt our entire booking surface around one idea: **the user types a senten
 
 ## What is whole-message booking extraction?
 
-Whole-message booking extraction is an AI pattern where one model call reads one free-form user message and returns the booking fields the message states as structured JSON. There is no wizard, no per-field prompt, no multi-turn state machine. Code orchestrates; GPT decides semantics.
+Whole-message booking extraction is an AI pattern where one model call reads one free-form user message and returns the booking fields the message states as structured JSON. There is no wizard and no per-field prompt. Code orchestrates; GPT decides semantics.
 
 Most "AI form" products bolt a chatbot on top of an existing form: the bot asks one question, fills one field, asks the next question. It is a wizard with extra steps. Typelessity does the opposite — one call to OpenAI (currently gpt-6-luna) reads whatever the user typed and fills every field the message states at once.
 
@@ -38,7 +38,7 @@ Output of the model call:
 }
 ```
 
-No regex. No language switches. No multi-turn state machine. The prompt is built from the configuration — its fields, options and rules — so its size grows with the config, and the call asks the model for JSON in a strict schema. The same prompt template serves the chat window in all 25 of its languages — see [25 interface languages, one booking prompt](/blog/25-languages-one-prompt) for why a per-language codepath is the wrong abstraction.
+The model fills in the fields; code then checks the values — the shape of an email, phone number, date or time, and the limits and patterns set in the configuration. The prompt is built from the configuration — its fields, options and rules — so its size grows with the config, and the call asks the model for JSON in a strict schema. The same prompt template serves the chat window in all 25 of its languages — see [25 interface languages, one booking prompt](/blog/25-languages-one-prompt) for why a per-language codepath is the wrong abstraction.
 
 ## When does Typelessity make an extra model call?
 
@@ -105,6 +105,8 @@ For the full architecture, see [How it works](/how-it-works). For latency, see [
 — *Alex Isa, founder of Typelessity. Also founder of Webappski and TypelessForm.*
 
 ## What changed in this article
+
+> **Updated 2026-12-09 — what changed:** the paragraph after the JSON example now says what code does: the model fills in the fields, and code checks the values — the shape of an email, phone number, date or time, and the limits and patterns set in the configuration. The earlier wording said the engine used no regular expressions and nothing language-specific, which was not accurate. The opening definition no longer claims that no state machine is involved. Nothing else changed.
 
 > **Updated 2026-11-27 — what changed:** the article names the model the conversation runs on now, OpenAI gpt-6-luna, a newer model than the one it named before; the older notes below now date the model they name ("as of 2026-09-25"). Nothing else changed.
 

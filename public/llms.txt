@@ -25,7 +25,7 @@
 ## Architecture pillars
 
 - Prompt built from the configuration. One model call reads each message. An extra call can run when the visitor names a choice that has no exact match in a list fetched from your system, or when such a list comes back empty.
-- Config-driven, not pattern-driven: no regex, no language switches
+- Config-driven: the model fills in the fields from your configuration; code checks the values (the shape of an email, phone number, date or time; the limits and patterns you set)
 - Enrichment APIs: 10 s timeout by default, configurable
 - Cascade-aware corrections: DFS dependency walk
 - Guardrails in code: out-of-config fields dropped, premature "booked" replies discarded, changed values treated as corrections (_meta.mf is logged, not enforced)

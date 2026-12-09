@@ -18,7 +18,7 @@ export const HOW = {
   phases: [
     {
       n: '01', name: 'Chat', oneLine: 'Natural-language data collection.',
-      body: 'The customer describes the booking in plain language, in their own language, by voice or text. The AI model reads your field configuration and extracts the values directly. No regex, no hardcoded patterns, no language switches.',
+      body: 'The customer describes the booking in plain language, in their own language, by voice or text. The AI model reads your field configuration and extracts the values directly. Code then checks the values: the shape of an email, phone number, date or time, and the limits and patterns you set.',
       example: '“Brake pads for my RAV4 next Tuesday at 2pm, name Robert Smith”',
       extracts: ['service: brake pads', 'date: 2026-10-20', 'time: 14:00', 'name: Robert Smith'],
     },
@@ -45,10 +45,10 @@ export const HOW = {
   ai: {
     kicker: 'The AI',
     title: 'How the AI actually works',
-    sub: 'The model decides. Code orchestrates. No hardcoding.',
+    sub: 'The model decides. Code orchestrates.',
     pillars: [
       { h: 'Prompt built from your configuration', b: 'One model call reads each message, fills the fields it states, detects corrections, writes the reply and matches options. An extra call can run when the visitor names a choice that has no exact match in a list fetched from your system, or when such a list comes back empty.' },
-      { h: 'Config-driven, not pattern-driven', b: 'Each field has an aiHint that tells the model what it means. The system never matches words like “airport” with regex.' },
+      { h: 'Config-driven: the model reads, code checks', b: 'A field’s aiHint tells the model what the field means. Code then checks the values the model returns: the shape of an email, phone number, date or time, and the limits and patterns you set.' },
       { h: 'Enrichment APIs', b: 'Fields can trigger calls to your system: service → mechanics, date → slots. A call times out after 10 s by default and a failure is never fatal.' },
       { h: 'Cascade-aware corrections', b: 'Change an upstream field and every dependent field is cleared, with a confirmation if the change is destructive.' },
       { h: 'Anti-hallucination guardrails', b: 'Fields outside your configuration are dropped; a reply claiming the booking is done before the visitor sends the request is discarded.' },

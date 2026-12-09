@@ -144,9 +144,9 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
   {
     "slug": "25-languages-one-prompt",
     "title": "25 interface languages, one booking prompt",
-    "description": "The chat window comes in 25 languages; the assistant replies in the language you set and reads what customers write. One prompt, no per-language code.",
+    "description": "The chat window comes in 25 languages; the assistant replies in the language you set and reads what customers write. Per language: strings and word lists.",
     "publishedAt": "2026-05-21",
-    "updatedAt": "2026-11-27",
+    "updatedAt": "2026-12-09",
     "category": "Engineering"
   },
   {
@@ -154,7 +154,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "Replacing a booking form with one sentence",
     "description": "One model call reads the customer's whole sentence and fills the details it states; the chat asks for the rest. When an extra call runs, and the limits.",
     "publishedAt": "2026-05-21",
-    "updatedAt": "2026-11-27",
+    "updatedAt": "2026-12-09",
     "category": "Engineering"
   }
 ];

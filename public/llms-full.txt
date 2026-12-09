@@ -13,14 +13,14 @@
 **Stats.** Chat-window languages 25. Free pilot €0, up to 50 submissions a month. Four phases (Chat → Select → Review → Confirm). Integration: site config in the Webappski portal first, then the embed code.
 
 **Four phases.**
-1. Chat — User describes booking in plain language; The AI model — OpenAI (currently gpt-6-luna) — reads the field config and extracts values directly. No regex, no hardcoded patterns, no language switches.
+1. Chat — User describes booking in plain language; The AI model — OpenAI (currently gpt-6-luna) — reads the field config and extracts values directly. Code then checks the values: the shape of an email, phone number, date or time, and the limits and patterns set in the config.
 2. Select — When options must be exact (a specific mechanic, a specific time slot), the widget renders interactive cards. Triggered by enrichment APIs.
 3. Review — Full form review surface. The visitor verifies the fields, with inline editing. Cascade-aware — changing a field clears downstream-dependent fields with a warning.
 4. Confirm — Booking sent to your system: as JSON to your endpoint, shaped by the field mapping, or by email. The success screen shows a reference: the ID your system returned, or our own when it returned none. A 502, 503 or 504 from your endpoint is retried with exponential backoff.
 
 **Architecture pillars.**
 - One prompt, built from the configuration, so its size grows with the fields and options. One model call reads each message. An extra call can run when the visitor names a choice that has no exact match in a list fetched from your system, or when such a list comes back empty.
-- Config-driven, not pattern-driven: aiHint per field; GPT reads context.
+- Config-driven: aiHint per field; GPT reads context, code checks the values.
 - Enrichment APIs: 10 s timeout each by default (configurable), non-fatal on failure.
 - Cascade-aware corrections: DFS dependency walk on field changes.
 - Guardrails in code: fields the configuration does not define are dropped; a reply claiming a finished booking before confirmation is discarded; a new value for a filled field is treated as a correction. The `_meta.mf` mentioned-fields list is logged for diagnostics, not enforced.
@@ -38,7 +38,7 @@ Made-up businesses, each with its own booking. For each one the page shows what 
 
 ## How it works — https://typelessity.com/how-it-works
 
-Four phases, one unified flow. Chat → Select → Review → Confirm. One model call reads each message, enrichment APIs, cascade-aware corrections, no hardcoded regex.
+Four phases, one unified flow. Chat → Select → Review → Confirm. One model call reads each message, enrichment APIs, cascade-aware corrections, code-side checks of the values the model returns.
 
 The widget is a Lit web component. The API is a Node service. The AI provider is OpenAI, called through Typelessity's own account; there is no custom provider option. Field schemas are JSON. Per-tenant config selects field types, options, enrichments, branding.
 
@@ -150,7 +150,7 @@ Articles on booking by chat: how the engine works, how the pilot is priced, how 
 - meetergo Mira or Typelessity: which website chat fits? — Typelessity and meetergo Mira's website chat compared: where a booking ends, plans versus requests, language and data, from vendor pages read 2026-12-05.
 - Housecall Pro CSR AI or Typelessity: which fits your site? — Typelessity and Housecall Pro CSR AI chat compared: where a booking ends, setup, platform prices versus requests, data; vendor pages read 2026-12-05.
 - Acuity Booking Assistant or Typelessity: which to choose? — Typelessity and Acuity's Booking Assistant compared: plan, where a booking ends, price units, languages and data, from vendor pages read 2026-12-05.
-- 25 interface languages, one booking prompt — the chat window comes in 25 languages; one prompt template, no per-language code.
+- 25 interface languages, one booking prompt — the chat window comes in 25 languages; one prompt template; the per-language parts are translated strings and some word lists in the server code.
 - Replacing a booking form with one sentence — why reading the whole message in one model call beats one call per field.
 - Cascade corrections in conversational booking — how dependency-graph walks clear stale downstream data on field changes.
 - Whisper vs Web Speech API for booking voice — how Typelessity transcribes voice today (OpenAI gpt-4o-mini-transcribe).
