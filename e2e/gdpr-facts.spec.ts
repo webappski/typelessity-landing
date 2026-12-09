@@ -114,6 +114,31 @@ test('every sentence and every table row of /gdpr that names Resend names the Da
   assert.deepEqual(bad, [], 'a sentence names Resend without the Data Privacy Framework (the DPA: DPF and SCCs)');
 });
 
+// Q1208-6 (founder 09.12, «А: все четыре сейчас»): the transfer basis of Resend is read from the DPA, and every clause of the other
+// surfaces that names Resend together with a basis names the same two: the Data Privacy Framework and the 2021 SCCs. /gdpr and the
+// ten-tool article already say so (guards above and in enterprise-claims); here the llms files, the home page, /faq and /legal/security.
+// A clause is a piece of text up to «.» or «;» (or a line end); a surface that no longer gives Resend a basis fails, so the guard cannot go blind.
+test('the llms files, the home page, /faq and /legal/security: every clause that gives Resend a transfer basis names the DPF as the DPA row of Resend does', () => {
+  const text = dpa();
+  const row = text.slice(text.indexOf('Appendix B')).split('\n').find((l) => /^\| \*\*Plus Five/.test(l)) ?? '';
+  assert.ok(/Data Privacy Framework/.test(row) && /2021 SCCs/.test(row), 'the DPA row of Resend no longer rests on the EU–US Data Privacy Framework and the 2021 SCCs: re-derive the wording of these surfaces');
+  const read = (file: string) => decode(readFileSync(join(DIST, file), 'utf8'));
+  const surfaces: Array<[string, string]> = [
+    ['llms.txt', read('llms.txt')],
+    ['llms-full.txt', read('llms-full.txt')],
+    ['index.html', mainOf('index.html')],
+    ['faq/index.html', mainOf('faq/index.html')],
+    ['legal/security/index.html', mainOf('legal/security/index.html')],
+  ];
+  const failures: string[] = [];
+  for (const [file, body] of surfaces) {
+    const clauses = body.split(/(?<=[.;])\s+|\n+/).filter((c) => /Resend/.test(c) && /SCC|Standard Contractual/.test(c));
+    if (clauses.length === 0) failures.push(`Resend is no longer given a basis in ${file}: re-derive this guard`);
+    for (const c of clauses) if (!/Data Privacy Framework/.test(c)) failures.push(`${file} names Resend without the Data Privacy Framework: «${c.trim().slice(0, 140)}»`);
+  }
+  assert.deepEqual(failures, [], 'a surface gives Resend a basis without the Data Privacy Framework (the DPA row of Resend: DPF and the 2021 SCCs)');
+});
+
 test('OpenAI’s 30 days come from the DPA, and the page does not promise to shorten them', () => {
   const t = dpa();
   assert.match(t, /\*\*up to 30 days\*\*/, 'the DPA no longer says «up to 30 days» of abuse-monitoring retention');

@@ -23,7 +23,7 @@ const LEGAL_TEXT: Record<LegalDoc, LegalContent> = {
     title: 'Security',
     body: `## Infrastructure
 
-The service’s functions run on Vercel in the EU (Frankfurt, fra1); Vercel’s network receives each request at the point nearest the visitor. The database is Supabase Postgres in the EU (AWS eu-west-1, Ireland). OpenAI (conversation understanding and speech-to-text) and Resend (delivery of request emails) process in the United States under the 2021 Standard Contractual Clauses. The full list is Appendix B of the [Typelessity DPA](https://webappski.com/en/legal/dpa-typelessity).
+The service’s functions run on Vercel in the EU (Frankfurt, fra1); Vercel’s network receives each request at the point nearest the visitor. The database is Supabase Postgres in the EU (AWS eu-west-1, Ireland). OpenAI (conversation understanding and speech-to-text) processes data in the United States under the 2021 Standard Contractual Clauses, and Resend (delivery of request emails) under the EU–US Data Privacy Framework and the 2021 SCCs. The full list is Appendix B of the [Typelessity DPA](https://webappski.com/en/legal/dpa-typelessity).
 
 ## Encryption
 

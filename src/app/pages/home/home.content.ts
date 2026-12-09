@@ -133,7 +133,7 @@ export const HOME = {
       ['Replaces', 'Multi-step booking forms and dropdowns'],
       ['Works with', 'Your booking system through its API (REST), set up by your web developer. No API: you get the request by email. Nothing to migrate.'],
       ['On phones', 'The chat adapts to small screens, and voice recording has its own settings for iPhone and Safari. Customers can type or speak.'],
-      ['Consent', 'Asked before the chat starts. Service and database in the EU; OpenAI and Resend in the US under the 2021 SCCs; DPA included.'],
+      ['Consent', 'Asked before the chat starts. Service and database in the EU; OpenAI processes data in the US under the 2021 SCCs, Resend under the EU–US Data Privacy Framework and the 2021 SCCs; DPA included.'],
     ] as const,
   },
 
