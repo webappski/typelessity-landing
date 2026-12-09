@@ -74,6 +74,10 @@ const FORBIDDEN: ReadonlyArray<readonly [string, RegExp]> = [
   // (clock-forms.snapshot.ts:14) and a branch for English (label-translation.ts:121). The FAQ form is sentence-initial and case-sensitive: the new answer says «Language-specific code includes the per-locale widget strings ...».
   ['everything else is the model', /\bEverything else is the model\b/i],
   ['the FAQ answer lists the widget strings and the word lists as all the language-specific code', /\bThe per-locale widget strings and some word lists in the server code\b/],
+  // H-1, third pass (09.12, code-review C-1 and C-3 of the round): the description of the post (meta, og:description, JSON-LD, the lede of the page and the card of the list) ended «Per language: strings and word lists.»
+  // as a closed list of what is specific to a language, and the line on the confirmation copy said «it is just labels»; the code is wider (see the pass above), so both stay out of the build and of src/.
+  ['the description lists the language-specific parts as strings and word lists', /\bPer language: strings and word lists\b/i],
+  ['the confirmation copy is just labels', /\bit is just labels\b/i],
 ];
 
 function offences(text: string): string[] {
@@ -107,6 +111,8 @@ test('[R5] the checker catches every old form and lets the new sentences through
     '**What is actually translated by hand?**\nAbout 150 short widget strings per locale — widget text, consent notice, review and error messages — in one TypeScript module per locale.',
     '- **Some word lists in the server code** — for example, the word "please" in all 25 languages.\n\nEverything else is the model.',
     '**What still needs language-specific code in Typelessity?**\nThe per-locale widget strings and some word lists in the server code, for example the word "please" in all 25 languages, so that it is not saved as a name.',
+    'description: "The chat window comes in 25 languages; the assistant replies in the language you set and reads what customers write. Per language: strings and word lists."',
+    '- **Confirmation copy** — per-locale strings for the review step. This *is* per-language, but it is just labels.',
   ]) assert.ok(offences(mutant).length > 0, `R5 does not catch «${mutant}»`);
   for (const legal of [
     `- Config-driven: the model fills in the fields from your configuration; code checks the values (${SHAPE}; the limits and patterns you set)`,
@@ -125,6 +131,9 @@ test('[R5] the checker catches every old form and lets the new sentences through
     'The summary at the top and the section on language detection no longer say that adding a language takes only translated widget strings, or that code holds only the labels.',
     'Most of the rest is the model.',
     'Language-specific code includes the per-locale widget strings and some word lists in the server code, for example the word "please" in all 25 languages, so that it is not saved as a name.',
+    'description: "The chat window comes in 25 languages; the assistant replies in the language you set and reads what customers write."',
+    '- **Confirmation copy** — per-locale strings for the review step. This is per-language text.',
+    'The description of the post no longer lists the language-specific parts, and the line on the confirmation copy no longer calls it just labels.',
     'The closing line of the section on language-specific code is softened to "Most of the rest is the model", and the answer to "What still needs language-specific code in Typelessity?" now begins "Language-specific code includes", so neither reads as a complete list.',
   ]) assert.deepEqual(offences(legal), [], `R5 flags the legal form «${legal}»`);
 });

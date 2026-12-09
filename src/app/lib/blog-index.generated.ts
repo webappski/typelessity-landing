@@ -144,7 +144,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
   {
     "slug": "25-languages-one-prompt",
     "title": "25 interface languages, one booking prompt",
-    "description": "The chat window comes in 25 languages; the assistant replies in the language you set and reads what customers write. Per language: strings and word lists.",
+    "description": "The chat window comes in 25 languages; the assistant replies in the language you set and reads what customers write.",
     "publishedAt": "2026-05-21",
     "updatedAt": "2026-12-09",
     "category": "Engineering"

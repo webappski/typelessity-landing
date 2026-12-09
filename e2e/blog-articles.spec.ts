@@ -36,7 +36,7 @@ const BASE_PAGES: ReadonlyArray<readonly [slug: string, title: string, descripti
   ['latency-budgets', 'A one-second latency target for AI booking', 'How Typelessity plans a one-second booking turn: model call, enrichment, render. A target, not a measurement: what is built and what is not.'],
   ['designing-for-ai-agents', 'What typelessity.com publishes for AI agents', 'JSON-LD, llms.txt and the /for-ai-agents page: what each one says about Typelessity, what it is for, and what no AI engine has promised us.'],
   ['whisper-vs-webspeech', 'Whisper vs Web Speech API for booking voice', 'Typelessity transcribes booking voice on its server, first with Whisper, now with gpt-4o-mini-transcribe, not in the browser. What it does and does not do.'],
-  ['25-languages-one-prompt', '25 interface languages, one booking prompt', 'The chat window comes in 25 languages; the assistant replies in the language you set and reads what customers write. Per language: strings and word lists.'],
+  ['25-languages-one-prompt', '25 interface languages, one booking prompt', 'The chat window comes in 25 languages; the assistant replies in the language you set and reads what customers write.'],
   ['single-gpt-call', 'Replacing a booking form with one sentence', "One model call reads the customer's whole sentence and fills the details it states; the chat asks for the rest. When an extra call runs, and the limits."],
   ['cascade-corrections', 'Cascade corrections in conversational booking', 'When a customer changes one detail mid-booking, the details that depended on it must be cleared. How Typelessity tracks this and asks first.'],
   // TYL-VIDEO-ARTICLE (03.12): the article about the comparison video.

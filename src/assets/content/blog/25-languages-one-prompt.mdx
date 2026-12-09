@@ -1,6 +1,6 @@
 ---
 title: "25 interface languages, one booking prompt"
-description: "The chat window comes in 25 languages; the assistant replies in the language you set and reads what customers write. Per language: strings and word lists."
+description: "The chat window comes in 25 languages; the assistant replies in the language you set and reads what customers write."
 publishedAt: "2026-05-21"
 updatedAt: "2026-12-09"
 author: "Alex Isa"
@@ -28,7 +28,7 @@ A config is stored on our side, one per widget. The business builds it in the We
 - **Optional fields** — preferences (`preferred_mechanic`, `courtesy_car`).
 - **Enrichment APIs** — endpoints to call when a field is set (e.g. `service=brakes` → `GET /mechanics?service=brakes`).
 - **Cascade rules** — when field A changes, which downstream fields to clear. See [Cascade corrections in conversational booking](/blog/cascade-corrections).
-- **Confirmation copy** — per-locale strings for the review step. This *is* per-language, but it is just labels.
+- **Confirmation copy** — per-locale strings for the review step. This is per-language text.
 
 ## What is the language-detection step you do not write?
 
@@ -85,7 +85,7 @@ For the whole-message extraction architecture, see [Replacing a booking form wit
 
 ## What changed in this article
 
-> **Updated 2026-12-09 — what changed:** the article no longer says that the per-locale widget strings are the only language-specific part, or that no language needs code of its own: the server code also keeps some word lists in several languages (for example, the word "please" in all 25 languages, so that it is not saved as a name), and it checks the shape of the values the model returns. The summary at the top and the section on language detection no longer say that adding a language takes only translated widget strings, or that code holds only the labels, and the answer to "What is actually translated by hand?" names the word lists in the server code. The closing line of the section on language-specific code is softened to "Most of the rest is the model", and the answer to "What still needs language-specific code in Typelessity?" now begins "Language-specific code includes", so neither reads as a complete list. One FAQ question is shorter. Nothing else changed.
+> **Updated 2026-12-09 — what changed:** the article no longer says that the per-locale widget strings are the only language-specific part, or that no language needs code of its own: the server code also keeps some word lists in several languages (for example, the word "please" in all 25 languages, so that it is not saved as a name), and it checks the shape of the values the model returns. The summary at the top and the section on language detection no longer say that adding a language takes only translated widget strings, or that code holds only the labels, and the answer to "What is actually translated by hand?" names the word lists in the server code. The description of the post no longer lists the language-specific parts, and the line on the confirmation copy no longer calls it just labels. The closing line of the section on language-specific code is softened to "Most of the rest is the model", and the answer to "What still needs language-specific code in Typelessity?" now begins "Language-specific code includes", so neither reads as a complete list. One FAQ question is shorter. Nothing else changed.
 
 > **Updated 2026-11-27 — what changed:** the article names the model the conversation runs on now, OpenAI gpt-6-luna, a newer model than the one it named before; the older notes below now date the model they name ("as of 2026-09-25"). Nothing else changed.
 
