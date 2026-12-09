@@ -105,7 +105,8 @@ const STATIC_PATHS: Url[] = [
   // TYL-OVERVIEW-ARTICLE (2026-12-05): a new article, about the overview video.
   // TYL-OVERVIEW-ARTICLE K2 (2026-12-06): the overview article has its player (the register of the videos is filled); D7 dates the list by the blog folder, which changed on 2026-12-06 (it already had, with the table and the section label).
   // TYL-PL-HUB-CONSENT (2026-12-08): the Polish hub component lives in the blog folder (pl-hub.component.ts): its data paragraph and the link to /pl/dla-tworcow-stron; D7 dates the list by that folder.
-  { path: '/blog', lastmod: '2026-12-08' },
+  // TYL-PL-HUB-CONSENT gap (2026-12-09): the data paragraph of the Polish hub has a space above it (a rule of pl-hub.component.scss, in the same folder); the English list itself is not edited.
+  { path: '/blog', lastmod: '2026-12-09' },
   // TY-PL-SECTION (2026-11-25): new — the Polish hub: the meaning of the home page in Polish (what it is, three steps, the four prices, the next step) and the list of the Polish articles.
   // TY-PL-SECTION (2026-11-26, C3b-2b): D7 dates the hub by the blog folder too, and the article component changed (see /blog); the hub itself now names its English twin (hreflang).
   // TYL fix-pass (2026-11-26, A1 + B2): the four prices of the hub are printed the Polish way («149 €», «1099 €») and the three paid ones say «netto» (the hub file and translations.pl.ts moved; the literal was already the day of the commit).
@@ -114,7 +115,8 @@ const STATIC_PATHS: Url[] = [
   // TYL-OVERVIEW-ARTICLE (2026-12-05): the files of pages/blog/ changed (the register of the videos).
   // TYL-OVERVIEW-ARTICLE K2 (2026-12-06): the same folder changed again (the register is filled), and the hub is dated by it.
   // TYL-PL-HUB-CONSENT (2026-12-08): the hub says that consent comes before the chat and where the data is processed (hub.data, with the link to /gdpr), and its note links /pl/dla-tworcow-stron (hub.note.link); the hub component and translations.pl.ts moved.
-  { path: '/pl', lastmod: '2026-12-08' },
+  // TYL-PL-HUB-CONSENT gap (2026-12-09): the data paragraph of the hub no longer stands flush under step 3: one rule of pl-hub.component.scss gives it the space the paragraphs of the page keep between them.
+  { path: '/pl', lastmod: '2026-12-09' },
   // Only /legal/security is a page on this domain. The other legal documents live on
   // webappski.com and are 308-redirected there by vercel.json, so listing them here
   // would advertise redirects as indexable URLs — see src/app/discovery/legal-redirects.spec.ts.

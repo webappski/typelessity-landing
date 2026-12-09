@@ -153,6 +153,16 @@ test.describe('PL-SW', () => {
             webdevLink: await page.locator('main a[href="/pl/dla-tworcow-stron"]').evaluateAll((as) => as.map((a) => ({ text: (a.textContent ?? '').replace(/\s+/g, ' ').trim(), href: a.getAttribute('href') }))),
           };
           await shot(page, `after-pl-hub-${width}-${scheme}`, true);
+          // TYL-PL-HUB-CONSENT, the gap (CRO P2, test-design F2; founder 2026-12-09: fix it in this push): the data paragraph is not the fourth step. The space between the last step and the paragraph is at least
+          // the space the paragraphs of the page keep between them (the paragraph above the prices: `blog-row__desc` margin-bottom). Box edges, not text baselines; the `<ol>` has no margin or padding of its own.
+          const gap = await page.locator('main [data-hub-data]').evaluate((p) => {
+            const lastStep = p.previousElementSibling?.querySelector('li:last-of-type') ?? null;
+            const prices = p.nextElementSibling;
+            const own = p.getBoundingClientRect();
+            return { above: lastStep ? own.top - lastStep.getBoundingClientRect().bottom : NaN, below: prices ? prices.getBoundingClientRect().top - own.bottom : NaN };
+          });
+          expect(Math.abs(gap.above - gap.below), `the space above the data paragraph is ${gap.above}px (last step to the paragraph), the space below it is ${gap.below}px (paragraph to the prices); they differ by more than 2px`).toBeLessThanOrEqual(2);
+          expect(gap.below, 'the reference space (the paragraph above the prices) is not a real gap').toBeGreaterThan(0);
           expect(state).toEqual({
             lang: 'pl', surface: scheme, h1: norm(PL['hub.h1']), overflowX: false, footerSwitch: { text: 'English', href: '/', lang: 'en' },
             dataLink: [{ text: norm(PL['hub.data.link']), href: '/gdpr' }],

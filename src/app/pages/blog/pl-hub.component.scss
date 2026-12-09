@@ -50,6 +50,12 @@
   @media (max-width: 700px) { margin-top: 40px; padding-top: 32px; }
 }
 
+// TYL-PL-HUB-CONSENT, the gap (founder 2026-12-09: fix it in this push; CRO P2, test-design F2): the data paragraph follows the list of the three steps, and a list has no margin of its own (reset.scss),
+// so the paragraph stood flush under step 3 and read as a fourth step. Every paragraph of the list stylesheet keeps `margin-bottom: 10px` (`.blog-row__desc`, blog-list.component.scss), which is the space
+// between the paragraphs of this page; a paragraph that follows a list gets the same 10px above it. The value is that of the pattern, not a new token; the rule stands here and not in the list stylesheet,
+// which the English /blog shares. e2e/browser/pl-switch.pw.ts [after-pl-hub-*] holds the two spaces equal.
+ol + .blog-row__desc { margin-top: 10px; }
+
 @media print {
   .blog-post__cta { display: none; }
 }
