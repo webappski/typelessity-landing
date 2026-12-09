@@ -154,7 +154,7 @@ export const CLAIM_CLASSES: readonly ClaimClass[] = [
       // the vendor's address plus our own seal; another address with the same stem; the vendor's quote plus our own claim; the words with no marks; the quote made longer
       'See https://anny.co/en/blog/dsgvo-konformer-ki-chatbot-f%C3%BCr-terminbuchung-die-besten-l%C3%B6sungen-aus-deutschland - and our widget is DSGVO-konform.', '<a href="https://typelessity.com/blog/dsgvo-konformer-widget">read</a>', 'https://anny.co/en/blog/dsgvo-konformer-ki-chatbot',
       '„hosted in the EU” and Typelessity is hosted in the EU.', 'Typelessity is hosted in the EU', '„hosted in the EU only”'],
-    legal: 'Service and database in the EU; OpenAI processes data in the US under the 2021 SCCs, Resend under the EU–US Data Privacy Framework and the 2021 SCCs. You are the controller, we are your processor under a DPA. The comparison links an article on a vendor\'s blog, https://anny.co/en/blog/dsgvo-konformer-ki-chatbot-f%C3%BCr-terminbuchung-die-besten-l%C3%B6sungen-aus-deutschland, and quotes the vendor\'s chat page: „hosted in the EU”.',
+    legal: 'Service and database in the EU; OpenAI processes data in the US under OpenAI’s data processing addendum (SCCs or an EU adequacy decision); Resend under the EU–US Data Privacy Framework and the 2021 SCCs. You are the controller, we are your processor under a DPA. The comparison links an article on a vendor\'s blog, https://anny.co/en/blog/dsgvo-konformer-ki-chatbot-f%C3%BCr-terminbuchung-die-besten-l%C3%B6sungen-aus-deutschland, and quotes the vendor\'s chat page: „hosted in the EU”.',
   },
   {
     id: 'K5', name: 'consent absolute before any processing',

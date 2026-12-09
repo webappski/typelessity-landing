@@ -85,7 +85,7 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
     more: { href: '/gdpr', label: 'Data & privacy' },
     items: [
       { q: 'How does Typelessity handle GDPR?',
-        a: 'You are the controller and Typelessity is your processor under a DPA. The widget asks every visitor for consent before the chat starts; the service and database run in the EU; OpenAI processes data in the US under the 2021 SCCs, Resend under the EU–US Data Privacy Framework and the 2021 SCCs.' },
+        a: 'You are the controller and Typelessity is your processor under a DPA. The widget asks every visitor for consent before the chat starts; the service and database run in the EU; OpenAI processes data in the US under OpenAI’s data processing addendum (SCCs or an EU adequacy decision); Resend under the EU–US Data Privacy Framework and the 2021 SCCs.' },
       { q: 'Do you provide a DPA (Data Processing Agreement)?',
         a: 'Yes. Publishing a configuration is refused until the Typelessity DPA has been accepted in the Webappski portal.' },
       { q: 'Which sub-processors does Typelessity use?',
@@ -113,7 +113,7 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
       { q: 'Is stored data encrypted?',
         a: 'Stored integration secrets, such as the headers of your endpoint, are encrypted with AES-256-GCM.' },
       { q: 'Where is conversation data physically stored?',
-        a: 'Our own storage is in the EU. The service’s functions run on Vercel in Frankfurt (fra1) and the database is Supabase on AWS in Ireland (eu-west-1); Vercel’s network receives each request at the point nearest the visitor. Two providers process outside the EEA, both in the United States: OpenAI (conversation understanding and speech-to-text) under the 2021 Standard Contractual Clauses, and Resend (delivery of request emails) under the EU–US Data Privacy Framework and the 2021 SCCs. Appendix B of the Typelessity DPA names each one.' },
+        a: 'Our own storage is in the EU. The service’s functions run on Vercel in Frankfurt (fra1) and the database is Supabase on AWS in Ireland (eu-west-1); Vercel’s network receives each request at the point nearest the visitor. Two providers process outside the EEA, both in the United States: OpenAI (conversation understanding and speech-to-text) under OpenAI’s data processing addendum (Standard Contractual Clauses or an EU adequacy decision), and Resend (delivery of request emails) under the EU–US Data Privacy Framework and the 2021 SCCs. Appendix B of the Typelessity DPA names each one.' },
       { q: 'How long is conversation data retained?',
         a: 'An abandoned conversation — no delivery record and no activity for 24 hours — is removed by a job that runs once a night, so it is gone within 48 hours of the visitor\'s last message. A conversation that produced a delivery record — a booking request, an emailed request, or a failed or cancelled attempt — has no automatic expiry: it is kept until the business erases it. The record that the visitor consented, with their IP address and browser, is kept for 3 years and then deleted by the same nightly job. Voice audio is never saved — it exists only while it is being transcribed.' },
       { q: 'Is OpenAI training on my customer conversations?',

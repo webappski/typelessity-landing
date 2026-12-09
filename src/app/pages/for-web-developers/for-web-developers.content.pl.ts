@@ -18,7 +18,7 @@ const SCC = 'Standardowe klauzule umowne z 2021 r. w DPA';
 const WHERE = [
   ['Hosting usługi', 'UE (Frankfurt)', `${SCC} ${HOSTING}`],
   ['Baza danych: rozmowy, zgłoszenia rezerwacji, zapisy zgód', 'UE (AWS, Irlandia)', `${SCC} ${DATABASE}`],
-  ['Analiza treści rozmowy i zamiana mowy na tekst', 'USA', `${SCC} ${AI}`],
+  ['Analiza treści rozmowy i zamiana mowy na tekst', 'USA', `Standardowe klauzule umowne lub decyzja UE o adekwatności w DPA ${AI}`],
   ['Wysyłka e-maili ze zgłoszeniami', 'USA', 'ramy ochrony danych UE–USA (EU–US Data Privacy Framework) i standardowe klauzule umowne z 2021 r.'],
 ];
 

@@ -41,8 +41,9 @@ const STATIC_PATHS: Url[] = [
   // TYL-OVERVIEW-ARTICLE (2026-12-05): the player of the home page takes its video from the register of the articles' videos.
   // TY-FSR-WEBDEV-PAGE (2026-12-05): the sign-up address of the page folder takes its source as an argument; «For web developers» in the footer.
   // TYL-VIDEO-UP (2026-12-06): the comparison video moved from under the three steps to right under the Webappski strip, above «Behind the chat».
-  // Q1208-6 (2026-12-09): the «Consent» row of the home content says OpenAI processes under the 2021 SCCs and Resend under the EU–US Data Privacy Framework and the 2021 SCCs.
+  // Q1208-6 (2026-12-09): the «Consent» row of the home content names the EU–US Data Privacy Framework and the 2021 SCCs for Resend (the OpenAI half of the row: TY-DPA-OPENAI-BASIS, below).
   // TY-NO-REGEX-CLAIM (2026-12-09): the date moved through the files the home page also reads, not through its own folder: the FAQ answers (faq.content.ts) and the steps of /how-it-works (how-it-works.content.ts) say what the model does and what code checks, with no «no regex».
+  // TY-DPA-OPENAI-BASIS (2026-12-09): the «Consent» row and the Infrastructure block of the home content say that OpenAI processes under OpenAI's data processing addendum (SCCs or an EU adequacy decision), as Appendix B of the Typelessity DPA does; the date was already this day.
   { path: '/', lastmod: '2026-12-09' },
   // TY-DEMO (2026-10-25): new — four made-up businesses and what a booking looks like on each (what the visitor says, what the widget asks, the request the business gets).
   // TY-INSTALL (2026-10-27): the strip says to set up the config first; the line under «Get it free».
@@ -65,13 +66,16 @@ const STATIC_PATHS: Url[] = [
   { path: '/pricing', lastmod: PRICING_LAST_UPDATED },
   // L12 (2026-10-21): the page no longer carries BreadcrumbList (no breadcrumb is shown).
   // TY-INSTALL (2026-10-27): the line under «Get it free» in the closing strip.
-  { path: '/gdpr', lastmod: '2026-10-27' },
+  // TY-DPA-OPENAI-BASIS (2026-12-09): the capsule and the «Transfer basis» cell of OpenAI say OpenAI's data processing addendum, Standard Contractual Clauses or an EU adequacy decision (read from Appendix B of the DPA by e2e/gdpr-facts.spec.ts); no «2021 SCCs» for OpenAI.
+  { path: '/gdpr', lastmod: '2026-12-09' },
   // TY-FSR-WEBDEV-PAGE (2026-12-05): new — the page for people who build websites for businesses that take bookings.
-  { path: '/for-web-developers', lastmod: '2026-12-06' },
+  // TY-DPA-OPENAI-BASIS (2026-12-09): the table «Who handles what, and where» (read from /gdpr) has the new basis in the OpenAI row; the Polish file of this folder says the same, so D7 dates the page by this day.
+  { path: '/for-web-developers', lastmod: '2026-12-09' },
   // TY-FSR-WEBDEV-PAGE (2026-12-05): new — the Polish page of /for-web-developers.
   // TYL-RED-FIX (2026-12-06): D7 dates this page by src/app/pages/pl and translations.pl.ts too, which the zloty price line of the Polish hub (TY-FSR-PL-PRICE-ZL) edited on 2026-12-06; the page itself is edited again in the same round.
   // TYL-PL-HUB-CONSENT (2026-12-08): the page itself is not edited; D7 dates it by translations.pl.ts too, which the new keys of the Polish hub (hub.data, hub.note.link) moved.
-  { path: '/pl/dla-tworcow-stron', lastmod: '2026-12-08' },
+  // TY-DPA-OPENAI-BASIS (2026-12-09): the OpenAI row of the Polish table says «standardowe klauzule umowne lub decyzja UE o adekwatności w DPA OpenAI» (for-web-developers.content.pl.ts, in the folder D7 reads).
+  { path: '/pl/dla-tworcow-stron', lastmod: '2026-12-09' },
   // L13 (2026-10-21): new — the notice for a visitor of this website (legal L-2, G-3); a draft for the lawyer. The page prints «Page last updated <date>» with the same constant.
   // TYL fix-pass (2026-11-26, ad-law AL-1): the controller line names the NIP, not a VAT number; PRIVACY_LAST_UPDATED moved with it.
   { path: '/privacy', lastmod: PRIVACY_LAST_UPDATED },
@@ -81,14 +85,16 @@ const STATIC_PATHS: Url[] = [
   // TYL-F332-CLAIMS (2026-11-15): no «a single AI call»; the enrichment timeout line says that the lists a field loads itself are fixed at 10 s.
   // TYL-MODEL-LUNA-TEXT (2026-11-18): extraction_model and the lead name the model the product runs on now.
   // TY-PRICE-CUT (2026-11-25): the price line and the product node name Starter €149, Pro €369, Enterprise €1,099 a month (no «from»).
-  { path: '/for-ai-agents', lastmod: '2026-11-27' },
+  // TY-DPA-OPENAI-BASIS (2026-12-09): the data sentence and ai_processing_region say that OpenAI processes under OpenAI's data processing addendum (SCCs or an EU adequacy decision).
+  { path: '/for-ai-agents', lastmod: '2026-12-09' },
   // L14 (2026-10-21): the answers about retention, the DPA, the network of Vercel and OpenAI's 30 days were corrected.
   // TY-INSTALL (2026-10-27): the answer about setup starts with the config (yourself or with us); the line under «Get it free».
   // TYL-NO-SETUP-FOR-YOU-COPY (2026-11-15): the answer about setup says «ask our team», not «we set it up with you for free».
   // TYL-MODEL-LUNA-TEXT (2026-11-18): the answers about the model and about speed name the model the product runs on now.
   // TY-PRICE-CUT (2026-11-25): the answers about the price name the four tiers: €0, €149, €369, €1,099 a month (no «from»).
-  // Q1208-6 (2026-12-09): the answers about GDPR and about where the data is stored name both bases for Resend (the EU–US Data Privacy Framework and the 2021 SCCs) and the 2021 SCCs for OpenAI.
+  // Q1208-6 (2026-12-09): the answers about GDPR and about where the data is stored name both bases for Resend (the EU–US Data Privacy Framework and the 2021 SCCs); the OpenAI half of those answers: TY-DPA-OPENAI-BASIS, below.
   // TY-NO-REGEX-CLAIM (2026-12-09): the answer about extraction accuracy says GPT fills in the fields and code checks the values; no «never uses hardcoded regex patterns».
+  // TY-DPA-OPENAI-BASIS (2026-12-09): the same two answers say that OpenAI processes under OpenAI's data processing addendum (SCCs or an EU adequacy decision); the date was already this day.
   { path: '/faq', lastmod: '2026-12-09' },
   // TYL-F332-CLAIMS (2026-11-15): «single-call extraction» became «whole-message extraction»; no «one AI call per turn».
   // TY-NO-REGEX-CLAIM (2026-12-09): the value «GPT decides. Code orchestrates.» says the model fills in the fields and code checks the values; no «No regex. No hardcoded patterns.»
@@ -121,7 +127,8 @@ const STATIC_PATHS: Url[] = [
   // webappski.com and are 308-redirected there by vercel.json, so listing them here
   // would advertise redirects as indexable URLs — see src/app/discovery/legal-redirects.spec.ts.
   // L12 (2026-10-21): the page no longer carries BreadcrumbList (no breadcrumb is shown).
-  // Q1208-6 (2026-12-09): the Infrastructure section says OpenAI processes in the United States under the 2021 SCCs and Resend under the EU–US Data Privacy Framework and the 2021 SCCs.
+  // Q1208-6 (2026-12-09): the Infrastructure section names the EU–US Data Privacy Framework and the 2021 SCCs for Resend (the OpenAI half of the section: TY-DPA-OPENAI-BASIS, below).
+  // TY-DPA-OPENAI-BASIS (2026-12-09): the Infrastructure section says that OpenAI processes under OpenAI's data processing addendum (SCCs or an EU adequacy decision); the date was already this day.
   { path: '/legal/security', lastmod: '2026-12-09' },
 ];
 

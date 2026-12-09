@@ -72,7 +72,7 @@ test('L-6: /legal/security does not print a seal of conformity («GDPR-aligned»
 test('L-7: «Consent before the chat.» on the home page, and /for-ai-agents names OpenAI and Resend with their bases', () => {
   hasAll('/', PAGES.home(), ['Consent before the chat.']);
   hasNone('/', PAGES.home(), ['Consent first']);
-  hasAll('/for-ai-agents', PAGES.agents(), ['OpenAI and Resend process in the US (OpenAI under the 2021 SCCs; Resend under the EU–US Data Privacy Framework and the 2021 SCCs).']);
+  hasAll('/for-ai-agents', PAGES.agents(), ['OpenAI and Resend process in the US (OpenAI under OpenAI’s data processing addendum (SCCs or an EU adequacy decision); Resend under the EU–US Data Privacy Framework and the 2021 SCCs).']);
 });
 
 test('L-8: the functions run in the EU; the network of Vercel receives each request nearest the visitor (gdpr, home, security, faq)', () => {

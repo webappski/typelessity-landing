@@ -87,10 +87,16 @@ test('the four processors, their country and the basis of each transfer are the 
   const rows = appB.split('\n').filter((l) => /^\| \*\*(Vercel|Supabase|OpenAI|Plus Five)/.test(l));
   assert.equal(rows.length, 4, `Appendix B holds ${rows.length} rows for the four processors: the table on /gdpr has four`);
   const page = gdpr();
+  // TY-DPA-OPENAI-BASIS (09.12): the DPA no longer says «2021 SCCs» for OpenAI (webappka caef77eb): the transfer to the United States is made by OpenAI Ireland Ltd
+  // under OpenAI's own addendum. The basis the page prints is READ from that row of Appendix B (the words between the link «[OpenAI DPA](…)» and «, for OpenAI Ireland Ltd»),
+  // not typed here (R67 п.3): if the DPA changes the words again, this goes red first.
+  const openaiRow = rows.find((r) => /^\| \*\*OpenAI/.test(r)) ?? '';
+  const openaiBasis = openaiRow.match(/\[OpenAI DPA\]\([^)]*\) — (.+?), for OpenAI Ireland Ltd/)?.[1] ?? '';
+  assert.ok(/Standard Contractual Clauses/.test(openaiBasis) && /adequacy decision/.test(openaiBasis), `the DPA row of OpenAI no longer names «Standard Contractual Clauses or an EU adequacy decision» of OpenAI's own addendum (read: «${openaiBasis}»): re-derive the wording of the landing`);
   const want: Array<[string, string, string]> = [
     ['Vercel Inc.', 'EU (Frankfurt)', '2021 Standard Contractual Clauses in the Vercel DPA'],
     ['Supabase Pte. Ltd', 'EU (AWS, Ireland)', '2021 Standard Contractual Clauses in the Supabase DPA'],
-    ['OpenAI Ireland Ltd', 'United States', '2021 Standard Contractual Clauses in the OpenAI DPA'],
+    ['OpenAI Ireland Ltd', 'United States', `${openaiBasis}, in the OpenAI DPA`],
     ['Plus Five Five, Inc. (Resend)', 'United States', 'EU–US Data Privacy Framework and the 2021 Standard Contractual Clauses'],
   ];
   for (const [who, where, basis] of want) {
@@ -99,7 +105,7 @@ test('the four processors, their country and the basis of each transfer are the 
   const grep = (needle: RegExp) => rows.filter((r) => needle.test(r)).length;
   assert.equal(grep(/\*\*Vercel Inc\.\*\*.*2021 SCCs/), 1, 'the DPA row of Vercel no longer rests on the 2021 SCCs');
   assert.equal(grep(/\*\*Supabase Pte\. Ltd\*\*.*2021 SCCs/), 1, 'the DPA row of Supabase no longer rests on the 2021 SCCs');
-  assert.equal(grep(/\*\*OpenAI Ireland Ltd\*\*.*2021 SCCs/), 1, 'the DPA row of OpenAI no longer rests on the 2021 SCCs');
+  assert.equal(grep(/\*\*OpenAI Ireland Ltd\*\*.*Standard Contractual Clauses or an EU adequacy decision/), 1, 'the DPA row of OpenAI no longer rests on OpenAI\'s addendum, Standard Contractual Clauses or an EU adequacy decision');
   assert.equal(grep(/Plus Five Five.*Data Privacy Framework.*2021 SCCs/), 1, 'the DPA row of Resend no longer rests on the EU–US Data Privacy Framework and the SCCs');
 });
 

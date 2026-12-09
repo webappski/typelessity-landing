@@ -6,7 +6,7 @@
 
 ## Home — https://typelessity.com/
 
-**Hero.** Bookings through conversation, not forms. Typelessity is an AI booking widget that replaces forms with natural chat. Customers describe their needs in a chat window that comes in 25 languages — the AI extracts dates, times, preferences and personal details automatically; it replies in the language you set for the business. Voice input. Enrichment from your own APIs. Consent is asked before the chat starts; service and database in the EU, OpenAI in the US under the 2021 SCCs; processing under the Typelessity DPA.
+**Hero.** Bookings through conversation, not forms. Typelessity is an AI booking widget that replaces forms with natural chat. Customers describe their needs in a chat window that comes in 25 languages — the AI extracts dates, times, preferences and personal details automatically; it replies in the language you set for the business. Voice input. Enrichment from your own APIs. Consent is asked before the chat starts; service and database in the EU, OpenAI in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision); processing under the Typelessity DPA.
 
 **TL;DR.** Typelessity is an AI conversational booking widget that replaces multi-step forms with a single chat. Users describe their booking in plain language; the widget extracts structured data, validates it, calls enrichment APIs (e.g. fetch available mechanics after a service is chosen), and submits the booking request by email or REST POST. The chat window comes in 25 languages; it supports voice input and adapts to any business that takes bookings.
 
@@ -92,7 +92,7 @@ The Session and Booking shapes are published, not versioned yet. A dedicated `/a
 - enrichment_timeout_ms: 10000 by default, configurable per enrichment; option lists a field loads itself (dynamicOptions): 10000, fixed
 - hosting_region: EU (Vercel fra1, Frankfurt)
 - database_region: EU (Supabase eu-west-1, Ireland)
-- ai_processing_region: US (OpenAI, 2021 SCCs)
+- ai_processing_region: US (OpenAI, under OpenAI's data processing addendum: SCCs or an EU adequacy decision)
 - deployment: hosted only, no on-premise build
 - training_use: none
 
@@ -106,7 +106,7 @@ Selection (full FAQ on /faq):
 
 - **What is Typelessity?** AI conversational booking widget replacing multi-step booking forms with a single natural-language chat. Chat window in 25 languages, voice via OpenAI gpt-4o-mini-transcribe, enrichment APIs.
 - **How is it different from other booking tools?** Typelessity replaces the booking form with a conversation, then submits to your existing backend or sends the request by email; it is not a booking platform. The per-vendor comparison is kept in one overview article with the date each page was read: [AI booking widgets to embed, 2026: one is ours](https://typelessity.com/blog/best-ai-booking-widgets-2026).
-- **Who is the controller under GDPR?** You are the controller and Typelessity is your processor under a DPA. On our side: consent is asked from every visitor before the chat starts. Service in the EU (Vercel, Frankfurt), database in the EU (Supabase, Ireland); OpenAI processes data in the US under the 2021 SCCs, Resend under the EU–US Data Privacy Framework and the 2021 SCCs. Abandoned conversations deleted within 48 hours; booked ones kept until the business has them erased (written instruction to info@webappski.com). OpenAI keeps conversation text up to 30 days for abuse checks. No model training.
+- **Who is the controller under GDPR?** You are the controller and Typelessity is your processor under a DPA. On our side: consent is asked from every visitor before the chat starts. Service in the EU (Vercel, Frankfurt), database in the EU (Supabase, Ireland); OpenAI processes data in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision); Resend under the EU–US Data Privacy Framework and the 2021 SCCs. Abandoned conversations deleted within 48 hours; booked ones kept until the business has them erased (written instruction to info@webappski.com). OpenAI keeps conversation text up to 30 days for abuse checks. No model training.
 - **Voice input?** Yes — OpenAI gpt-4o-mini-transcribe.
 - **Per-turn latency?** Not measured on the current model, so not quoted. One model call reads each message; an extra call can run for a list of options from your system, which adds time.
 - **Self-host?** No. Hosted service only — there is no on-premise or self-hosted build.
@@ -174,7 +174,7 @@ The privacy notice for a visitor and Security are served from this domain. The c
 - Typelessity DPA, including the sub-processor list (Appendix B) — https://webappski.com/en/legal/dpa-typelessity
 - Privacy notice for the question form on the pricing page — printed under the form at https://typelessity.com/pricing#start-pilot
 
-Service in the EU (Vercel, Frankfurt) and database in the EU (Supabase, Ireland) for every customer; OpenAI processes data in the US under the 2021 SCCs, Resend under the EU–US Data Privacy Framework and the 2021 SCCs. Consent is asked from every visitor before the chat starts. OpenAI keeps conversation text for up to 30 days to check for abuse, longer only where the law requires it or to protect its service or others from harm. No data is used for model training. Abandoned conversations are deleted within 48 hours of the last message; conversations that produced a delivery record (a booking request, an emailed request, or a failed or cancelled attempt) are kept until the business has them erased by written instruction to info@webappski.com. Security reports: info@webappski.com.
+Service in the EU (Vercel, Frankfurt) and database in the EU (Supabase, Ireland) for every customer; OpenAI processes data in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision); Resend under the EU–US Data Privacy Framework and the 2021 SCCs. Consent is asked from every visitor before the chat starts. OpenAI keeps conversation text for up to 30 days to check for abuse, longer only where the law requires it or to protect its service or others from harm. No data is used for model training. Abandoned conversations are deleted within 48 hours of the last message; conversations that produced a delivery record (a booking request, an emailed request, or a failed or cancelled attempt) are kept until the business has them erased by written instruction to info@webappski.com. Security reports: info@webappski.com.
 
 ---
 

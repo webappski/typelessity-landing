@@ -10,7 +10,7 @@ export const GDPR = {
   h1: 'Your customers’ data in Typelessity',
   // seo-lead §2.4, capsule of the mock with one correction from the DPA: Resend sits under the EU–US Data Privacy Framework and the SCCs.
   capsule:
-    'Typelessity asks for consent before the chat starts. The service’s functions run in the EU (Vercel, Frankfurt) and the database is in the EU (Supabase, Ireland); Vercel’s network receives each request at the point nearest the visitor. OpenAI processes data in the United States under the 2021 Standard Contractual Clauses, and Resend under the EU–US Data Privacy Framework and the 2021 SCCs. OpenAI keeps conversation text for up to 30 days to check for abuse, longer only where the law requires it or to protect its service or others from harm. Under the DPA, Typelessity does not train models on conversation content.',
+    'Typelessity asks for consent before the chat starts. The service’s functions run in the EU (Vercel, Frankfurt) and the database is in the EU (Supabase, Ireland); Vercel’s network receives each request at the point nearest the visitor. OpenAI processes data in the United States under OpenAI’s data processing addendum (Standard Contractual Clauses or an EU adequacy decision), and Resend under the EU–US Data Privacy Framework and the 2021 SCCs. OpenAI keeps conversation text for up to 30 days to check for abuse, longer only where the law requires it or to protect its service or others from harm. Under the DPA, Typelessity does not train models on conversation content.',
 
   consent: {
     h2: 'The visitor is asked before the chat starts',
@@ -28,7 +28,7 @@ export const GDPR = {
     rows: [
       ['Hosting of the service', 'Vercel Inc.', 'EU (Frankfurt)', '2021 Standard Contractual Clauses in the Vercel DPA'],
       ['Database: conversations, bookings, consent records', 'Supabase Pte. Ltd', 'EU (AWS, Ireland)', '2021 Standard Contractual Clauses in the Supabase DPA'],
-      ['Understanding the conversation and speech-to-text', 'OpenAI Ireland Ltd', 'United States', '2021 Standard Contractual Clauses in the OpenAI DPA'],
+      ['Understanding the conversation and speech-to-text', 'OpenAI Ireland Ltd', 'United States', 'Standard Contractual Clauses or an EU adequacy decision, in the OpenAI DPA'],
       ['Delivery of request emails', 'Plus Five Five, Inc. (Resend)', 'United States', 'EU–US Data Privacy Framework and the 2021 Standard Contractual Clauses'],
     ],
     note: 'Appendix B of the Typelessity DPA names each provider and links its data processing agreement, where the Standard Contractual Clauses can be read. Changes are notified at least 30 days in advance.',
