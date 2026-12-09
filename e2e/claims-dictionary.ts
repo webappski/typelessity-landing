@@ -83,7 +83,7 @@ export function withoutVendorPercents(text: string, slug: string, pairs: readonl
 
 export const CLAIM_CLASSES: readonly ClaimClass[] = [
   {
-    id: 'K1', name: 'languages: 25+, unsupported names, replies in the customer language',
+    id: 'K1', name: 'languages: 25+, unsupported names, replies in the customer language, a new language as a translation of widget strings',
     patterns: [
       /\b25\+/i,
       /\b(Arabic|Hebrew|Korean|Chinese)\b/i,
@@ -100,6 +100,9 @@ export const CLAIM_CLASSES: readonly ClaimClass[] = [
       // L14 (part2 L11 find 2): no page shortens the count of languages to «<n> lang» («VOICE · 25 LANG» was found on the r64 frames); the guard lived in
       // industry-heading-and-hero-lang.spec.ts and went with it at L11. The words «25 languages» stay legal.
       /\b\d+\+?\s+lang\b/i,
+      // H-1 (ad-law, 09.12): «Adding a new language is a translation of widget strings» — the code also keeps word lists per language (name-words.ts:36, sensitive-data.ts:20-42) and a row of
+      // messages per locale (ui-presets.ts:52), and a locale with no row in name-words.ts does not build (name-words.ts:24). The sentence stays out of every page and llms file.
+      /translation of widget strings/i,
     ],
     // TYL pairs (2026-11-26): a comparison article quotes the languages another vendor's own pages list («„Chinese, Japanese, Korean”», in the Polish SiteSpeakAI article). Only the exact words of the vendor
     // between quotation marks are cut out (vendorQuote), never a bare language name, so «Typelessity answers in Chinese» next to such a quote is still counted.
@@ -115,7 +118,9 @@ export const CLAIM_CLASSES: readonly ClaimClass[] = [
       '„Chinese, Japanese, Korean” and Typelessity answers in Chinese.', 'The widget handles Chinese, Japanese, Korean', '„Chinese, Japanese, Korean, Arabic”', '„Arabic, Hebrew, Hindi', '„Arabic, Hebrew, Hindi” and Typelessity replies in Hebrew.', '„more than 95 languages, including Spanish, French, German, Portuguese, Japanese, Chinese and Arabic” and Typelessity speaks Arabic.', 'Typelessity: „more than 95 languages, including Spanish, French, German, Portuguese, Japanese, Chinese and Arabic and Hebrew”',
       '„Velaro supports 100+ languages via the Azure Cognitive Services Translator, including Spanish, French, German, Portuguese, Japanese, Chinese (Simplified & Traditional), Arabic, Korean, and many more.” Typelessity replies in Korean.',
       'Velaro supports 100+ languages via the Azure Cognitive Services Translator, including Chinese (Simplified & Traditional), Arabic, Korean, and many more.',
-      '„Velaro supports 100+ languages via the Azure Cognitive Services Translator, including Spanish, French, German, Portuguese, Japanese, Chinese (Simplified &amp; Traditional), Arabic, Korean, Hebrew and many more.”'],
+      '„Velaro supports 100+ languages via the Azure Cognitive Services Translator, including Spanish, French, German, Portuguese, Japanese, Chinese (Simplified &amp; Traditional), Arabic, Korean, Hebrew and many more.”',
+      // H-1 (ad-law, 09.12): the post said that a new language is only a translation of the widget strings; the code also keeps word lists per language and a row of messages per locale.
+      'Adding a new language is a translation of widget strings.'],
     legal: 'The chat window comes in 25 languages; the assistant replies in the language you set. The comparison quotes the languages another vendor lists: „Chinese, Japanese, Korean”, „Arabic, Hebrew, Hindi” and „more than 95 languages, including Spanish, French, German, Portuguese, Japanese, Chinese and Arabic” and „Velaro supports 100+ languages via the Azure Cognitive Services Translator, including Spanish, French, German, Portuguese, Japanese, Chinese (Simplified &amp; Traditional), Arabic, Korean, and many more.”.',
   },
   {

@@ -69,6 +69,11 @@ const FORBIDDEN: ReadonlyArray<readonly [string, RegExp]> = [
   // The old answer to «What is actually translated by hand?» began with the sentence-initial «About 150 short widget strings per locale» and named nothing else. Case-sensitive on
   // purpose: the new answer says «include about 150 short widget strings per locale» in the middle of its sentence.
   ['the answer «translated by hand» is the widget strings only', /\bAbout 150 short widget strings per locale\b/],
+  // H-1, second pass (09.12, the coordinator's decision on FL-1209-7): the section «What still needs language-specific code?» closed its list with «Everything else is the model.» and the FAQ answer to the
+  // same question began with the widget strings and the word lists as if they were all: the code also keeps a row of messages per locale (ui-presets.ts:52), a table of the forms of a time per language
+  // (clock-forms.snapshot.ts:14) and a branch for English (label-translation.ts:121). The FAQ form is sentence-initial and case-sensitive: the new answer says «Language-specific code includes the per-locale widget strings ...».
+  ['everything else is the model', /\bEverything else is the model\b/i],
+  ['the FAQ answer lists the widget strings and the word lists as all the language-specific code', /\bThe per-locale widget strings and some word lists in the server code\b/],
 ];
 
 function offences(text: string): string[] {
@@ -100,6 +105,8 @@ test('[R5] the checker catches every old form and lets the new sentences through
     'and we have not measured extraction quality per language. Adding a new language is a translation of widget strings. See how it works for the four phases.',
     'Typelessity keeps those in one TypeScript module per locale: about 150 short strings each, across 25 locales. That is the translation effort.',
     '**What is actually translated by hand?**\nAbout 150 short widget strings per locale — widget text, consent notice, review and error messages — in one TypeScript module per locale.',
+    '- **Some word lists in the server code** — for example, the word "please" in all 25 languages.\n\nEverything else is the model.',
+    '**What still needs language-specific code in Typelessity?**\nThe per-locale widget strings and some word lists in the server code, for example the word "please" in all 25 languages, so that it is not saved as a name.',
   ]) assert.ok(offences(mutant).length > 0, `R5 does not catch «${mutant}»`);
   for (const legal of [
     `- Config-driven: the model fills in the fields from your configuration; code checks the values (${SHAPE}; the limits and patterns you set)`,
@@ -116,6 +123,9 @@ test('[R5] the checker catches every old form and lets the new sentences through
     'Typelessity keeps those in one TypeScript module per locale: about 150 short strings each, across 25 locales.',
     'The parts translated by hand include about 150 short widget strings per locale — widget text, consent notice, review and error messages — in one TypeScript module per locale, and some word lists in the server code (for example, the word "please").',
     'The summary at the top and the section on language detection no longer say that adding a language takes only translated widget strings, or that code holds only the labels.',
+    'Most of the rest is the model.',
+    'Language-specific code includes the per-locale widget strings and some word lists in the server code, for example the word "please" in all 25 languages, so that it is not saved as a name.',
+    'The closing line of the section on language-specific code is softened to "Most of the rest is the model", and the answer to "What still needs language-specific code in Typelessity?" now begins "Language-specific code includes", so neither reads as a complete list.',
   ]) assert.deepEqual(offences(legal), [], `R5 flags the legal form «${legal}»`);
 });
 
