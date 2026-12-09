@@ -2,7 +2,7 @@
 title: "SiteSpeakAI or Typelessity: answers or booking requests?"
 description: "Typelessity and SiteSpeakAI compared on purpose, how a booking ends, voice, data processing and price units, from SiteSpeakAI pages checked 2026-12-05."
 publishedAt: "2026-11-27"
-updatedAt: "2026-12-08"
+updatedAt: "2026-12-09"
 author: "Alex Isa"
 category: "Comparison"
 tags: ["comparison", "sitespeakai", "ai-booking", "chatbot", "alternatives"]
@@ -93,7 +93,7 @@ They differ most in purpose, in how a booking ends, in voice output, and in the 
     <tr>
       <td>Where the service runs and AI processes</td>
       <td>"SiteSpeakAI's infrastructure is currently hosted in the United States." The AI provider is the one "configured for your chatbot (OpenAI, Anthropic, Google, or xAI)"</td>
-      <td>As of 2026-12-05: service and database run in the EU; OpenAI and Resend process data in the US under the 2021 SCCs</td>
+      <td>As of 2026-12-09: service and database run in the EU; OpenAI processes data in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision); Resend under the EU–US Data Privacy Framework and the 2021 SCCs</td>
       <td><a href="https://sitespeak.ai/docs/advanced/data-handling-and-security">SiteSpeakAI data handling docs</a>; <a href="https://sitespeak.ai/trust">SiteSpeakAI Trust Center</a>; <a href="https://typelessity.com/llms.txt">Typelessity llms.txt</a> (SiteSpeakAI checked 2026-12-05, llms.txt 2026-12-05)</td>
     </tr>
     <tr>
@@ -176,11 +176,11 @@ It is not a support agent: it is "purpose-built for appointments and bookings, n
 
 ## What do the vendors say about data and AI processing?
 
-SiteSpeakAI says its infrastructure is hosted in the United States; Typelessity's AI provider, OpenAI, processes in the US under the 2021 SCCs.
+SiteSpeakAI says its infrastructure is hosted in the United States; Typelessity's AI provider, OpenAI, processes in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision).
 
 For SiteSpeakAI, its [data handling page](https://sitespeak.ai/docs/advanced/data-handling-and-security) says a visitor's message and the most relevant pieces of your training content go to the AI provider configured for your chatbot, and "We never use your content or conversations to train any AI model." Its [Trust Center](https://sitespeak.ai/trust), which carries the date "Last updated: June 3, 2026", lists sub-processors with a location and a transfer safeguard for each. In that table DigitalOcean is listed for "Cloud hosting, database & storage" and Microsoft Azure for "Speech-to-text processing", both with the location United States, and OpenAI, Anthropic, Google and xAI are listed for AI language model processing, also United States. The Trust Center also offers "A signable Data Processing Agreement incorporating the EU Standard Contractual Clauses"; the [SiteSpeakAI DPA](https://sitespeak.ai/data-processing-agreement) page is dated "Effective date: June 3, 2026".
 
-For Typelessity, our wording as of 2026-12-05 is this: service and database run in the EU; OpenAI and Resend process data in the US under the 2021 SCCs. OpenAI keeps conversation text for up to 30 days to check for abuse, longer solely where the law requires it or to protect its service or others from harm. Under the DPA, Typelessity does not train models on conversation content. The [Typelessity DPA](https://webappski.com/en/legal/dpa-typelessity) lists the sub-processors in Appendix B.
+For Typelessity, our wording as of 2026-12-09 is this: service and database run in the EU; OpenAI processes data in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision); Resend under the EU–US Data Privacy Framework and the 2021 SCCs. OpenAI keeps conversation text for up to 30 days to check for abuse, longer solely where the law requires it or to protect its service or others from harm. Under the DPA, Typelessity does not train models on conversation content. The [Typelessity DPA](https://webappski.com/en/legal/dpa-typelessity) lists the sub-processors in Appendix B.
 
 Both vendors describe a step before the conversation. Typelessity: consent is asked before the chat starts. SiteSpeakAI: an optional notice that the site owner switches on and visitors must accept, which its data handling page suggests enabling for visitors in the EEA or UK. We have not tested either vendor's data flows; this is what each vendor writes. It is not legal advice, so ask each vendor for its DPA and its sub-processor list; our [GDPR page](/gdpr) shows what we publish.
 
@@ -210,7 +210,7 @@ Its documentation describes a microphone icon in the chat input and a separate t
 Its data handling page says "SiteSpeakAI's infrastructure is currently hosted in the United States", with transfers covered by the safeguards listed per sub-processor in its Trust Center. It also offers a signable DPA that incorporates the EU Standard Contractual Clauses.
 
 **Where does Typelessity process data?**
-As of 2026-12-05, service and database run in the EU; OpenAI and Resend process data in the US under the 2021 SCCs. OpenAI keeps conversation text for up to 30 days to check for abuse, longer solely where the law requires it or to protect its service or others from harm. Under the DPA, Typelessity does not train models on conversation content.
+As of 2026-12-09, service and database run in the EU; OpenAI processes data in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision); Resend under the EU–US Data Privacy Framework and the 2021 SCCs. OpenAI keeps conversation text for up to 30 days to check for abuse, longer solely where the law requires it or to protect its service or others from harm. Under the DPA, Typelessity does not train models on conversation content.
 
 **Does Typelessity confirm the booking?**
 No: you get a structured booking request; Typelessity does not confirm the booking. There are no payments and no staff scheduling, and it is not for medical bookings.
@@ -226,6 +226,8 @@ To see what a business receives from a Typelessity chat, open the [demo](/demo),
 — *Alex Isa, founder of Typelessity. Also founder of Webappski and TypelessForm.*
 
 ## What changed in this article
+
+> **Updated 2026-12-09 — what changed:** the sentence about where Typelessity processes data now says that OpenAI processes it in the US under OpenAI's data processing addendum (Standard Contractual Clauses or an EU adequacy decision), as Appendix B of the Typelessity DPA names it, and Resend under the EU–US Data Privacy Framework and the 2021 SCCs; the date of that sentence is 2026-12-09. No vendor fact changed.
 
 > **Updated 2026-12-08 — what changed:** for a business with no booking system, the article now says that the request arrives by email and the owner confirms the time with the customer. No other fact changed.
 

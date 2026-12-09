@@ -51,14 +51,15 @@ const TRUTH: Readonly<Record<string, readonly RegExp[]>> = {
   'how-it-works/index.html': [/Reads each message</],
   'gdpr/index.html': [/There is no on-premise or self-hosted build/, /does not allow special-category data/],
   'blog/pricing-ai-products/index.html': [/There is no on-premise or sovereign deployment/, /No availability SLA in the standard terms yet; one becomes possible once the hosting plans support it/],
-  // A11 (2026-11-26): the ten-tool text prints the hosting sentence of /gdpr (service and database in the EU; OpenAI and Resend in the US, 2021 SCCs) and the Pricing line. The first A11 text (dbfc219)
+  // A11 (2026-11-26): the ten-tool text prints the hosting sentence of /gdpr (service and database in the EU; OpenAI under its data processing addendum and Resend in the US, see TY-DPA-OPENAI-BASIS below) and the Pricing line. The first A11 text (dbfc219)
   // made no SLA statement at all, so this support was taken out; the strategist's text frozen at 13:07 says it again, in new words («Where does Typelessity not fit?»): the terms contain no service level
   // agreement, no uptime commitment, no availability credit and no refund for downtime. The support is back on that sentence. English page only: no Polish page is in this list (the Polish article has no
   // counterpart here, the guard reads the English surfaces and the llms files); the promise classes of BANNED still read the page, so a promise cannot come back unseen.
   // TYL phase 3 (ad-law p1 F18, 26.11): the hosting sentence of the ten-tool text names the basis of each processor, as the DPA does (Appendix B: Resend under the EU–US Data Privacy Framework and the 2021 SCCs)
-  'blog/best-ai-booking-widgets-2026/index.html': [/Service and database run in the EU; OpenAI processes data in the US under the 2021 SCCs, Resend under the EU–US Data Privacy Framework and the 2021 SCCs/, /Four published tiers, each starting with the free pilot/,
+  // TY-DPA-OPENAI-BASIS (09.12): the basis of OpenAI is the one of Appendix B of the Typelessity DPA, OpenAI's data processing addendum (SCCs or an EU adequacy decision); the basis of Resend is unchanged.
+  'blog/best-ai-booking-widgets-2026/index.html': [/Service and database run in the EU; OpenAI processes data in the US under OpenAI(?:'|&#39;|’)s data processing addendum \(SCCs or an EU adequacy decision\); Resend under the EU–US Data Privacy Framework and the 2021 SCCs/, /Four published tiers, each starting with the free pilot/,
     /The Typelessity terms contain no service level agreement: no uptime commitment, no availability credit and no refund for downtime\./],
-  'blog/best-ai-booking-transfer-services-2026/index.html': [/service and database in the EU; OpenAI processes in the US under SCCs/, /Four published tiers, each starting with the free pilot/, /no availability SLA in the standard terms yet/],
+  'blog/best-ai-booking-transfer-services-2026/index.html': [/service and database in the EU; OpenAI processes in the US under OpenAI(?:'|&#39;|’)s data processing addendum \(SCCs or an EU adequacy decision\)/, /Four published tiers, each starting with the free pilot/, /no availability SLA in the standard terms yet/],
   'blog/whisper-vs-webspeech/index.html': [/there is no on-premise or self-hosted build/],
   'blog/best-ai-booking-beauty-salons-2026/index.html': [/Four published tiers, each starting with the free pilot/, /no availability SLA in the standard terms yet/],
   'blog/designing-for-ai-agents/index.html': [/Free Pilot, Starter, Pro, Enterprise \(four published tiers\)/],

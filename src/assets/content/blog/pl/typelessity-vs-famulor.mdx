@@ -2,7 +2,7 @@
 title: "Famulor czy Typelessity: czat rezerwacji na stronie www – porównanie"
 description: "Famulor i Typelessity porównane: kanały, zakończenie rezerwacji, dane i RODO, jednostki cen. Strony Famulor sprawdzone 05.12.2026."
 publishedAt: "2026-11-27"
-updatedAt: "2026-12-08"
+updatedAt: "2026-12-09"
 author: "Alex Isa"
 category: "Comparison"
 tags: ["porównanie", "famulor", "rezerwacja wizyt online", "system rezerwacji online", "porównanie z Famulor"]
@@ -75,7 +75,7 @@ Różnią się kanałami, sposobem zakończenia rezerwacji i jednostką ceny; �
     <tr>
       <td>Gdzie działa AI</td>
       <td>Ustawienie przestrzeni roboczej „AI inference region” ma wartości Global, EU lub US. Ta sama strona zastrzega: „Selecting EU in your workspace does not by itself keep the entire workflow in the EU.”</td>
-      <td>Usługa i baza danych działają w UE; OpenAI i Resend przetwarzają dane w USA na podstawie standardowych klauzul umownych z 2021 r. Pełny opis, w tym 30 dni przechowywania, jest w sekcji o danych.</td>
+      <td>Usługa i baza danych działają w UE; OpenAI przetwarza dane w USA na podstawie aneksu o przetwarzaniu danych OpenAI (standardowe klauzule umowne lub decyzja UE o adekwatności); Resend na podstawie EU–US Data Privacy Framework i standardowych klauzul umownych z 2021 r. Pełny opis, w tym 30 dni przechowywania, jest w sekcji o danych.</td>
       <td><a href="https://docs.famulor.io/support/trust-center">Trust Center Famulor</a>; <a href="https://typelessity.com/llms.txt">Typelessity llms.txt</a></td>
     </tr>
     <tr>
@@ -181,11 +181,11 @@ To nie jest porada prawna.
 
 ## Co producenci piszą o danych?
 
-Famulor zastrzega, że wybór regionu EU nie obejmuje całego przepływu; Typelessity korzysta z OpenAI w USA na podstawie klauzul SCC z 2021 r.
+Famulor zastrzega, że wybór regionu EU nie obejmuje całego przepływu; Typelessity korzysta z OpenAI w USA na podstawie aneksu o przetwarzaniu danych OpenAI (klauzule SCC lub decyzja UE o adekwatności).
 
 Famulor: Trust Center mówi, że producent „hosts its application and database in Frankfurt”, a „The region for live conversations and model requests depends on the services and routing in use.” Wśród dostawców modeli wymienia m.in. OpenAI przez „Microsoft Ireland (Azure)” w „EU regions (Sweden Central) / US, depending on the AI inference region workspace setting”. Dodaje: „Selecting EU in your workspace does not by itself keep the entire workflow in the EU.” Dla większości przestrzeni roboczych dostawcę modelu językowego ustawia platforma, a wybór per asystent wymaga dodatku „AI Safety & Control”. Trust Center jest według własnego opisu „a living annex to our Data Processing Addendum (DPA)”.
 
-Typelessity: według naszego opisu usługa i baza danych działają w UE, a OpenAI i Resend przetwarzają dane w USA na podstawie standardowych klauzul umownych z 2021 r. OpenAI przechowuje treść rozmów do 30 dni w celu wykrywania nadużyć; dłuższe przechowywanie dopuszcza w dwóch przypadkach, gdy wymaga tego prawo albo gdy chodzi o ochronę jego usługi lub innych osób przed szkodą. Zgodnie z DPA Typelessity nie trenuje modeli na treści rozmów. Według [naszej strony o danych](https://typelessity.com/gdpr) to firma jest administratorem, a Typelessity podmiotem przetwarzającym na podstawie DPA (art. 28 RODO). Podprocesorów wymienia Appendix B w [DPA Typelessity](https://webappski.com/en/legal/dpa-typelessity).
+Typelessity: według naszego opisu usługa i baza danych działają w UE, a OpenAI przetwarza dane w USA na podstawie aneksu o przetwarzaniu danych OpenAI (standardowe klauzule umowne lub decyzja UE o adekwatności); Resend na podstawie EU–US Data Privacy Framework i standardowych klauzul umownych z 2021 r. OpenAI przechowuje treść rozmów do 30 dni w celu wykrywania nadużyć; dłuższe przechowywanie dopuszcza w dwóch przypadkach, gdy wymaga tego prawo albo gdy chodzi o ochronę jego usługi lub innych osób przed szkodą. Zgodnie z DPA Typelessity nie trenuje modeli na treści rozmów. Według [naszej strony o danych](https://typelessity.com/gdpr) to firma jest administratorem, a Typelessity podmiotem przetwarzającym na podstawie DPA (art. 28 RODO). Podprocesorów wymienia Appendix B w [DPA Typelessity](https://webappski.com/en/legal/dpa-typelessity).
 
 Obaj producenci opisują krok przed rozmową. Typelessity pyta o zgodę, zanim rozpocznie się czat. Famulor: dokumentacja widżetu (odczyt 05.12.2026) wymienia opcjonalny formularz przed czatem, teksty o ujawnieniu AI i o prywatności oraz akceptację warunków, którą właściciel może włączyć: „Ask visitors to accept your terms before a call or chat starts.” Strona funkcji widżetu (odczyt 05.12.2026) według producenta oferuje tryb GDPR z „a consent banner”. Nie testowaliśmy przepływu danych żadnego z producentów; piszemy to, co każdy z nich publikuje. Na stronie [GDPR](https://typelessity.com/gdpr) pokazujemy, co publikujemy my.
 
@@ -215,7 +215,7 @@ Nie. Typelessity to okno czatu na Twojej stronie; odwiedzający może pisać alb
 Nie. Dane dotyczące zdrowia należą do szczególnych kategorii danych w art. 9 RODO, a DPA Typelessity ich nie dopuszcza. Rezerwacje medyczne są więc poza zakresem produktu.
 
 **Gdzie Typelessity przetwarza dane?**
-Usługa i baza danych działają w UE; OpenAI i Resend przetwarzają dane w USA na podstawie standardowych klauzul umownych z 2021 r. OpenAI przechowuje treść rozmów do 30 dni w celu wykrywania nadużyć; dłuższe przechowywanie dopuszcza w dwóch przypadkach, gdy wymaga tego prawo albo gdy chodzi o ochronę jego usługi lub innych osób przed szkodą. Zgodnie z DPA Typelessity nie trenuje modeli na treści rozmów.
+Usługa i baza danych działają w UE; OpenAI przetwarza dane w USA na podstawie aneksu o przetwarzaniu danych OpenAI (standardowe klauzule umowne lub decyzja UE o adekwatności); Resend na podstawie EU–US Data Privacy Framework i standardowych klauzul umownych z 2021 r. OpenAI przechowuje treść rozmów do 30 dni w celu wykrywania nadużyć; dłuższe przechowywanie dopuszcza w dwóch przypadkach, gdy wymaga tego prawo albo gdy chodzi o ochronę jego usługi lub innych osób przed szkodą. Zgodnie z DPA Typelessity nie trenuje modeli na treści rozmów.
 
 ## Podsumowanie
 
