@@ -150,7 +150,7 @@ Articles on booking by chat: how the engine works, how the pilot is priced, how 
 - meetergo Mira or Typelessity: which website chat fits? — Typelessity and meetergo Mira's website chat compared: where a booking ends, plans versus requests, language and data, from vendor pages read 2026-12-05.
 - Housecall Pro CSR AI or Typelessity: which fits your site? — Typelessity and Housecall Pro CSR AI chat compared: where a booking ends, setup, platform prices versus requests, data; vendor pages read 2026-12-05.
 - Acuity Booking Assistant or Typelessity: which to choose? — Typelessity and Acuity's Booking Assistant compared: plan, where a booking ends, price units, languages and data, from vendor pages read 2026-12-05.
-- 25 interface languages, one booking prompt — the chat window comes in 25 languages; one prompt template; the per-language parts are translated strings and some word lists in the server code.
+- 25 interface languages, one booking prompt — the chat window comes in 25 languages; one prompt template; per-language parts include translated strings and some word lists in the server code.
 - Replacing a booking form with one sentence — why reading the whole message in one model call beats one call per field.
 - Cascade corrections in conversational booking — how dependency-graph walks clear stale downstream data on field changes.
 - Whisper vs Web Speech API for booking voice — how Typelessity transcribes voice today (OpenAI gpt-4o-mini-transcribe).

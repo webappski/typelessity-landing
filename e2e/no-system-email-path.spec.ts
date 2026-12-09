@@ -124,3 +124,43 @@ test('T4 the checks bite the old wording and pass the sentences this task keeps'
   assert.equal(hasEmailPath(`Jeśli nie masz systemu rezerwacji, zgłoszenie przychodzi e-mailem, a${nb}termin potwierdzasz klientowi samodzielnie.`), true);
   assert.equal(hasEmailPath('If you have no booking system, the request arrives by email and you confirm the time with the customer yourself.'), true);
 });
+
+// F1 of the locale judge (09.12): «Kogo wybrać i kiedy?» of the Polish summary sent the owner with no booking system only to the platforms: the entry «Typelessity» said «choose it when you have a system
+// or a calendar». The English summary says the other way too (best-ai-booking-widgets-2026.mdx, «You have no booking system: ... a chat that sends each request by email»). The slot is pinned by its
+// headings, not by a line number: the sentence of the entry names no booking system, the email and the owner's confirmation together (the same test as T3), in the source and in the manifest.
+/** The text under `h3` inside the section of `h2`, up to the next heading of level 2 or 3; '' when a heading is missing. */
+export function entryUnder(content: string, h2: RegExp, h3: RegExp): string {
+  const a = content.search(h2);
+  if (a < 0) return '';
+  const rest = content.slice(a).split('\n').slice(1).join('\n');
+  const end = rest.search(/^## /m);
+  const section = end < 0 ? rest : rest.slice(0, end);
+  const b = section.search(h3);
+  if (b < 0) return '';
+  const entry = section.slice(b).split('\n').slice(1).join('\n');
+  const stop = entry.search(/^#{2,3} /m);
+  return (stop < 0 ? entry : entry.slice(0, stop)).trim();
+}
+// \s: the Polish texts put U+00A0 after one-letter words, the heading says «i kiedy» with one
+const PL_WHO_H2 = /^## Kogo\s+wybrać\s+i\s+kiedy\?\s*$/m;
+const PL_WHO_H3 = /^### Typelessity\s*$/m;
+
+test('T5 «Kogo wybrać i kiedy?» of the Polish summary: the entry «Typelessity» names the email path, in the source and in the manifest', () => {
+  const source = entryUnder(mdxContent(join(BLOG, 'pl', 'best-ai-booking-widgets-2026.mdx')), PL_WHO_H2, PL_WHO_H3);
+  const manifest = entryUnder(readFileSync(join(LIB, 'blog-manifest.pl.generated.ts'), 'utf8').replace(/\\n/g, '\n'), PL_WHO_H2, PL_WHO_H3);
+  assert.ok(source.length > 40, 'the entry «### Typelessity» under «## Kogo wybrać i kiedy?» is not in pl/best-ai-booking-widgets-2026.mdx');
+  assert.ok(manifest.length > 40, 'the entry «### Typelessity» under «## Kogo wybrać i kiedy?» is not in blog-manifest.pl.generated.ts');
+  assert.equal(hasEmailPath(source), true, `the entry «Typelessity» of «Kogo wybrać i kiedy?» does not name no booking system, the email and the owner's confirmation together: «${source.slice(0, 200)}»`);
+  assert.equal(hasEmailPath(manifest), true, 'the manifest of the Polish articles has the entry without the email path (run `npm run build:blog`)');
+});
+
+test('T6 the slot of T5 is read by its headings and bites the entry as it stood on ea2e78d', () => {
+  const nb = '\u00A0';
+  const old = `## Kogo wybrać i${nb}kiedy?\n\n### Typelessity\n\nWybierz, gdy masz system lub kalendarz, który przyjmie e-mail albo żądanie REST, a${nb}problemem jest wieloetapowy formularz rezerwacji; gdy chcesz okno czatu po polsku.\n\n## Gdzie trafiają dane?\n\nNie masz systemu rezerwacji: zgłoszenie przychodzi e-mailem, a${nb}termin potwierdzasz klientowi samodzielnie.\n`;
+  // the email sentence of another section does not count for the entry
+  assert.equal(hasEmailPath(entryUnder(old, PL_WHO_H2, PL_WHO_H3)), false);
+  const fixed = old.replace('formularz rezerwacji;', `formularz rezerwacji, albo nie masz systemu rezerwacji, a${nb}wystarczy Ci zgłoszenie e-mailem i${nb}sam potwierdzasz termin klientowi;`);
+  assert.equal(hasEmailPath(entryUnder(fixed, PL_WHO_H2, PL_WHO_H3)), true);
+  assert.equal(entryUnder('## Inne\n\n### Typelessity\n\nx', PL_WHO_H2, PL_WHO_H3), '');
+  assert.equal(entryUnder(`## Kogo wybrać i${nb}kiedy?\n\n### Velaro\n\nx`, PL_WHO_H2, PL_WHO_H3), '');
+});

@@ -10,7 +10,7 @@ export const BLOG_INDEX_PL: BlogIndexEntry[] = [
     "title": "Widżet rezerwacji z AI na stronę: 9 narzędzi",
     "description": "Dziewięć czatów AI do rezerwacji na liście, siedem porównanych według stron producentów z 05.12.2026: który oddaje zgłoszenie do Twojego systemu?",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-08",
+    "updatedAt": "2026-12-09",
     "category": "Comparison"
   },
   {
