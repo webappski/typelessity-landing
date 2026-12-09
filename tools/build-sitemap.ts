@@ -70,11 +70,13 @@ const STATIC_PATHS: Url[] = [
   { path: '/gdpr', lastmod: '2026-12-09' },
   // TY-FSR-WEBDEV-PAGE (2026-12-05): new — the page for people who build websites for businesses that take bookings.
   // TY-DPA-OPENAI-BASIS (2026-12-09): the table «Who handles what, and where» (read from /gdpr) has the new basis in the OpenAI row; the Polish file of this folder says the same, so D7 dates the page by this day.
+  // TY-DPA-OPENAI-BASIS K4 (2026-12-09): the Polish OpenAI row of the table keeps «o adekwatności» and «w DPA» together with no-break spaces (judge of the Polish locale, PL-1); the date was already this day.
   { path: '/for-web-developers', lastmod: '2026-12-09' },
   // TY-FSR-WEBDEV-PAGE (2026-12-05): new — the Polish page of /for-web-developers.
   // TYL-RED-FIX (2026-12-06): D7 dates this page by src/app/pages/pl and translations.pl.ts too, which the zloty price line of the Polish hub (TY-FSR-PL-PRICE-ZL) edited on 2026-12-06; the page itself is edited again in the same round.
   // TYL-PL-HUB-CONSENT (2026-12-08): the page itself is not edited; D7 dates it by translations.pl.ts too, which the new keys of the Polish hub (hub.data, hub.note.link) moved.
   // TY-DPA-OPENAI-BASIS (2026-12-09): the OpenAI row of the Polish table says «standardowe klauzule umowne lub decyzja UE o adekwatności w DPA OpenAI» (for-web-developers.content.pl.ts, in the folder D7 reads).
+  // TY-DPA-OPENAI-BASIS K4 (2026-12-09): the same row keeps «o adekwatności» and «w DPA» together with no-break spaces (PL-1); the date was already this day.
   { path: '/pl/dla-tworcow-stron', lastmod: '2026-12-09' },
   // L13 (2026-10-21): new — the notice for a visitor of this website (legal L-2, G-3); a draft for the lawyer. The page prints «Page last updated <date>» with the same constant.
   // TYL fix-pass (2026-11-26, ad-law AL-1): the controller line names the NIP, not a VAT number; PRIVACY_LAST_UPDATED moved with it.
