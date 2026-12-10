@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 
 // L7 seam guard (R67 п.3): what /gdpr, /for-ai-agents and /about say about data, models and languages is READ from the other
 // side of the seam, not typed here:
@@ -13,10 +13,12 @@ import { join } from 'node:path';
 // They are compared with the built pages dist/typelessity-landing/browser/{gdpr,for-ai-agents,about}/index.html.
 // A missing source FAILS with a text, it never skips (FL-26): a cloud session with no clone has a red run, by design.
 // Run `npm run build` first. LANDING_DIST points at another copy of dist (the mutation run). Design: L7/card.md D13.
+// LANDING_SRC points the two OpenAI guards below at another copy of src/ (the mutation run puts one defect back into a copy; the tree is not touched).
 
 const PRODUCT_ROOT = process.env['TY_PRODUCT_ROOT'] ?? join(homedir(), 'Projects', 'typelessity');
 const PORTAL_ROOT = process.env['TY_PORTAL_ROOT'] ?? join(homedir(), 'Projects', 'webappka');
 const DIST = process.env['LANDING_DIST'] ?? join(process.cwd(), 'dist', 'typelessity-landing', 'browser');
+const SRC = process.env['LANDING_SRC'] ?? join(process.cwd(), 'src');
 
 function source(root: string, rel: string, what: string): string {
   const file = join(root, rel);
@@ -143,6 +145,96 @@ test('the llms files, the home page, /faq and /legal/security: every clause that
     for (const c of clauses) if (!/Data Privacy Framework/.test(c)) failures.push(`${file} names Resend without the Data Privacy Framework: «${c.trim().slice(0, 140)}»`);
   }
   assert.deepEqual(failures, [], 'a surface gives Resend a basis without the Data Privacy Framework (the DPA row of Resend: DPF and the 2021 SCCs)');
+});
+
+// TY-DPA-OPENAI-BASIS K3 (founder 10.12, «А»): the same guard for OpenAI (the mirror of the Resend guard above, 3e34aa1). The basis of OpenAI's transfer to the United States is OpenAI's own
+// data processing addendum, «Standard Contractual Clauses or an EU adequacy decision» (the DPA row of OpenAI, Appendix B, read below: a seam, R67 п.3), never «the 2021 SCCs» alone: every clause of
+// every surface that names OpenAI together with an SCC term names the adequacy decision too. A surface is the <main> of every built page, every llms*.txt, the article sources (EN and PL), the
+// translation maps and the content files. A clause is a piece of text up to «.» or «;» (or a line end; a no-break space is a space). A surface that no longer gives OpenAI a basis fails with
+// «re-derive», so the guard cannot go blind (a clause that lost its SCC term would otherwise drop out of the scan unseen).
+//
+// The one exception, FL-1209-24, is narrow and explicit: the Polish article typelessity-vs-sitespeakai (its source and the page built from it) says of the vendor SiteSpeakAI, in the sentence
+// «mechanizm: standardowe klauzule umowne u OpenAI, Anthropic i xAI, EU-US Data Privacy Framework u Google», which sub-processors the vendor's Trust Center names (https://sitespeak.ai/trust,
+// «Last updated: June 3, 2026») and on what basis the vendor transfers to them: a fact of the vendor, not the basis of Typelessity. It is the clause that carries the anchor «u OpenAI, Anthropic i xAI»
+// and names neither Typelessity, nor Resend, nor «nasz…» (our): the exception does not absorb a sentence about our own transfers, wherever it stands in that file.
+const SCC_TERM = (clause: string): boolean => /\bSCCs?\b/.test(clause) || /Standard Contractual|standardow\p{L}*\s+klauzul/iu.test(clause);
+const ADEQUACY = /adequacy decision|decyzj\p{L}*[^.;]{0,30}adekwatno/iu;
+const clausesOf = (body: string): string[] => body.replace(/\u00a0|&nbsp;/g, ' ').split(/(?<=[.;])\s+|\n+/);
+const SUPPLIER_FACT_FILES = new Set(['src/assets/content/blog/pl/typelessity-vs-sitespeakai.mdx', 'dist/pl/blog/typelessity-vs-sitespeakai/index.html']);
+const SUPPLIER_FACT_ANCHOR = 'u OpenAI, Anthropic i xAI';
+const isSupplierFact = (surface: string, clause: string): boolean => SUPPLIER_FACT_FILES.has(surface) && clause.includes(SUPPLIER_FACT_ANCHOR) && !/Typelessity|Resend|nasz/i.test(clause);
+
+function filesBelow(dir: string, keep: (path: string) => boolean): string[] {
+  const out: string[] = [];
+  const walk = (d: string) => {
+    for (const e of readdirSyncSafe(d)) {
+      const p = join(d, e);
+      if (isDir(p)) walk(p);
+      else if (keep(p)) out.push(p);
+    }
+  };
+  walk(dir);
+  return out;
+}
+
+/** [name, text] of every surface that can state a transfer basis; the name is `dist/<path in the build>` or `src/<path in src>` */
+function transferSurfaces(): Array<[string, string]> {
+  assert.ok(existsSync(DIST), `${DIST} missing — run \`npm run build\` before this check`);
+  assert.ok(existsSync(SRC), `${SRC} missing`);
+  const out: Array<[string, string]> = [];
+  for (const p of filesBelow(DIST, (f) => f.endsWith('index.html'))) {
+    out.push([`dist/${relative(DIST, p)}`, plain(readFileSync(p, 'utf8').match(/<main\b[\s\S]*?<\/main>/i)?.[0] ?? '')]);
+  }
+  for (const f of readdirSyncSafe(DIST).filter((n) => /^llms.*\.txt$/.test(n))) out.push([`dist/${f}`, decode(readFileSync(join(DIST, f), 'utf8'))]);
+  const sources = filesBelow(SRC, (f) => !f.endsWith('.spec.ts') && (/\/assets\/content\/blog\/.*\.mdx$/.test(f) || /\/i18n\/translations\.[a-z]+\.ts$/.test(f) || /\.content(\.[a-z]+)?\.ts$/.test(f)));
+  for (const p of sources) out.push([`src/${relative(SRC, p)}`, decode(readFileSync(p, 'utf8'))]);
+  return out;
+}
+
+const ARTICLES_EN = ['best-ai-booking-widgets-2026', 'best-ai-booking-transfer-services-2026', 'designing-for-ai-agents', 'typelessity-vs-acuity-scheduling', 'typelessity-vs-anny', 'typelessity-vs-famulor', 'typelessity-vs-housecall-pro', 'typelessity-vs-meetergo-mira', 'typelessity-vs-sitespeakai', 'typelessity-vs-velaro'];
+const ARTICLES_PL = ARTICLES_EN.filter((s) => s !== 'best-ai-booking-transfer-services-2026' && s !== 'designing-for-ai-agents');
+/** the surfaces that give OpenAI a basis on 10.12: each must still do it, or this guard has gone blind */
+const GIVE_OPENAI_A_BASIS = [
+  'dist/index.html', 'dist/faq/index.html', 'dist/gdpr/index.html', 'dist/for-ai-agents/index.html', 'dist/legal/security/index.html', 'dist/for-web-developers/index.html',
+  'dist/pl/index.html', 'dist/pl/dla-tworcow-stron/index.html', 'dist/llms.txt', 'dist/llms-full.txt',
+  'src/app/i18n/translations.pl.ts', 'src/app/pages/faq/faq.content.ts', 'src/app/pages/gdpr/gdpr.content.ts', 'src/app/pages/home/home.content.ts',
+  ...ARTICLES_EN.flatMap((s) => [`dist/blog/${s}/index.html`, `src/assets/content/blog/${s}.mdx`]),
+  ...ARTICLES_PL.flatMap((s) => [`dist/pl/blog/${s}/index.html`, `src/assets/content/blog/pl/${s}.mdx`]),
+];
+
+test('every clause of every surface that names OpenAI with an SCC term names the adequacy decision too, as the DPA row of OpenAI does: the pages, the llms files, the articles, the translations', () => {
+  const text = dpa();
+  const row = text.slice(text.indexOf('Appendix B')).split('\n').find((l) => /^\| \*\*OpenAI/.test(l)) ?? '';
+  assert.ok(/Standard Contractual Clauses/.test(row) && /adequacy decision/.test(row), 'the DPA row of OpenAI no longer rests on «Standard Contractual Clauses or an EU adequacy decision»: re-derive the wording of these surfaces and this guard');
+  const given = new Map<string, number>();
+  const failures: string[] = [];
+  for (const [surface, body] of transferSurfaces()) {
+    for (const clause of clausesOf(body).filter((c) => /OpenAI/.test(c) && SCC_TERM(c))) {
+      given.set(surface, (given.get(surface) ?? 0) + 1);
+      if (ADEQUACY.test(clause) || isSupplierFact(surface, clause)) continue;
+      failures.push(`${surface} names OpenAI with an SCC term and not the adequacy decision: «${clause.trim().slice(0, 140)}»`);
+    }
+  }
+  for (const surface of GIVE_OPENAI_A_BASIS) if (!given.has(surface)) failures.push(`OpenAI is no longer given a basis in ${surface}: re-derive this guard`);
+  assert.deepEqual(failures, [], 'a surface gives OpenAI an SCC basis without the adequacy decision (the DPA row of OpenAI: Standard Contractual Clauses or an EU adequacy decision)');
+});
+
+// Second guard of the same change (the lawyer's condition M1, ad-law-review-dpa-openai-delta.md, 09.12): no page, article or file ties the basis of OpenAI's transfer to «Appendix B of the Typelessity DPA»
+// («Appendix B», «załącznik B»). The Appendix B on webappski.com is still the one of 2026-09-25, which names «2021 SCCs in the OpenAI DPA», so such a clause would say that our DPA says what it does not say yet;
+// the basis is attributed to its source, section 4.1 of OpenAI's data processing addendum. Surfaces and clauses are those of the guard above; a clause that names OpenAI, a basis word and the Appendix fails.
+// REMOVE THIS GUARD when webappski.com serves the DPA of 2026-12-09 (the lawyer's condition): `curl -sL https://webappski.com/assets/legal/dpa-typelessity.md | grep -c 'Document version:\*\* 2026-12-09'` is 1 and the
+// «OpenAI Ireland Ltd» row of its Appendix B carries «Standard Contractual Clauses or an EU adequacy decision»; the attribution is then true and may come back.
+const APPENDIX_B = /Appendix B|załącznik\p{L}*\s+B\b/iu;
+const BASIS_WORD = (clause: string): boolean => SCC_TERM(clause) || ADEQUACY.test(clause) || /data processing addendum|dodat\p{L}*\s+OpenAI|\bbasis\b|podstaw\p{L}*/iu.test(clause);
+
+test('no page, article or file ties the transfer basis of OpenAI to «Appendix B of the Typelessity DPA» (the DPA of 2026-12-09 is not on webappski.com yet)', () => {
+  const failures: string[] = [];
+  for (const [surface, body] of transferSurfaces()) {
+    for (const clause of clausesOf(body).filter((c) => /OpenAI/.test(c) && BASIS_WORD(c) && APPENDIX_B.test(c))) {
+      failures.push(`${surface} ties the basis of OpenAI to the Appendix B of the DPA: «${clause.trim().slice(0, 140)}»`);
+    }
+  }
+  assert.deepEqual(failures, [], 'a surface attributes the basis of OpenAI to Appendix B of the Typelessity DPA, which on webappski.com still says «2021 SCCs in the OpenAI DPA» (say «as section 4.1 of OpenAI’s data processing addendum states it», or nothing)');
 });
 
 test('OpenAI’s 30 days come from the DPA, and the page does not promise to shorten them', () => {

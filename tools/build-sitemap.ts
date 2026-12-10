@@ -77,7 +77,8 @@ const STATIC_PATHS: Url[] = [
   // TYL-PL-HUB-CONSENT (2026-12-08): the page itself is not edited; D7 dates it by translations.pl.ts too, which the new keys of the Polish hub (hub.data, hub.note.link) moved.
   // TY-DPA-OPENAI-BASIS (2026-12-09): the OpenAI row of the Polish table says «standardowe klauzule umowne lub decyzja UE o adekwatności w DPA OpenAI» (for-web-developers.content.pl.ts, in the folder D7 reads).
   // TY-DPA-OPENAI-BASIS K4 (2026-12-09): the same row keeps «o adekwatności» and «w DPA» together with no-break spaces (PL-1); the date was already this day.
-  { path: '/pl/dla-tworcow-stron', lastmod: '2026-12-09' },
+  // TY-DPA-OPENAI-BASIS K3 (2026-12-10): the page itself is not edited; D7 dates it by translations.pl.ts too, which the data paragraph of the Polish hub (hub.data: OpenAI's addendum for OpenAI, the Data Privacy Framework and the 2021 clauses for Resend) moved.
+  { path: '/pl/dla-tworcow-stron', lastmod: '2026-12-10' },
   // L13 (2026-10-21): new — the notice for a visitor of this website (legal L-2, G-3); a draft for the lawyer. The page prints «Page last updated <date>» with the same constant.
   // TYL fix-pass (2026-11-26, ad-law AL-1): the controller line names the NIP, not a VAT number; PRIVACY_LAST_UPDATED moved with it.
   { path: '/privacy', lastmod: PRIVACY_LAST_UPDATED },
@@ -124,7 +125,8 @@ const STATIC_PATHS: Url[] = [
   // TYL-OVERVIEW-ARTICLE K2 (2026-12-06): the same folder changed again (the register is filled), and the hub is dated by it.
   // TYL-PL-HUB-CONSENT (2026-12-08): the hub says that consent comes before the chat and where the data is processed (hub.data, with the link to /gdpr), and its note links /pl/dla-tworcow-stron (hub.note.link); the hub component and translations.pl.ts moved.
   // TYL-PL-HUB-CONSENT gap (2026-12-09): the data paragraph of the hub no longer stands flush under step 3: one rule of pl-hub.component.scss gives it the space the paragraphs of the page keep between them.
-  { path: '/pl', lastmod: '2026-12-09' },
+  // TY-DPA-OPENAI-BASIS K3 (2026-12-10): the data paragraph of the hub (hub.data, translations.pl.ts) gives OpenAI the basis of OpenAI's data processing addendum (standardowe klauzule umowne lub decyzja UE o adekwatności) and Resend the EU–US Data Privacy Framework and the 2021 clauses, not «2021» for both.
+  { path: '/pl', lastmod: '2026-12-10' },
   // Only /legal/security is a page on this domain. The other legal documents live on
   // webappski.com and are 308-redirected there by vercel.json, so listing them here
   // would advertise redirects as indexable URLs — see src/app/discovery/legal-redirects.spec.ts.
