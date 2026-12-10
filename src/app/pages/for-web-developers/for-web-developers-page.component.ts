@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslationService } from '../../i18n/translation.service';
 import { SeoService } from '../../core/seo/seo.service';
 import { zlotySlots } from '../../lib/zloty';
+import { NameMarkPipe } from '../../shared/name-mark.pipe';
 import { HOME } from '../home/home.content';
 import { WEB_DEVELOPERS_PAGE } from './for-web-developers.page';
 
@@ -10,23 +11,23 @@ import { WEB_DEVELOPERS_PAGE } from './for-web-developers.page';
   selector: 'app-for-web-developers-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, NameMarkPipe],
   styleUrl: './for-web-developers-page.component.scss',
   template: `
     <section class="vc-wrap gdpr-hero">
       <div class="vc-kicker"><span class="vc-kicker-bar"></span>{{ c.kicker }}</div>
-      <h1>{{ c.h1 }}</h1>
-      <p class="vc-section-sub">{{ c.capsule }}</p>
+      <h1 [innerHTML]="c.h1 | nameMark"></h1>
+      <p class="vc-section-sub" [innerHTML]="c.capsule | nameMark"></p>
     </section>
 
     <section class="vc-wrap gdpr-block">
-      <h2>{{ c.price.h2 }}</h2>
+      <h2 [innerHTML]="c.price.h2 | nameMark"></h2>
       <div class="home-tiers">
         @for (tier of c.price.tiers; track tier.name) {
           <article class="tier">
             <div class="tier__name">{{ tier.name }}</div>
             <div class="tier__price">{{ tier.price }}@if (hasPeriod(tier)) { <span class="tier__period">{{ tier.period }}</span> }</div>
-            <div class="tier__sub">{{ tier.sub }}</div>
+            <div class="tier__sub" [innerHTML]="tier.sub | nameMark"></div>
             <ul class="tier__bullets">
               @for (b of tier.bullets; track b) { <li>{{ b }}</li> }
             </ul>
@@ -37,7 +38,7 @@ import { WEB_DEVELOPERS_PAGE } from './for-web-developers.page';
         <p class="gdpr-note" data-zloty>{{ zlotyLine }}</p>
       }
       @for (line of c.price.counts; track line.strong) {
-        <p class="gdpr-note"><strong>{{ line.strong }}</strong> {{ line.text }}</p>
+        <p class="gdpr-note"><strong>{{ line.strong }}</strong>&ngsp;<span [innerHTML]="line.text | nameMark"></span></p>
       }
       <p class="gdpr-note"><a [routerLink]="c.price.link.href">{{ c.price.link.label }} →</a></p>
     </section>
@@ -55,11 +56,11 @@ import { WEB_DEVELOPERS_PAGE } from './for-web-developers.page';
 
     <section class="vc-wrap gdpr-block">
       <h2>{{ c.data.h2 }}</h2>
-      <p class="gdpr-p gdpr-p--lead">{{ c.data.lead }}</p>
-      @for (p of c.data.paragraphs; track p) { <p class="gdpr-p">{{ p }}</p> }
+      <p class="gdpr-p gdpr-p--lead" [innerHTML]="c.data.lead | nameMark"></p>
+      @for (p of c.data.paragraphs; track p) { <p class="gdpr-p" [innerHTML]="p | nameMark"></p> }
       <ul class="gdpr-links">
         <li><a [href]="c.data.dpa.href" rel="noopener">{{ c.data.dpa.label }}</a></li>
-        <li><a [href]="c.data.terms.href" rel="noopener">{{ c.data.terms.label }}</a></li>
+        <li><a [href]="c.data.terms.href" rel="noopener" [innerHTML]="c.data.terms.label | nameMark"></a></li>
         <li><a [routerLink]="c.data.privacy.href">{{ c.data.privacy.label }}</a></li>
       </ul>
     </section>
@@ -78,18 +79,18 @@ import { WEB_DEVELOPERS_PAGE } from './for-web-developers.page';
           }
         </tbody>
       </table>
-      <p class="gdpr-note">{{ c.where.note }}</p>
+      <p class="gdpr-note" [innerHTML]="c.where.note | nameMark"></p>
     </section>
 
     <section class="vc-wrap gdpr-block">
-      <h2>{{ c.limits.h2 }}</h2>
+      <h2 [innerHTML]="c.limits.h2 | nameMark"></h2>
       <ul class="gdpr-list">
-        @for (item of c.limits.items; track item) { <li>{{ item }}</li> }
+        @for (item of c.limits.items; track item) { <li [innerHTML]="item | nameMark"></li> }
       </ul>
     </section>
 
     <section class="vc-wrap gdpr-block">
-      <h2>{{ c.remove.h2 }}</h2>
+      <h2 [innerHTML]="c.remove.h2 | nameMark"></h2>
       <p class="gdpr-p gdpr-p--lead">{{ c.remove.lead }}</p>
       <pre class="install-code" tabindex="0" role="region" [attr.aria-label]="c.remove.snippetAria">{{ c.remove.snippet }}</pre>
       <p class="gdpr-p">{{ c.remove.portal }}</p>

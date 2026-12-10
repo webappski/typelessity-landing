@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { follow, loadRoutes, respond } from './vercel-effective';
 import { PRIVACY } from '../src/app/pages/privacy/privacy.content';
+import { unmarkName } from './name-mark';
 
 // L13 (legal L-2 / gate G-3): /privacy is a prerendered page of this domain — the bytes a crawler receives, read from dist/ (npm run build first).
 // The wording is held by src/app/pages/privacy/privacy.content.spec.ts (unit tier); here: the page exists, is found (sitemap, footer of the home page
@@ -16,7 +17,7 @@ const read = (p: string) => {
 };
 
 test('/privacy: one h1, canonical to itself, indexable, a title and a description of its own', () => {
-  const html = read('privacy/index.html');
+  const html = unmarkName(read('privacy/index.html'));
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
   assert.match(html, /<h1[^>]*>Privacy on typelessity\.com<\/h1>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/typelessity\.com\/privacy"/);

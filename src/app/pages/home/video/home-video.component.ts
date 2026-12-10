@@ -5,6 +5,7 @@ import { HOME } from '../home.content';
 import { HOME_VIDEO } from '../home-video';
 import { VIDEOS, type SiteVideo } from '../../blog/videos';
 import { StillSourceDirective } from './still-source.directive';
+import { NameMarkPipe } from '../../../shared/name-mark.pipe';
 
 // TYL-VIDEO-COMPARE: the still of the video and, after a press, the YouTube player in its place. Nothing is asked of YouTube or Google
 // before the press: /privacy says so, and e2e/browser/home-video.pw.ts holds it.
@@ -12,7 +13,7 @@ import { StillSourceDirective } from './still-source.directive';
   selector: 'app-home-video',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, StillSourceDirective],
+  imports: [RouterLink, StillSourceDirective, NameMarkPipe],
   templateUrl: './home-video.component.html',
   styleUrl: './home-video.component.scss',
 })

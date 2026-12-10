@@ -27,6 +27,7 @@ import { BLOG_DATA, blogSignupUrl } from './blog-data';
 import { HomeVideoComponent } from '../home/video/home-video.component';
 import { videoLd } from './video-ld';
 import { videoFor } from './videos';
+import { NameMarkPipe } from '../../shared/name-mark.pipe';
 
 const JOURNAL_HEADING = /\n(?=## What changed in this article\s*\n)/;
 
@@ -40,7 +41,7 @@ export function splitJournal(body: string): { text: string; journal: string } {
   selector: 'app-blog-post',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DatePipe, MarkdownComponent, HomeVideoComponent],
+  imports: [RouterLink, DatePipe, MarkdownComponent, HomeVideoComponent, NameMarkPipe],
   providers: [provideSiteMarkdown()],
   styleUrl: './blog-post.component.scss',
   template: `
@@ -71,9 +72,9 @@ export function splitJournal(body: string): { text: string; journal: string } {
               &ngsp;<span class="blog-post__item"><span class="blog-post__sep" aria-hidden="true">·</span><a class="blog-post__author" [routerLink]="tw.path" [attr.hreflang]="tw.lang" lang="pl">{{ t.t(tw.lang === 'pl' ? 'switch.articleToPl' : 'switch.articleToEn') }}</a></span>
             }
           </div>
-          <h1 class="blog-post__title">{{ p.title }}</h1>
+          <h1 class="blog-post__title" [innerHTML]="p.title | nameMark"></h1>
           <!-- The id is what the link of the player is described by (HomeVideoComponent: «video-lead video-note»). -->
-          <p class="blog-post__lede" [attr.id]="video() ? 'video-lead' : null">{{ p.description }}</p>
+          <p class="blog-post__lede" [attr.id]="video() ? 'video-lead' : null" [innerHTML]="p.description | nameMark"></p>
         </header>
 
         <!-- TYL-VIDEO-ARTICLE (founder 03.12): the player of an article about a video stands between the header and the text. -->
@@ -87,7 +88,7 @@ export function splitJournal(body: string): { text: string; journal: string } {
 
         <!-- L14 (CRO 4): the end of the text is a next step. The same block as /faq, /pricing, /install and /gdpr, above the list of changes, which stays last (C3). -->
         <section class="blog-post__cta how-cta" data-article-cta aria-labelledby="blog-cta-title">
-          <h2 id="blog-cta-title">{{ t.t('blog.cta.title') }}</h2>
+          <h2 id="blog-cta-title" [innerHTML]="t.t('blog.cta.title') | nameMark"></h2>
           <div class="how-cta__actions">
             <a class="vc-btn vc-btn-primary vc-btn-lg" [href]="signupUrl('blog', 'free-pilot')">{{ t.t('blog.cta.button') }}</a>
             <p class="vc-cta-note">{{ t.t('blog.cta.note') }}</p>

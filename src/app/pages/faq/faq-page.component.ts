@@ -4,6 +4,7 @@ import { TranslationService } from '../../i18n/translation.service';
 import { SeoService } from '../../core/seo/seo.service';
 import { slugify } from '../../core/utils/slugify';
 import { IconComponent } from '../../shared/icon/icon.component';
+import { NameMarkPipe } from '../../shared/name-mark.pipe';
 import { pilotSignupUrl } from '../home/home.content';
 import { FAQ_GROUPS } from './faq.content';
 
@@ -11,13 +12,13 @@ import { FAQ_GROUPS } from './faq.content';
   selector: 'app-faq-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, IconComponent],
+  imports: [RouterLink, IconComponent, NameMarkPipe],
   styleUrl: './faq-page.component.scss',
   template: `
     <section class="vc-wrap faq-hero">
       <div class="vc-kicker faq-eyebrow"><span class="vc-kicker-bar"></span>FAQ</div>
-      <h1>Typelessity FAQ</h1>
-      <p class="vc-section-sub">Answers about Typelessity: what it does, AI behaviour, setup, data protection, pricing, security and switching from another booking tool. Every group links to the page that has the full answer.</p>
+      <h1><span translate="no">Typelessity</span> FAQ</h1>
+      <p class="vc-section-sub">Answers about <span translate="no">Typelessity:</span> what it does, AI behaviour, setup, data protection, pricing, security and switching from another booking tool. Every group links to the page that has the full answer.</p>
       <nav class="faq-jump" aria-label="Jump to group">
         @for (g of groups; track g.id) {
           <a [href]="'#' + g.id">{{ g.title }} <span class="faq-jump__count">{{ g.items.length }}</span></a>
@@ -32,18 +33,18 @@ import { FAQ_GROUPS } from './faq.content';
           @for (qa of g.items; track qa.q) {
             <details [id]="slug(qa.q)">
               <summary>
-                <span class="faq-list__q">{{ qa.q }}</span>
+                <span class="faq-list__q" [innerHTML]="qa.q | nameMark"></span>
                 <app-icon name="chevron-down" className="faq-list__toggle" />
               </summary>
-              <p class="faq-list__a">{{ qa.a }}</p>
+              <p class="faq-list__a" [innerHTML]="qa.a | nameMark"></p>
             </details>
           }
         </div>
         <p class="faq-cat__more">
           @if (g.more.external) {
-            <a class="faq-cat__more-link" [href]="g.more.href">{{ g.more.label }} →</a>
+            <a class="faq-cat__more-link" [href]="g.more.href"><span [innerHTML]="g.more.label + ' →' | nameMark"></span></a>
           } @else {
-            <a class="faq-cat__more-link" [routerLink]="g.more.href">{{ g.more.label }} →</a>
+            <a class="faq-cat__more-link" [routerLink]="g.more.href"><span [innerHTML]="g.more.label + ' →' | nameMark"></span></a>
           }
         </p>
       </section>

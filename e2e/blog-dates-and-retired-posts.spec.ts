@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import matter from 'gray-matter';
 import { loadRoutes, matching, respond } from './vercel-effective';
 import { EN_ARTICLE_COUNT, EN_SLUGS_ALL, L9_SLUGS } from './comparison-pairs';
+import { unmarkName } from './name-mark';
 
 // A45d (c8 2026-09-25/27, founder: «decide by best practice»).
 //  - what-we-got-wrong (a history of «three GTM pivots» that predates the repo) and
@@ -129,7 +130,7 @@ test('every post: the date in the header is the date in the structured data, and
 
 test('/about and llms-full: no history from before the repo', async () => {
   for (const path of ['about/index.html', 'llms-full.txt']) {
-    const body = await read(new URL(path, DIST));
+    const body = unmarkName(await read(new URL(path, DIST)));
     assert.doesNotMatch(body, /GTM pivots?/i, `${path} still tells the GTM pivots`);
     assert.doesNotMatch(body, /early 2025/i, `${path} still says early 2025`);
     assert.match(body, /Started the Typelessity engine in January 2026/, `${path} lost the engine start date`);

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { MarkdownComponent } from 'ngx-markdown';
 import { provideSiteMarkdown } from '../../shared/site-markdown';
+import { NameMarkPipe } from '../../shared/name-mark.pipe';
 import { SeoService } from '../../core/seo/seo.service';
 import { PRIVACY, PRIVACY_LAST_UPDATED } from './privacy.content';
 
@@ -10,13 +11,13 @@ import { PRIVACY, PRIVACY_LAST_UPDATED } from './privacy.content';
   selector: 'app-privacy-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MarkdownComponent],
+  imports: [MarkdownComponent, NameMarkPipe],
   providers: [provideSiteMarkdown()],
   styleUrl: '../legal/legal-page.component.scss',
   template: `
     <article class="legal vc-wrap">
       <div class="vc-kicker"><span class="vc-kicker-bar"></span>Legal</div>
-      <h1>{{ c.title }}</h1>
+      <h1 [innerHTML]="c.title | nameMark"></h1>
       <p class="legal__updated">Page last updated {{ lastUpdated }}</p>
       <div class="legal__body">
         <markdown [data]="c.body" />

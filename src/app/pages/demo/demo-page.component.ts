@@ -3,11 +3,13 @@ import { TranslationService } from '../../i18n/translation.service';
 import { SeoService } from '../../core/seo/seo.service';
 import { pilotSignupUrl } from '../home/home.content';
 import { DEMO_CARDS, DEMO_STRIP, SCENE_LABELS, demoButton, demoCopy, demoHost } from './demo.content';
+import { NameMarkPipe } from '../../shared/name-mark.pipe';
 
 @Component({
   selector: 'app-demo-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NameMarkPipe],
   styleUrl: './demo-page.component.scss',
   templateUrl: './demo-page.component.html',
 })

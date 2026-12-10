@@ -6,7 +6,7 @@
       <div class="hero__text">
         <span class="chip"><span class="chip__dot"><i></i></span>{{ c.hero.chip }}</span>
         <h1 class="h1">{{ c.hero.h1Lead }} <span class="gtext">{{ c.hero.h1Grad }}</span></h1>
-        <p class="lead">{{ c.hero.capsule }}</p>
+        <p class="lead" [innerHTML]="c.hero.capsule | nameMark"></p>
         <div class="hero__cta">
           <a class="btn btn--primary btn--lg" [href]="signupUrl('hero', 'free-pilot')">{{ c.hero.cta.primary }} <app-icon name="arrow" [size]="18" /></a>
           <p class="vc-cta-note">{{ t.t('nav.getStartedNote') }}</p>
@@ -115,7 +115,7 @@
       <div class="chain__intro">
         <span class="eyebrow"><i></i>{{ c.chain.kicker }}</span>
         <h2 class="h2">{{ c.chain.h2Lead }} <span class="gtext">{{ c.chain.h2Grad }}</span></h2>
-        <p class="lead">{{ c.chain.lead }}</p>
+        <p class="lead" [innerHTML]="c.chain.lead | nameMark"></p>
       </div>
       <div class="chain__grid">
         <div class="chain__col">
@@ -147,7 +147,7 @@
       </div>
       <dl class="chain__plain">
         <dt>{{ c.chain.plain[0][0] }}</dt><dd data-chain-say>“{{ ex.say }}”</dd>
-        <dt>{{ c.chain.plain[1][0] }}</dt><dd>{{ c.chain.plain[1][1] }}</dd>
+        <dt [innerHTML]="c.chain.plain[1][0] | nameMark"></dt><dd>{{ c.chain.plain[1][1] }}</dd>
         <dt>{{ c.chain.plain[2][0] }}</dt><dd><span data-chain-source>{{ ex.brand }}</span> {{ c.chain.returnsTail }}</dd>
         <dt>{{ c.chain.plain[3][0] }}</dt><dd>{{ c.chain.plain[3][1] }}</dd>
       </dl>
@@ -230,7 +230,7 @@
     <div class="sec__head">
       <span class="eyebrow"><i></i>{{ c.business.kicker }}</span>
       <h2 class="h2">{{ c.business.h2Lead }} <span class="gtext">{{ c.business.h2Grad }}</span></h2>
-      <p class="lead">{{ c.business.sub }}</p>
+      <p class="lead" [innerHTML]="c.business.sub | nameMark"></p>
     </div>
     <ul class="bizlist" aria-label="Examples of businesses">
       @for (b of c.business.examples; track b) {
@@ -249,11 +249,11 @@
       <span class="eyebrow"><i></i>{{ c.data.kicker }}</span>
       <h2 class="h2">{{ c.data.h2Lead }} <span class="gtext">{{ c.data.h2Grad }}</span></h2>
       <p class="lead lead--sm">{{ c.data.sub }}</p>
-      <a class="btn btn--ghost" routerLink="/gdpr">{{ c.data.link }}</a>
+      <a class="btn btn--ghost" routerLink="/gdpr"><span [innerHTML]="c.data.link | nameMark"></span></a>
     </div>
     <div class="grid grid--stack">
       @for (card of c.data.cards; track card.h) {
-        <div class="card"><h3>{{ card.h }}</h3><p>{{ card.p }}</p></div>
+        <div class="card"><h3>{{ card.h }}</h3><p [innerHTML]="card.p | nameMark"></p></div>
       }
     </div>
   </div>
@@ -288,7 +288,7 @@
       @for (p of posts; track p.slug) {
         <a class="card card--link post" [routerLink]="['/blog', p.slug]">
           <span class="post__tag">{{ p.category }}</span>
-          <h3>{{ p.title }}</h3>
+          <h3 [innerHTML]="p.title | nameMark"></h3>
           <span class="card__more">{{ c.blog.read }}</span>
         </a>
       }
@@ -308,8 +308,8 @@
     <div class="faq">
       @for (qa of faqItems; track qa.q; let first = $first) {
         <details [attr.open]="first ? '' : null">
-          <summary>{{ qa.q }}</summary>
-          <p>{{ qa.a }}</p>
+          <summary><span [innerHTML]="qa.q | nameMark"></span></summary>
+          <p [innerHTML]="qa.a | nameMark"></p>
         </details>
       }
     </div>

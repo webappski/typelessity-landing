@@ -1,5 +1,5 @@
 <footer class="vc-footer" [attr.lang]="t.shellLang()">
-  <div class="vc-footer-giant" aria-hidden="true">Typelessity</div>
+  <div class="vc-footer-giant" aria-hidden="true" translate="no">Typelessity</div>
   <div class="vc-wrap vc-footer-grid">
     <div class="vc-footer-brand">
       <a class="vc-logo" routerLink="/">
@@ -8,10 +8,10 @@
             <path d="M4 6h16M12 6v14"/>
           </svg>
         </span>
-        <span class="vc-logo-text">Typelessity</span>
+        <span class="vc-logo-text" translate="no">Typelessity</span>
       </a>
       <p>{{ t.t('footer.tagline') }}</p>
-      <div class="vc-footer-meta">© {{ year }} Typelessity</div>
+      <div class="vc-footer-meta">© {{ year }} <span translate="no">Typelessity</span></div>
       <p class="vc-footer-parent">
         {{ t.t('footer.parentBrand') }}
         <span class="vc-footer-parent-links">

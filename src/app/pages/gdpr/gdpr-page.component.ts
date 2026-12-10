@@ -4,24 +4,25 @@ import { TranslationService } from '../../i18n/translation.service';
 import { SeoService } from '../../core/seo/seo.service';
 import { pilotSignupUrl } from '../home/home.content';
 import { GDPR } from './gdpr.content';
+import { NameMarkPipe } from '../../shared/name-mark.pipe';
 
 @Component({
   selector: 'app-gdpr-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, NameMarkPipe],
   styleUrl: './gdpr-page.component.scss',
   template: `
     <section class="vc-wrap gdpr-hero">
       <div class="vc-kicker"><span class="vc-kicker-bar"></span>{{ c.kicker }}</div>
-      <h1>{{ c.h1 }}</h1>
-      <p class="vc-section-sub">{{ c.capsule }}</p>
+      <h1 [innerHTML]="c.h1 | nameMark"></h1>
+      <p class="vc-section-sub" [innerHTML]="c.capsule | nameMark"></p>
     </section>
 
     <section class="vc-wrap gdpr-block">
       <h2>{{ c.consent.h2 }}</h2>
       <p class="gdpr-p gdpr-p--lead">{{ c.consent.sub }}</p>
-      @for (p of c.consent.body; track p) { <p class="gdpr-p">{{ p }}</p> }
+      @for (p of c.consent.body; track p) { <p class="gdpr-p" [innerHTML]="p | nameMark"></p> }
     </section>
 
     <section class="vc-wrap gdpr-block">
@@ -38,7 +39,7 @@ import { GDPR } from './gdpr.content';
           }
         </tbody>
       </table>
-      <p class="gdpr-note">{{ c.where.note }}</p>
+      <p class="gdpr-note" [innerHTML]="c.where.note | nameMark"></p>
     </section>
 
     <section class="vc-wrap gdpr-block">
@@ -51,7 +52,7 @@ import { GDPR } from './gdpr.content';
     <section class="vc-wrap gdpr-block">
       <h2>{{ c.limits.h2 }}</h2>
       <ul class="gdpr-list">
-        @for (item of c.limits.items; track item) { <li>{{ item }}</li> }
+        @for (item of c.limits.items; track item) { <li [innerHTML]="item | nameMark"></li> }
       </ul>
     </section>
 
@@ -59,7 +60,7 @@ import { GDPR } from './gdpr.content';
       <h2>{{ c.checks.h2 }}</h2>
       <ol class="gdpr-checks">
         @for (k of c.checks.items; track k.q) {
-          <li><strong class="gdpr-checks__q">{{ k.q }}</strong> <span class="gdpr-checks__a">{{ k.a }}</span></li>
+          <li><strong class="gdpr-checks__q">{{ k.q }}</strong> <span class="gdpr-checks__a" [innerHTML]="k.a | nameMark"></span></li>
         }
       </ol>
     </section>

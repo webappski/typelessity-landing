@@ -7,6 +7,7 @@
 // A word of a class can also be left uncounted on the pages of ONE comparison pair (`pageWords` of its entry in comparison-pairs.ts, read by countClaims(text, page)): see the end of this file.
 
 import { COMPARISON_PAIRS, SUMMARY_PAGE_WORDS, type ComparisonPair } from './comparison-pairs';
+import { unmarkName } from './name-mark';
 
 /** The 25 chat-window languages, English names, in the order of SUPPORTED_LOCALES.
  *  Source: ~/Projects/typelessity packages/shared/src/i18n/types.ts:219-245 @ 027a177 (checked 18.10).
@@ -420,8 +421,10 @@ export function countClaims(text: string, page?: string, pairs: readonly Compari
   const key = page === undefined ? undefined : pageKey(page);
   const scoped = page === undefined ? [] : pageWordsOf(page, pairs);
   const out: ClaimCounts = {};
+  // TYL-NAME-NOTRANSLATE: the mark of the name is not part of the words; the classes count the text as a reader sees it
+  const read = unmarkName(text);
   for (const c of CLAIM_CLASSES) {
-    let body = text;
+    let body = read;
     for (const a of c.allowed ?? []) {
       if (a instanceof RegExp) body = body.replace(a, ' ');
       else if (key !== undefined && a.pages.includes(key)) body = body.replace(a.regex, ' ');

@@ -23,7 +23,7 @@
             <span class="demo-k">{{ card.kind }}</span>
             <h3 class="h3">{{ card.name }}</h3>
             @if (card.note; as note) {
-              <p class="demo-note"><b>{{ note.lead }}</b> {{ note.body }} <b>{{ note.warning }}</b></p>
+              <p class="demo-note"><b>{{ note.lead }}</b>&ngsp;<span [innerHTML]="note.body | nameMark"></span>&ngsp;<b>{{ note.warning }}</b></p>
             }
             <div class="scene">
               <span class="scene__label">{{ labels.says }}</span>

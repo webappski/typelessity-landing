@@ -5,6 +5,7 @@ import { SeoService } from '../../core/seo/seo.service';
 import { EMBED_SNIPPET } from '../../core/integrations/embed-snippet';
 import { INSTALL } from '../install/install.content';
 import { PadNumberPipe } from '../../core/utils/pad-number.pipe';
+import { NameMarkPipe } from '../../shared/name-mark.pipe';
 import { pilotSignupUrl } from '../home/home.content';
 import { HOW } from './how-it-works.content';
 
@@ -12,21 +13,21 @@ import { HOW } from './how-it-works.content';
   selector: 'app-how-it-works-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, PadNumberPipe],
+  imports: [RouterLink, PadNumberPipe, NameMarkPipe],
   styleUrl: './how-it-works-page.component.scss',
   template: `
 
     <section class="vc-wrap how-hero">
       <div class="vc-kicker"><span class="vc-kicker-bar"></span>How it works</div>
-      <h1>{{ c.title }}</h1>
-      <p class="vc-section-sub">{{ c.capsule }}</p>
+      <h1 [innerHTML]="c.title | nameMark"></h1>
+      <p class="vc-section-sub" [innerHTML]="c.capsule | nameMark"></p>
       <div class="how-say">
         <div class="how-say__card">
           <h2 class="how-say__h">Customer says</h2>
           <p class="how-say__bubble">{{ c.say }}</p>
         </div>
         <div class="how-say__card">
-          <h2 class="how-say__h">Typelessity extracts</h2>
+          <h2 class="how-say__h"><span translate="no">Typelessity</span> extracts</h2>
           <pre class="how-say__code">{{ c.extracted }}</pre>
         </div>
       </div>
@@ -81,7 +82,7 @@ import { HOW } from './how-it-works.content';
     <section class="vc-wrap how-instead">
       <h2>{{ c.chatInsteadOfForm.h2 }}</h2>
       @for (para of c.chatInsteadOfForm.paragraphs; track para) {
-        <p class="how-instead__p">{{ para }}</p>
+        <p class="how-instead__p" [innerHTML]="para | nameMark"></p>
       }
       <p class="how-instead__p"><a routerLink="/install">{{ c.chatInsteadOfForm.linkText }}</a></p>
     </section>
@@ -126,7 +127,7 @@ import { HOW } from './how-it-works.content';
       </header>
       <p class="how-embed__caption">{{ codeNote }}</p>
       <pre class="how-embed__code">{{ embedSnippet }}</pre>
-      <p class="how-embed__note"><a routerLink="/install">{{ c.installTeaser.link }}</a></p>
+      <p class="how-embed__note"><a routerLink="/install" [innerHTML]="c.installTeaser.link | nameMark"></a></p>
     </section>
 
     <section class="vc-wrap how-cta">
@@ -134,7 +135,7 @@ import { HOW } from './how-it-works.content';
       <div class="how-cta__actions">
         <a class="vc-btn vc-btn-primary vc-btn-lg" [href]="signupUrl('how-it-works', 'free-pilot')">{{ c.cta.primary }}</a>
         <p class="vc-cta-note">{{ t.t('nav.getStartedNote') }}</p>
-        <a class="vc-btn vc-btn-ghost vc-btn-lg" routerLink="/install">{{ c.cta.secondary }}</a>
+        <a class="vc-btn vc-btn-ghost vc-btn-lg" routerLink="/install"><span [innerHTML]="c.cta.secondary | nameMark"></span></a>
       </div>
     </section>
   `,

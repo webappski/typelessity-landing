@@ -10,6 +10,7 @@ import { blogPaths } from '../../lib/lang';
 import { zlotySlots } from '../../lib/zloty';
 import { HOME, PILOT_REQUESTS } from '../home/home.content';
 import { BLOG_DATA, blogSignupUrl } from './blog-data';
+import { NameMarkPipe } from '../../shared/name-mark.pipe';
 
 /** A price the Polish way (CLDR `pl`: the number, then «€»; «,» is the decimal mark, no group separator under 10 000): «149 €», «1099 €». The English «€1,099» reads as one euro and nine cents. */
 const EURO_PL = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
@@ -25,18 +26,18 @@ const EURO_PL = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'E
   selector: 'app-pl-hub',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, NameMarkPipe],
   styleUrls: ['./blog-list.component.scss', './pl-hub.component.scss'],
   template: `
     <section class="blog-hero">
       <div class="blog-hero__inner">
         <div class="blog-hero__kicker">
           <span class="blog-hero__bar"></span>
-          <span>{{ t.t('list.kicker') }}</span>
+          <span [innerHTML]="t.t('list.kicker') | nameMark"></span>
         </div>
         <h1 class="blog-hero__title">{{ t.t('hub.h1') }}</h1>
-        <p class="blog-hero__sub">{{ t.t('hub.sub') }}</p>
-        <p class="blog-hero__sub">{{ who }}</p>
+        <p class="blog-hero__sub" [innerHTML]="t.t('hub.sub') | nameMark"></p>
+        <p class="blog-hero__sub" [innerHTML]="who | nameMark"></p>
       </div>
     </section>
 
@@ -52,13 +53,13 @@ const EURO_PL = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'E
           <li>{{ t.t('hub.how.3') }}</li>
         </ol>
         <!-- TYL-PL-HUB-CONSENT (founder 2026-12-08, the three Polish lines word for word): consent and where the data is processed, CLAIMS.md:43–44 in Polish; the link to /gdpr says it is in English. -->
-        <p class="blog-row__desc" data-hub-data>{{ dataParts[0] }}<a routerLink="/gdpr">{{ t.t('hub.data.link') }}</a>{{ dataParts[1] }}</p>
+        <p class="blog-row__desc" data-hub-data><span [innerHTML]="dataParts[0] | nameMark"></span><a routerLink="/gdpr">{{ t.t('hub.data.link') }}</a>{{ dataParts[1] }}</p>
         <p class="blog-row__desc">{{ pricing }} {{ pricingPln }}</p>
         <p class="blog-row__desc">{{ moreParts[0] }}<a routerLink="/pricing">{{ t.t('hub.pricing.link') }}</a>{{ moreParts[1] }}</p>
         <!-- A2+B1 (founder 2026-11-26): the next step stands right after the prices and before the list of articles — the block that ends every Polish article (blog-post.component.ts), the keys blog.cta.*.
              The attribution is the hub's own (pl-hub, utm_campaign=pl: the Polish path in one filter, CRO U1); the paragraph below no longer repeats the link (CRO H2); e2e/pl-section.spec.ts A2 holds the href. -->
         <section class="blog-post__cta how-cta" data-hub-cta aria-labelledby="hub-cta-title">
-          <h2 id="hub-cta-title">{{ t.t('blog.cta.title') }}</h2>
+          <h2 id="hub-cta-title" [innerHTML]="t.t('blog.cta.title') | nameMark"></h2>
           <div class="how-cta__actions">
             <a class="vc-btn vc-btn-primary vc-btn-lg" [href]="signupUrl('pl-hub', 'free-pilot')">{{ t.t('blog.cta.button') }}</a>
             <p class="vc-cta-note">{{ t.t('blog.cta.note') }}</p>
@@ -79,8 +80,8 @@ const EURO_PL = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'E
             <li class="blog-row">
               <a class="blog-row__link" [routerLink]="paths.base + '/' + post.slug">
                 <time class="blog-row__date" [attr.datetime]="post.publishedAt">{{ post.publishedAt | date:'mediumDate' }}</time>
-                <h3 class="blog-row__title">{{ post.title }}</h3>
-                <p class="blog-row__desc">{{ post.description }}</p>
+                <h3 class="blog-row__title" [innerHTML]="post.title | nameMark"></h3>
+                <p class="blog-row__desc" [innerHTML]="post.description | nameMark"></p>
                 <span class="blog-row__arrow" aria-hidden="true">→</span>
               </a>
             </li>

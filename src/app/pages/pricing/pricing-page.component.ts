@@ -8,17 +8,18 @@ import { RouterLink } from '@angular/router';
 import { ContactFormComponent } from '../../shared/contact-form/contact-form.component';
 import { HOME, pilotSignupUrl } from '../home/home.content';
 import { PRICING_FAQ, PRICING_LAST_UPDATED, PRICING_PAGE } from './pricing.content';
+import { NameMarkPipe } from '../../shared/name-mark.pipe';
 
 @Component({
   selector: 'app-pricing-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ContactFormComponent, PadNumberPipe, RouterLink],
+  imports: [ContactFormComponent, PadNumberPipe, RouterLink, NameMarkPipe],
   styleUrl: './pricing-page.component.scss',
   template: `
     <section class="vc-wrap pricing-hero">
       <div class="vc-kicker"><span class="vc-kicker-bar"></span>{{ p.kicker }}</div>
-      <h1>{{ p.h1 }}</h1>
+      <h1 [innerHTML]="p.h1 | nameMark"></h1>
       <p class="vc-section-sub">{{ p.capsule }}</p>
     </section>
 
@@ -28,7 +29,7 @@ import { PRICING_FAQ, PRICING_LAST_UPDATED, PRICING_PAGE } from './pricing.conte
           <article class="tier">
             <div class="tier__name">{{ tier.name }}</div>
             <div class="tier__price">{{ tier.price }}@if (hasPeriod(tier)) { <span class="tier__period">{{ tier.period }}</span> }</div>
-            <div class="tier__sub">{{ tier.sub }}</div>
+            <div class="tier__sub" [innerHTML]="tier.sub | nameMark"></div>
             <ul class="tier__bullets">
               @for (b of tier.bullets; track b) { <li>{{ b }}</li> }
             </ul>
@@ -67,7 +68,7 @@ import { PRICING_FAQ, PRICING_LAST_UPDATED, PRICING_PAGE } from './pricing.conte
               <span class="faq__i">{{ i + 1 | padNumber }}</span>
               <span class="faq__q">{{ qa.q }}</span>
             </summary>
-            <p class="faq__a">{{ qa.a }}</p>
+            <p class="faq__a" [innerHTML]="qa.a | nameMark"></p>
           </details>
         }
       </div>

@@ -8,6 +8,7 @@ import { blogLd } from '../../core/seo/schemas';
 import { blogPaths } from '../../lib/lang';
 import type { BlogPost } from '../../lib/types';
 import { BLOG_DATA } from './blog-data';
+import { NameMarkPipe } from '../../shared/name-mark.pipe';
 
 interface PostGroup {
   category: string;
@@ -18,7 +19,7 @@ interface PostGroup {
   selector: 'app-blog-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DatePipe, DecimalPipe],
+  imports: [RouterLink, DatePipe, DecimalPipe, NameMarkPipe],
   styleUrl: './blog-list.component.scss',
   template: `
     @let f = featured();
@@ -27,7 +28,7 @@ interface PostGroup {
       <div class="blog-hero__inner">
         <div class="blog-hero__kicker">
           <span class="blog-hero__bar"></span>
-          <span>{{ t.t('list.kicker') }}</span>
+          <span [innerHTML]="t.t('list.kicker') | nameMark"></span>
         </div>
         <h1 class="blog-hero__title">
           {{ t.t('list.h1') }} <em>{{ t.t('list.h1.em') }}</em>
@@ -48,8 +49,8 @@ interface PostGroup {
             <span class="blog-feature__pulse"></span>
             <span>{{ t.format('list.featured', { category: catLabel(f.category) }) }}</span>
           </div>
-          <h2 class="blog-feature__title">{{ f.title }}</h2>
-          <p class="blog-feature__desc">{{ f.description }}</p>
+          <h2 class="blog-feature__title" [innerHTML]="f.title | nameMark"></h2>
+          <p class="blog-feature__desc" [innerHTML]="f.description | nameMark"></p>
           <div class="blog-feature__meta">
             <time [attr.datetime]="f.publishedAt">{{ f.publishedAt | date:'longDate' }}</time>
             <span aria-hidden="true">·</span>
@@ -81,8 +82,8 @@ interface PostGroup {
                   <time class="blog-row__date" [attr.datetime]="post.publishedAt">
                     {{ post.publishedAt | date:'MMM d, y' }}
                   </time>
-                  <h3 class="blog-row__title">{{ post.title }}</h3>
-                  <p class="blog-row__desc">{{ post.description }}</p>
+                  <h3 class="blog-row__title" [innerHTML]="post.title | nameMark"></h3>
+                  <p class="blog-row__desc" [innerHTML]="post.description | nameMark"></p>
                   <span class="blog-row__meta">
                     <span>{{ readingTime(post.body) }} {{ t.t('list.min') }}</span>
                     <span aria-hidden="true">·</span>

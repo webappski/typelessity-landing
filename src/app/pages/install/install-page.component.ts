@@ -6,17 +6,18 @@ import { EMBED_SNIPPET, WIDGET_CSP } from '../../core/integrations/embed-snippet
 import { ContactFormComponent } from '../../shared/contact-form/contact-form.component';
 import { pilotSignupUrl } from '../home/home.content';
 import { INSTALL } from './install.content';
+import { NameMarkPipe } from '../../shared/name-mark.pipe';
 
 @Component({
   selector: 'app-install-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ContactFormComponent, RouterLink],
+  imports: [ContactFormComponent, RouterLink, NameMarkPipe],
   styleUrl: './install-page.component.scss',
   template: `
     <section class="vc-wrap install-hero">
       <div class="vc-kicker"><span class="vc-kicker-bar"></span>{{ c.kicker }}</div>
-      <h1>{{ c.h1 }}</h1>
+      <h1 [innerHTML]="c.h1 | nameMark"></h1>
       <p class="vc-section-sub">{{ c.capsule }}</p>
     </section>
 
@@ -26,7 +27,7 @@ import { INSTALL } from './install.content';
       <div class="install-config">
         <div class="install-config__way">
           <h3>{{ c.configFirst.self.h3 }}</h3>
-          <p class="install-p">{{ c.configFirst.self.b }}</p>
+          <p class="install-p" [innerHTML]="c.configFirst.self.b | nameMark"></p>
           <a class="vc-btn vc-btn-primary vc-btn-lg" [href]="signupUrl('install', 'config-first')">{{ c.configFirst.self.cta }}</a>
           <p class="vc-cta-note">{{ t.t('nav.getStartedNote') }}</p>
         </div>

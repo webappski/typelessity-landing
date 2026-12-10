@@ -25,7 +25,7 @@
   }
 </div>
 <div id="video-note" class="video-note">
-  <p>{{ video().note }}</p>
+  <p [innerHTML]="video().note | nameMark"></p>
   <p>{{ c.privacy }}<a routerLink="/privacy">{{ c.privacyLink }}</a>.</p>
 </div>
 <p class="video-watch">

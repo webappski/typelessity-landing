@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { unmarkName } from './name-mark';
 
 // A45 (founder 2026-09-25): typelessity.com sold Enterprise features that neither the code nor
 // the contracts back — a 99.9% SLA (terms §2.3 and the DPA say there is none), on-premise and
@@ -75,7 +76,8 @@ async function read(path: string): Promise<string> {
 
 for (const [path, truths] of Object.entries(TRUTH)) {
   test(`${path}: no Enterprise promise without code or contract, and the truth in its place`, async () => {
-    const body = await read(path);
+    // TYL-NAME-NOTRANSLATE: the name stands inside its translate mark; the lines of this guard are read without it
+    const body = unmarkName(await read(path));
     for (const re of BANNED) assert.doesNotMatch(body, re, `${path} still says ${re}`);
     if (MODEL_CHECKED.has(path)) {
       for (const re of MODEL_BANNED) assert.doesNotMatch(body, re, `${path} still says ${re}`);

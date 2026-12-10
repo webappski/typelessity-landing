@@ -17,7 +17,7 @@ import { aboutPageLd } from '../../core/seo/schemas';
       <div class="vc-kicker"><span class="vc-kicker-bar"></span>About</div>
       <h1>Forms are an artifact of constrained UI</h1>
       <p class="about-hero__lede">
-        Typelessity is an AI booking widget built by Webappski. Alex Isa has been building it since January 2026: who made it, how it works and why a chat replaces the form.
+        &ngsp;<span translate="no">Typelessity</span> is an AI booking widget built by Webappski. Alex Isa has been building it since January 2026: who made it, how it works and why a chat replaces the form.
       </p>
     </section>
 
@@ -39,7 +39,7 @@ import { aboutPageLd } from '../../core/seo/schemas';
       </header>
       <div class="founder">
         <p>
-          Engineer turned founder. Started the Typelessity engine in January 2026 and took it from
+          Engineer turned founder. Started the <span translate="no">Typelessity</span> engine in January 2026 and took it from
           specification to the free pilot — whole-message extraction architecture, config-driven enrichment, anti-hallucination
           guards, a chat window in 25 languages out of the box. Background in distributed systems and frontend infrastructure.
         </p>
@@ -62,16 +62,16 @@ import { aboutPageLd } from '../../core/seo/schemas';
       </header>
       <div class="parent">
         <p>
-          Typelessity is a product of <a href="https://webappski.com" rel="noopener">Webappski</a> —
+          &ngsp;<span translate="no">Typelessity</span> is a product of <a href="https://webappski.com" rel="noopener">Webappski</a> —
           a small product studio building the next layer of AI-native interfaces for service businesses.
         </p>
         <p>
           Sister product: <a href="https://typelessform.com" rel="noopener">TypelessForm</a> — the same
           conversational-data-collection thesis applied to general-purpose forms (lead capture, support intake,
-          onboarding). Typelessity is the booking-specific surface; TypelessForm is the generic one.
+          onboarding). <span translate="no">Typelessity</span> is the booking-specific surface; TypelessForm is the generic one.
         </p>
         <p>
-          Typelessity and TypelessForm are separate codebases with their own prompts. They share the approach —
+          &ngsp;<span translate="no">Typelessity</span> and TypelessForm are separate codebases with their own prompts. They share the approach —
           the AI reads the field configuration and fills in the fields.
         </p>
       </div>

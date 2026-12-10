@@ -6,6 +6,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { vendorQuote } from './claims-dictionary';
 import { COMPARISON_PAIRS, EN_ARTICLE_COUNT } from './comparison-pairs';
+import { unmarkName } from './name-mark';
 
 // A45b (founder 2026-09-25). Two kinds of claim the engine and the terms do not back:
 //  - support levels: the cards sold Email / Standard / Priority Support, and the terms define
@@ -204,7 +205,8 @@ test('every tier card on /pricing says «Support by email»', async () => {
 
 for (const path of PAGES) {
   test(`${path}: no support level, old model, unmeasured latency or dated promise`, async () => {
-    const body = await read(path);
+    // TYL-NAME-NOTRANSLATE: the name stands inside its translate mark; a banned phrase must not hide behind it, a true one must still be found
+    const body = unmarkName(await read(path));
     banned(path, body);
     for (const re of BANNED_PAGES_A45C) assert.doesNotMatch(body, re, `${path} still says ${re}`);
     for (const re of PAGE_TRUTH[path] ?? []) assert.match(body, re, `${path} lost the line ${re}`);
@@ -218,7 +220,7 @@ test('every blog post the build emitted: no old model, unmeasured latency or mis
   const model = productModel();
   for (const slug of slugs) {
     const path = `blog/${slug}/index.html`;
-    const body = await read(path);
+    const body = unmarkName(await read(path));
     banned(path, body);
     for (const re of POST_TRUTH[slug] ?? []) assert.match(body, re, `${path} lost the line ${re}`);
     const now = POST_MODEL_NOW[slug]?.(model);
@@ -361,7 +363,7 @@ test('MedBook outside /demo: no page, llms file or sitemap of the build names it
   assert.deepEqual(named, [], 'a file other than /demo names MedBook');
   const demo = await read('demo/index.html');
   assert.match(demo, MEDBOOK, '/demo no longer shows MedBook');
-  assert.deepEqual(medbookCardProblems(demo), []);
+  assert.deepEqual(medbookCardProblems(unmarkName(demo)), []);
   // outside its card the name must not stand: the title, the description and the lead do not name it either
   assert.doesNotMatch(demo.replace(/<article\b[\s\S]*?<\/article>/g, ' '), MEDBOOK, 'MedBook stands on /demo outside a card');
 });

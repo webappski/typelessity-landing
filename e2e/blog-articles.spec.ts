@@ -7,6 +7,7 @@ import matter from 'gray-matter';
 import { ANY_VENDOR, BASE_EN_ARTICLES, EN_ARTICLE_COUNT, EN_PAIRS, foreignVendors } from './comparison-pairs';
 import { PERCENT_FIGURE, withoutVendorPercents } from './claims-dictionary';
 import { blogSignupUrl } from '../src/app/pages/blog/blog-data';
+import { unmarkName } from './name-mark';
 
 // L9 (2026-10-20, card «Таблица стражей», classes а–з): the ten articles and the /blog list as a reader and a crawler receive
 // them, read from the built bytes (`npm run build` first). LANDING_DIST points it at another copy of dist/typelessity-landing/browser
@@ -193,7 +194,7 @@ test('L9(г) a pair article names its own vendor and no other vendor of the list
 
 /** the section of a salon/transfer article that speaks of Typelessity today: from its h2 to the next h2 */
 const todaySection = (slug: string) => {
-  const m = body(slug).match(/<h2[^>]*>What does Typelessity do for[\s\S]*?(?=<h2|<\/markdown>)/);
+  const m = unmarkName(body(slug)).match(/<h2[^>]*>What does Typelessity do for[\s\S]*?(?=<h2|<\/markdown>)/);
   return m ? m[0] : '';
 };
 test('L9(д) the salon and the transfer article say nothing about Typelessity that its code does not do', () => {

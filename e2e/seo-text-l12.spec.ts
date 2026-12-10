@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import matter from 'gray-matter';
 import { EN_ARTICLE_COUNT } from './comparison-pairs';
+import { unmarkName } from './name-mark';
 
 // L12 (2026-10-21), the text cards of the SEO page audit of 2026-10-20, as a crawler receives them (the built bytes; run `npm run build` first):
 //   C2  the promo of Webappski on `/` is wrapped in data-nosnippet (on the div, not on the aside)
@@ -73,7 +74,7 @@ test('C3 every article: the first block of the body is not a note (it is the ans
 test('C3 every article ends with «What changed in this article»: one h2, after the FAQ, then the notes in the order of the source, newest first', async (t) => {
   for (const slug of SLUGS) {
     await t.test(slug, () => {
-      const body = markdownOf(article(slug));
+      const body = unmarkName(markdownOf(article(slug)));
       const h2s = [...body.matchAll(/<h2[^>]*>([^<]*)<\/h2>/g)].map((m) => m[1].trim());
       assert.equal(h2s.filter((h) => h === 'What changed in this article').length, 1);
       assert.equal(h2s.at(-1), 'What changed in this article', 'the section is the last one');
@@ -191,7 +192,7 @@ test('C13 the footer\'s three column headings are h2.vc-footer-h on every page (
 
 // ── C14 ──
 test('C14 /for-ai-agents: the two section headings say what is inside for a developer; «for LLM» is nowhere on the page', () => {
-  const html = read('for-ai-agents/index.html');
+  const html = unmarkName(read('for-ai-agents/index.html'));
   const main = html.match(/<main[\s\S]*<\/main>/)?.[0] ?? '';
   const h2s = [...main.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').trim());
   assert.ok(h2s.includes('What Typelessity is, in plain text'), JSON.stringify(h2s));

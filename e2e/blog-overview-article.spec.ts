@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { ANY_VENDOR } from './comparison-pairs';
 import { countClaims } from './claims-dictionary';
 import { DECIDED_TIERS, RETIRED_PAIRS, TAX_LABEL_EN } from './price-decision-2026-11-25';
+import { unmarkName } from './name-mark';
 
 // TYL-OVERVIEW-ARTICLE (QUEUE Q1204-1): the article of the overview video, read from the built bytes (`npm run build` first). The video block of
 // videos.ts is filled (K2), so the article carries the player of its own video and the one VideoObject of it. The comparison article and the home page are
@@ -81,7 +82,7 @@ const VIDEO = {
 test('the overview article has the player of its own video between the header and the text, and the one VideoObject of that video', () => {
   const html = overview();
   // the markup only: the page carries the styles of its component
-  const markup = html.replace(/<style[\s\S]*?<\/style>/gi, '');
+  const markup = unmarkName(html.replace(/<style[\s\S]*?<\/style>/gi, ''));
   const page = `https://typelessity.com/blog/${SLUG}`;
   assert.equal(markup.match(/<link[^>]*rel="canonical"[^>]*href="([^"]*)"/)?.[1], page);
   // the facade is the link to the video on YouTube: its own id, its own length, and no player before a press
