@@ -7,9 +7,9 @@ import matter from 'gray-matter';
 // TYL-PLAIN-WORDS (founder 10.12: «никто не понимает, что такое ИИ-видимость и что такое АЕО» — the plain words are «ChatGPT, Claude and Gemini name your firm»).
 // The class: the jargon words «AEO», «AI visibility» / «AI-visibility» (English) and «widoczność w AI» (Polish) are printed nowhere a reader looks — not in the text
 // of a built page, not in its title or its meta, not in a public/*.txt file, not in the title, description, category or body of an article. LEGAL: a URL (the
-// application page of Webappski is …/free-aeo-pilot), the `tags:` line of an article's front matter (read by no one), a comment, a file name. The button of the home
-// strip is the one place still waiting for the word of the founder (the name of the pilot, chosen by the Webappski window): `PENDING_BUTTON` lists it, so the wait
-// is a line of this file and not a silent gap — delete the constant with the button's words (QUEUE TYL-PLAIN-WORDS, item 3).
+// application page of Webappski is …/free-aeo-pilot), the `tags:` line of an article's front matter (read by no one), a comment, a file name. The home strip's button
+// («Apply for a free AI-visibility pilot») that was carved out here until 10.12 is gone: Webappski no longer runs a free pilot of this service (founder 10.12 ≈11:05), so
+// the home page is read whole like every other page.
 // LANDING_DIST, LANDING_BLOG_DIR and LANDING_PUBLIC point the mutation run at copies; each defect put back must turn this file red.
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -30,9 +30,6 @@ const jargonIn = (text: string): string[] => {
   return JARGON.filter((j) => j.re.test(cut)).map((j) => j.id);
 };
 
-/** The one place that waits for the founder: the home strip's button (the pilot has no new name yet). Cut out of the home page ONLY, as this exact string. */
-const PENDING_BUTTON = 'Apply for a free AI-visibility pilot';
-
 const decode = (s: string) =>
   s.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
@@ -52,14 +49,12 @@ const files = (dir: string, keep: (f: string) => boolean): string[] => {
   return (readdirSync(dir, { recursive: true }) as string[]).filter(keep).map((f) => join(dir, f));
 };
 
-test('the built pages print none of the jargon words in their text, title or meta — English and Polish (the strip button waits for the founder)', () => {
+test('the built pages print none of the jargon words in their text, title or meta — English and Polish, the home page whole', () => {
   const pages = files(BROWSER, (f) => f.endsWith('index.html') || f === '404.html');
   assert.ok(pages.length >= 40, `too few built pages (${pages.length}) — is LANDING_DIST right?`);
   const offenders: string[] = [];
   for (const p of pages) {
-    const isHome = p === join(BROWSER, 'index.html');
-    const text = readableOf(readFileSync(p, 'utf8'));
-    const hits = jargonIn(isHome ? text.split(PENDING_BUTTON).join(' ') : text);
+    const hits = jargonIn(readableOf(readFileSync(p, 'utf8')));
     if (hits.length) offenders.push(`${p.replace(BROWSER, '')}: ${hits.join(', ')}`);
   }
   assert.deepEqual(offenders, [], 'a page prints a jargon word');

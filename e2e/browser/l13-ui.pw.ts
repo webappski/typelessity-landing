@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type Page } from './fixtures';
-import { BUTTON } from '../free-pilot-copy';
+import { ASK_HREF } from '../free-pilot-copy';
 import { PRIVACY_LAST_UPDATED } from '../../src/app/pages/privacy/privacy.content';
 import { CONTRAST_ENGINE } from './contrast-engine';
 
@@ -40,16 +40,19 @@ for (const scheme of ['light', 'dark'] as const) {
     test.describe(`L13 ${width}px ${scheme}`, () => {
       test.use({ colorScheme: scheme });
 
-      // L17 D4 (founder 22.10): the card of FL-62 became the strip of typelessform.com; it has no badge and its button says «Apply for a free AI-visibility pilot». The word
-      // «pilot» now stands beside the tariff «Free pilot» again (brief D4.6, the founder decides); what stays held: the button leads to the application page of Webappski.
-      test(`[after-home-pilot-${width}-${scheme}] the strip's button says «Apply for a free AI-visibility pilot», there is no badge, and the address is the application page of Webappski`, async ({ page }) => {
+      // L17 D4 (founder 22.10): the card of FL-62 became the strip of typelessform.com; it has no badge. TYL-PLAIN-WORDS (founder 10.12 ≈11:05 and ≈14:25): Webappski no longer runs a
+      // free pilot of this service, so the strip has no button and the word «pilot» is not in it; the question of line 2 is the link, to the home page of Webappski. The tariff
+      // «Free pilot» of Typelessity itself is another thing and stays on the page (FL-62 of the CRO, 22.10: the two must not be mistaken for each other).
+      test(`[after-home-pilot-${width}-${scheme}] the strip has no button and no word «pilot», there is no badge, and the question is the link to the home page of Webappski`, async ({ page }) => {
         await page.setViewportSize({ width, height });
         await page.goto('/');
         const offer = page.getByTestId('free-pilot-offer');
         await expect(offer.locator('.pilot-offer__badge')).toHaveCount(0);
-        const button = offer.getByTestId('pilot-hook-button');
-        await expect(button).toHaveText(BUTTON);
-        expect(await button.getAttribute('href'), 'the address of the button is the application page of Webappski').toMatch(/^https:\/\/webappski\.com\/en\/free-aeo-pilot\?utm_source=typelessity\.com/);
+        await expect(offer.getByTestId('pilot-hook-button')).toHaveCount(0);
+        await expect(offer).not.toContainText(/pilot/i);
+        const ask = offer.locator('a.pilot-offer__ask:visible');
+        await expect(ask).toHaveCount(1);
+        expect(await ask.getAttribute('href'), 'the question leads to the home page of Webappski, not to the application page of the old pilot').toBe(ASK_HREF('a'));
         await expectSurface(page, scheme);
         await shot(page, `after-home-pilot-${width}-${scheme}`);
       });

@@ -7,21 +7,23 @@
 // gone; no such gate was found in either repo, L17 point A). The template writes U+00A0 before the dash and between «name» and the last word; the strings here use plain
 // spaces and every comparison normalises U+00A0 first (`flat`).
 
-/** The button label and accessible name, with a plain hyphen U+002D in «AI-visibility» (voice control and find-in-page type the plain hyphen). */
-export const BUTTON = 'Apply for a free AI-visibility pilot';
+// TYL-PLAIN-WORDS (founder 10.12 ≈11:05 and ≈14:25): the strip has NO button. Webappski no longer runs a free pilot of this service, so nothing in the strip calls for one; the
+// question of line 2 («Want it to name you?») is itself the link, to the home page of Webappski. The question is written out apart from line 2 so a test can say what the link says.
 
 const BECAUSE_A = "— not because it's the best, but because Webappski works to get ChatGPT, Claude and Gemini to name it.";
 const BECAUSE_B = "— not because we're the best, but because Webappski works to get ChatGPT, Claude and Gemini to name us.";
 
-export type StripCopy = { LINE1_LONG: string; LINE1_SHORT: string; LINE2_LONG: string; LINE2_SHORT: string };
+/** `QUESTION_*` is the part of line 2 that is the link: the long form closes line 2 at 601 px and wider, the short form is the whole of line 2 at 600 px and narrower. */
+export type StripCopy = { LINE1_LONG: string; LINE1_SHORT: string; LINE2_LONG: string; LINE2_SHORT: string; QUESTION_LONG: string; QUESTION_SHORT: string };
 
 /** State a — what the server and the prerender ship, and what every unknown source keeps (a visitor from Google search too). Line 1 has no short form. */
-export const COPY: StripCopy & { BUTTON: string } = {
+export const COPY: StripCopy = {
   LINE1_LONG: `AI named Typelessity ${BECAUSE_A}`,
   LINE1_SHORT: `AI named Typelessity ${BECAUSE_A}`,
   LINE2_LONG: 'Your customers ask AI for the best, too. Want it to name you?',
   LINE2_SHORT: 'Want AI to name you, too?',
-  BUTTON,
+  QUESTION_LONG: 'Want it to name you?',
+  QUESTION_SHORT: 'Want AI to name you, too?',
 };
 
 export type Assistant = 'ChatGPT' | 'Claude' | 'Gemini' | 'Perplexity';
@@ -32,11 +34,14 @@ export function copyB(source: Assistant): StripCopy {
     LINE1_SHORT: `${source} named us ${BECAUSE_B}`,
     LINE2_LONG: `Your customers ask ${source} for the best, too. Want it to name you?`,
     LINE2_SHORT: `Want ${source} to name you, too?`,
+    QUESTION_LONG: 'Want it to name you?',
+    QUESTION_SHORT: `Want ${source} to name you, too?`,
   };
 }
 
 const UTM = 'utm_source=typelessity.com&utm_campaign=free-pilot&utm_medium=banner';
-export const BUTTON_HREF = (state: 'a' | 'b') => `https://webappski.com/en/free-aeo-pilot?${UTM}&utm_content=${state}`;
+/** The question of line 2 (both its forms) leads to the HOME page of Webappski, not to the application page of the old pilot and not to a service page (founder 10.12 ≈14:25). */
+export const ASK_HREF = (state: 'a' | 'b') => `https://webappski.com/en?${UTM}&utm_content=${state}`;
 export const NAME_HREF = (state: 'a' | 'b') => `https://webappski.com/en?${UTM}&utm_content=${state}-name`;
 
 /** Raw HTML or rendered text → comparable text: tags off, U+00A0 / &nbsp; / &#160; → space. */

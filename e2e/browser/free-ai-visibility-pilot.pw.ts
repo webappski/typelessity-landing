@@ -1,12 +1,14 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, REDUCED_MOTION, type Locator, type Page } from './fixtures';
-import { BUTTON, BUTTON_HREF, COPY, NAME_HREF, copyB, flat, type Assistant, type StripCopy } from '../free-pilot-copy';
+import { ASK_HREF, COPY, NAME_HREF, copyB, flat, type Assistant, type StripCopy } from '../free-pilot-copy';
 
 // L17 D4: the Webappski strip of the home page — the look and the states of typelessform.com, placed after the demo and before «Behind the chat» (founder 22.10).
 // The server and the prerender draw state a; in the browser the source is picked once after hydration (a, or b with the name of one of four assistants).
-// NO height reserve (founder 22.10, replaces the brief's `--rows`): the card is as tall as its content in every state and at every width, the button stands
-// right under the text, and the strip is below the first screen, so a change of the text after hydration is out of sight and counts as no layout shift.
+// NO height reserve (founder 22.10, replaces the brief's `--rows`): the card is as tall as its content in every state and at every width, and the strip is below the
+// first screen, so a change of the text after hydration is out of sight and counts as no layout shift.
+// NO BUTTON (founder 10.12 ≈11:05, «мы больше не делаем бесплатные пилоты для этой услуги», and ≈14:25): the question of line 2 is itself the link, to the home page of
+// Webappski. It is written twice (a long and a short form, one hidden by CSS at each width), so the strip has three links: «Webappski» and the question twice.
 // The cases of the definition of the source (every referrer, every utm_source, the prototype keys) are in src/app/core/pilot-offer/pilot-offer-source.spec.ts;
 // here the real browser carries a real Referer through the real hydration.
 // Frames (R64): the colour tests shoot the strip when L17_FRAMES names a folder; the frames of the page are shot by the script of the round.
@@ -53,7 +55,7 @@ async function visibleLines(offer: Locator): Promise<{ line1: string; line2: str
   return { line1: flat(await offer.locator('.pilot-offer__title').innerText()), line2: flat(await offer.locator('.pilot-offer__line2').innerText()) };
 }
 
-/** The strip says the words of the state at this width, both addresses carry its utm_content, and the half of each pair hidden at this width carries the words too. */
+/** The strip says the words of the state at this width, its addresses carry its utm_content, the question is the link, and the half of each pair hidden at this width carries the words too. */
 async function expectState(page: Page, copy: StripCopy, state: State, width: number): Promise<void> {
   const offer = offerOf(page);
   await expect(offer).toHaveCount(1);
@@ -62,7 +64,16 @@ async function expectState(page: Page, copy: StripCopy, state: State, width: num
   expect(lines.line2).toBe(width <= 600 ? copy.LINE2_SHORT : copy.LINE2_LONG);
   expect(flat((await offer.locator('.pilot-offer__line2 .long').textContent()) ?? '')).toBe(copy.LINE2_LONG);
   expect(flat((await offer.locator('.pilot-offer__line2 .short').textContent()) ?? '')).toBe(copy.LINE2_SHORT);
-  await expect(offer.getByRole('link', { name: BUTTON, exact: true })).toHaveAttribute('href', BUTTON_HREF(state));
+  // the question of line 2 is the link: both forms lead to the home page of Webappski, the form shown at this width says the words of the state and is the only one a visitor can reach
+  const asks = offer.locator('a.pilot-offer__ask');
+  await expect(asks).toHaveCount(2);
+  for (const href of await asks.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href')))) expect(href).toBe(ASK_HREF(state));
+  const shown = offer.locator('a.pilot-offer__ask:visible');
+  await expect(shown).toHaveCount(1);
+  expect(flat(await shown.innerText())).toBe(width <= 600 ? copy.QUESTION_SHORT : copy.QUESTION_LONG);
+  expect(flat((await offer.locator('.pilot-offer__line2 .long a.pilot-offer__ask').textContent()) ?? '')).toBe(copy.QUESTION_LONG);
+  expect(flat((await offer.locator('.pilot-offer__line2 .short a.pilot-offer__ask').textContent()) ?? '')).toBe(copy.QUESTION_SHORT);
+  await expect(offer.getByRole('link', { name: /pilot/i })).toHaveCount(0);
   const names = offer.locator('a.pilot-offer__name');
   await expect(names).toHaveCount(1);
   expect(await names.getAttribute('href')).toBe(NAME_HREF(state));
@@ -80,14 +91,17 @@ function collectErrors(page: Page): string[] {
 
 // ── the prerender and the place ───────────────────────────────────────────────────────────────────────────────────────────────
 
-test('the server HTML ships state a: line 1 with its shared words once, the a-labelled addresses, nothing of state b, nothing of TypelessForm', async ({ request }) => {
+test('the server HTML ships state a: line 1 with its shared words once, the a-labelled addresses (the question twice, the name once), no button, nothing of state b, nothing of TypelessForm', async ({ request }) => {
   const html = await (await request.get('/')).text();
   const fragment = html.match(/<aside\b[^>]*data-testid="free-pilot-offer"[^>]*>[\s\S]*?<\/aside>/)?.[0];
   expect(fragment, 'the strip is in the server HTML').toBeTruthy();
   const text = flat(fragment!);
-  for (const line of [COPY.LINE1_LONG, COPY.LINE2_LONG, COPY.LINE2_SHORT, BUTTON]) expect(text).toContain(line);
+  for (const line of [COPY.LINE1_LONG, COPY.LINE2_LONG, COPY.LINE2_SHORT]) expect(text).toContain(line);
   const hrefs = [...fragment!.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!.replace(/&amp;/g, '&'));
-  expect(hrefs.sort()).toEqual([BUTTON_HREF('a'), NAME_HREF('a')].sort());
+  expect(hrefs.sort()).toEqual([ASK_HREF('a'), ASK_HREF('a'), NAME_HREF('a')].sort());
+  expect(text, 'no call for a pilot in the strip').not.toMatch(/pilot|apply|free/i);
+  expect(fragment, 'no address of the application page of the old pilot').not.toContain('free-aeo-pilot');
+  expect(fragment, 'no button').not.toContain('pilot-offer__button');
   for (const phrase of ["not because it's the best", 'works to get ChatGPT, Claude and Gemini to name it', 'AI named Typelessity']) expect(text.split(phrase).length - 1, phrase).toBe(1);
   for (const banned of ['Came from', 'Found us on Google', 'Gemini, Google', 'TypelessForm', 'Webappski · Free AEO pilot', 'By application', 'No contract', '30 days of work', '→', "we're the best", 'AI visibility', 'AI&nbsp;visibility', 'set up its', 'set up our']) {
     expect(fragment, banned).not.toContain(banned);
@@ -100,7 +114,7 @@ test('the strip stands in the hero, after the demo and before «Behind the chat�
   await open(page, '/', { width: 1280 });
   const offer = offerOf(page);
   await expect(offer).toHaveAccessibleName(COPY.LINE1_LONG);
-  await expect(offer).toHaveText(`${COPY.LINE1_LONG} ${COPY.LINE2_LONG} ${BUTTON}`, { useInnerText: true });
+  await expect(offer).toHaveText(`${COPY.LINE1_LONG} ${COPY.LINE2_LONG}`, { useInnerText: true });
   await expect(offer.locator('h1, h2, h3, form, .pilot-offer__badge, .pilot-offer__note, .pilot-offer__labels')).toHaveCount(0);
   await expect(page.locator('h1')).toHaveCount(1);
   const place = await offer.evaluate((node) => {
@@ -120,14 +134,14 @@ test('the strip is on the home page only', async ({ page }) => {
   }
 });
 
-test('without JavaScript the strip is whole and its button is a real address', async ({ request, browser }) => {
+test('without JavaScript the strip is whole and its question is a real address', async ({ request, browser }) => {
   const response = await request.get('/');
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL: response.url() });
   try {
     const page = await context.newPage();
     await page.goto('/');
     await expect(offerOf(page)).toBeVisible();
-    await expect(page.getByTestId('pilot-hook-button')).toHaveAttribute('href', BUTTON_HREF('a'));
+    await expect(page.locator('a.pilot-offer__ask:visible')).toHaveAttribute('href', ASK_HREF('a'));
     await expect(page.locator('a.pilot-offer__name')).toHaveAttribute('href', NAME_HREF('a'));
   } finally { await context.close(); }
 });
@@ -198,7 +212,7 @@ test('the entry is read by the application at its start, not by the strip: a vis
   await expectState(page, copyB('Perplexity'), 'b', 1280);
 });
 
-test('nothing about the source is stored or sent: not in storage, not in cookies, not in any request except the two addresses on click', async ({ page, context }) => {
+test('nothing about the source is stored or sent: not in storage, not in cookies, not in any request except the addresses on click', async ({ page, context }) => {
   const outgoing: string[] = [];
   page.on('request', (request) => {
     if (request.isNavigationRequest() && request.frame() === page.mainFrame()) return; // the harness sends that Referer itself
@@ -228,10 +242,10 @@ test('data-nosnippet: the wrapper has it once, the aside has none, and it is the
   await expect(offerOf(page)).not.toHaveAttribute('data-nosnippet', /.*/);
 });
 
-// ── the shape: the card is as tall as its content — no reserved line between the text and the button ───────────────────────────────────────────
+// ── the shape: the card is as tall as its content — nothing reserved under the text ──────────────────────────────────────────────────────────────
 
 const WIDTHS = [320, 360, 390, 419, 420, 430, 600, 601, 768, 850, 851, 1099, 1100, 1280, 1440];
-test('at every width and in every state: inside the window, nothing wider than it, the button right under the text (the gap is the row-gap, 16 px), the card as tall as its content', async ({ page }) => {
+test('at every width and in every state: inside the window, nothing wider than it, the card as tall as its text (padding + text, no button, no reserved line), the question on a line of its own from 1100 px', async ({ page }) => {
   test.setTimeout(180_000);
   for (const { label, copy, state, referer } of STATES) {
     await open(page, '/', { referer, width: 1280 });
@@ -244,18 +258,13 @@ test('at every width and in every state: inside the window, nothing wider than i
         const r = card.getBoundingClientRect(), s = getComputedStyle(card);
         const title = card.querySelector('.pilot-offer__title')!.getBoundingClientRect();
         const line2 = card.querySelector('.pilot-offer__line2')!.getBoundingClientRect();
-        const button = card.querySelector('.pilot-offer__button') as HTMLElement;
-        const b = button.getBoundingClientRect();
-        const baseline = (host: Element) => { const probe = document.createElement('span'); probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; host.appendChild(probe); const y = probe.getBoundingClientRect().bottom; probe.remove(); return y; };
-        const visibleHalf = [...card.querySelector('.pilot-offer__line2')!.children].find((c) => getComputedStyle(c).display !== 'none')!;
-        const lastHl = [...visibleHalf.querySelectorAll('.hl')].pop() ?? visibleHalf;
+        const askEl = [...card.querySelectorAll('a.pilot-offer__ask')].find((a) => (a as HTMLElement).checkVisibility());
+        const ask = askEl ? askEl.getBoundingClientRect() : null;
         return {
           left: r.left, right: r.right, height: r.height, top: r.top,
           padTop: parseFloat(s.paddingTop), padBottom: parseFloat(s.paddingBottom), borderLeft: parseFloat(s.borderLeftWidth), radius: parseFloat(s.borderRadius), border: parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth),
-          textBottom: Math.max(title.bottom, line2.bottom), titleBottom: title.bottom, line2Top: line2.top, buttonTop: b.top, buttonBottom: b.bottom, buttonHeight: b.height, buttonLeft: b.left, buttonRight: b.right,
-          buttonBaseline: baseline(button.firstElementChild!), line2Baseline: baseline(lastHl),
+          textBottom: Math.max(title.bottom, line2.bottom), titleBottom: title.bottom, line2Top: line2.top, askLeft: ask ? ask.left : -1, askTop: ask ? ask.top : -1,
           scrollWidth: document.documentElement.scrollWidth, viewport: innerWidth, overflow: card.scrollWidth > card.clientWidth + 1,
-          cardInnerRight: r.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight),
         };
       });
       const where = `${label} at ${width}`;
@@ -265,20 +274,16 @@ test('at every width and in every state: inside the window, nothing wider than i
       expect(m.overflow, where).toBe(false);
       expect(m.borderLeft, where).toBe(4);
       expect(m.radius, where).toBe(12);
-      expect(m.buttonHeight, where).toBeGreaterThanOrEqual(44);
       expect(m.padTop, where).toBe(width <= 850 ? 16 : 24);
       expect(m.padBottom, where).toBe(m.padTop);
-      if (width < 1100) {
-        // the button stands right under the text: the whole space between them is the row-gap, not a reserved line
-        expect(m.buttonTop - m.textBottom, `${where}: the gap between the text and the button`).toBeGreaterThanOrEqual(15.5);
-        expect(m.buttonTop - m.textBottom, `${where}: the gap between the text and the button`).toBeLessThanOrEqual(16.5);
-        // the card is as tall as its content: padding + text + gap + button
-        expect(Math.abs(m.height - (m.buttonBottom - m.top + m.padBottom + 1)), `${where}: height ${m.height} vs content`).toBeLessThanOrEqual(1);
-        expect(Math.abs(m.buttonLeft - (m.left + m.borderLeft + m.padTop)), `${where}: the button starts at the text edge`).toBeLessThanOrEqual(2);
-      } else {
-        expect(Math.abs(m.buttonBaseline - m.line2Baseline), `${where}: the button stands on the last line of line 2`).toBeLessThanOrEqual(1);
-        expect(m.buttonTop, `${where}: the button is below line 1`).toBeGreaterThanOrEqual(m.titleBottom - 1);
-        expect(Math.abs(m.buttonRight - m.cardInnerRight), `${where}: the button is at the right edge`).toBeLessThanOrEqual(1);
+      // the card is as tall as its content: padding + text (the button is gone, nothing is reserved under the text)
+      expect(Math.abs(m.height - (m.textBottom - m.top + m.padBottom + 1)), `${where}: height ${m.height} vs content`).toBeLessThanOrEqual(1);
+      expect(m.line2Top, `${where}: line 2 follows line 1`).toBeGreaterThanOrEqual(m.titleBottom - 1);
+      expect(m.askLeft, `${where}: the question is on the page`).toBeGreaterThanOrEqual(0);
+      // from 1100 px the question stands on a line of its own, at the text edge, below the first sentence of line 2
+      if (width >= 1100) {
+        expect(Math.abs(m.askLeft - (m.left + m.borderLeft + m.padTop)), `${where}: the question starts at the text edge`).toBeLessThanOrEqual(2);
+        expect(m.askTop, `${where}: the question is below the sentence before it`).toBeGreaterThan(m.line2Top + 10);
       }
     }
   }
@@ -332,25 +337,33 @@ for (const [width, height] of [[390, 844], [768, 1024], [1280, 800], [1440, 844]
 
 // ── keyboard, colour, line breaks ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-test('keyboard: Shift+Tab from the button reaches «Webappski», Tab returns; Enter opens the application in a new tab and the site stays', async ({ page, context }) => {
+test('keyboard: Tab from «Webappski» reaches the question, Shift+Tab returns; Enter opens the home page of Webappski in a new tab and the site stays', async ({ page, context }) => {
   const dialogs: string[] = [];
   page.on('dialog', (dialog) => { dialogs.push(dialog.message()); void dialog.dismiss(); });
   await open(page, '/', { width: 1280 });
   const offer = offerOf(page);
-  const button = offer.getByRole('link', { name: BUTTON, exact: true });
+  const ask = offer.locator('a.pilot-offer__ask:visible');
+  await expect(ask).toHaveCount(1);
   const name = offer.getByRole('link', { name: 'Webappski', exact: true });
-  await button.focus();
+  await name.focus();
+  await page.keyboard.press('Tab');
+  await expect(ask).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(name).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(button).toBeFocused();
-  expect(await button.evaluate((node) => getComputedStyle(node).outlineStyle)).toBe('solid');
-  await context.route('https://webappski.com/en/free-aeo-pilot?**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>Application navigation boundary</title>' }));
+  await expect(ask).toBeFocused();
+  expect(await ask.evaluate((node) => getComputedStyle(node).outlineStyle)).toBe('solid');
+  // the short form is hidden at this width, so it is out of the tab order: from the question one Tab leaves the strip, Shift+Tab comes back to it
+  await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => !!document.activeElement?.closest('[data-testid="free-pilot-offer"]')), 'one Tab from the question leaves the strip').toBe(false);
+  await page.keyboard.press('Shift+Tab');
+  await expect(ask).toBeFocused();
+  await context.route(/^https:\/\/webappski\.com\/en\?/, (route) => route.fulfill({ contentType: 'text/html', body: '<title>Home navigation boundary</title>' }));
   const opened = context.waitForEvent('page');
   await page.keyboard.press('Enter');
   const tab = await opened;
-  await tab.waitForURL(BUTTON_HREF('a'));
-  expect(tab.url()).toBe(BUTTON_HREF('a'));
+  await tab.waitForURL(ASK_HREF('a'));
+  expect(tab.url()).toBe(ASK_HREF('a'));
   await expect(page).toHaveURL((url) => url.pathname === '/');
   expect(dialogs).toEqual([]);
 });
@@ -360,17 +373,18 @@ for (const scheme of ['light', 'dark'] as const) {
     test.use({ colorScheme: scheme });
     for (const { label, referer } of [STATES[0]!, STATES[4]!]) {
       for (const width of [1280, 390]) {
-        test(`[d4-${width}-${scheme}-${label}] highlights are --ink at weight 700 (4.5:1 on the strip), the focus rings are --fg (3:1), the button outline is --fg2 (3:1)`, async ({ page }) => {
+        test(`[d4-${width}-${scheme}-${label}] highlights are --ink at weight 700 (4.5:1 on the strip), the focus rings are --fg (3:1), the question link is --ink and underlined`, async ({ page }) => {
           await open(page, '/', { referer, width });
           const offer = offerOf(page);
           const m = await offer.evaluate((node) => {
             const probe = (token: string) => { const p = document.createElement('span'); p.style.color = `var(${token})`; node.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; };
-            const visible = [...node.querySelectorAll('.hl, .pilot-offer__name')].filter((el) => (el as HTMLElement).checkVisibility());
+            const visible = [...node.querySelectorAll('.hl, .pilot-offer__name, .pilot-offer__ask')].filter((el) => (el as HTMLElement).checkVisibility());
+            const ask = [...node.querySelectorAll('a.pilot-offer__ask')].find((el) => (el as HTMLElement).checkVisibility()) as HTMLElement;
             return {
               ink: probe('--ink'), fg: probe('--fg'), fg2: probe('--fg2'), accent: probe('--accent'), background: getComputedStyle(node).backgroundColor,
               styles: visible.map((el) => [getComputedStyle(el).color, getComputedStyle(el).fontWeight]),
               title: getComputedStyle(node.querySelector('.pilot-offer__title')!).color,
-              buttonBorder: getComputedStyle(node.querySelector('.pilot-offer__button')!).borderTopColor,
+              askColor: getComputedStyle(ask).color, askUnderline: getComputedStyle(ask).textDecorationLine,
               barColor: getComputedStyle(node).borderLeftColor,
             };
           });
@@ -384,15 +398,16 @@ for (const scheme of ['light', 'dark'] as const) {
           expect(contrast(m.ink, m.background), `--ink on the strip, ${scheme}`).toBeGreaterThanOrEqual(4.5);
           expect(contrast(m.title, m.background), 'the text on the strip').toBeGreaterThanOrEqual(4.5);
           expect(contrast(m.fg, m.background), 'the focus ring (--fg) on the strip').toBeGreaterThanOrEqual(3);
-          expect(contrast(m.buttonBorder, m.background), 'the button outline').toBeGreaterThanOrEqual(3);
+          expect(m.askColor, 'the question link is the colour of the highlight').toBe(m.ink);
+          expect(m.askUnderline, 'the question is seen as a link').toContain('underline');
           expect(m.barColor, 'the 4px bar is the accent, a fill').toBe(m.accent);
           // the rings the keyboard sees are --fg, not --accent
-          await offer.getByRole('link', { name: BUTTON, exact: true }).focus();
+          await offer.locator('a.pilot-offer__ask:visible').focus();
           await page.keyboard.press('Shift+Tab');
           const ring = await offer.getByRole('link', { name: 'Webappski', exact: true }).evaluate((n) => getComputedStyle(n).outlineColor);
           expect(ring).toBe(m.fg);
           await page.keyboard.press('Tab');
-          expect(await offer.getByTestId('pilot-hook-button').evaluate((n) => getComputedStyle(n).outlineColor)).toBe(m.fg);
+          expect(await offer.locator('a.pilot-offer__ask:visible').evaluate((n) => getComputedStyle(n).outlineColor)).toBe(m.fg);
           await shot(page, `d4-${width}-${scheme}-strip-${label}`, offer);
         });
       }
@@ -447,7 +462,7 @@ test('every address of the strip survives the attribution of webappski.com in a 
   for (const { label, referer } of [STATES[0]!, STATES[1]!]) {
     await open(page, '/', { referer, width: 1280 });
     const hrefs = await offerOf(page).locator('a').evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href') ?? ''));
-    expect(hrefs, label).toHaveLength(2);
+    expect(hrefs, label).toHaveLength(3);
     for (const href of hrefs) {
       const params = new URL(href).searchParams;
       expect([...params.keys()].sort(), href).toEqual(['utm_campaign', 'utm_content', 'utm_medium', 'utm_source']);
@@ -480,11 +495,11 @@ test('the strip is as tall in every state (a = b) at 851 px and wider, up to 256
   }
 });
 
-test('both links of the strip that leave the site carry rel="noopener noreferrer" in a and in b (the privacy notice says the browser sends no referrer)', async ({ page }) => {
+test('every link of the strip (the name and the question in its two forms) carries rel="noopener noreferrer" in a and in b (the privacy notice says the browser sends no referrer)', async ({ page }) => {
   for (const { label, referer } of [STATES[0]!, STATES[1]!, STATES[4]!]) {
     await open(page, '/', { referer, width: 1280 });
     const rels = await offerOf(page).locator('a').evaluateAll((nodes) => nodes.map((n) => ({ href: n.getAttribute('href') ?? '', rel: (n.getAttribute('rel') ?? '').split(/\s+/), target: n.getAttribute('target') })));
-    expect(rels, label).toHaveLength(2);
+    expect(rels, label).toHaveLength(3);
     for (const l of rels) {
       expect(l.rel, `${label}: ${l.href}`).toEqual(expect.arrayContaining(['noopener', 'noreferrer']));
       expect(l.target, `${label}: ${l.href}`).toBe('_blank');

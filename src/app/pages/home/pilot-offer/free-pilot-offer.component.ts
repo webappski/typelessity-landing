@@ -30,7 +30,8 @@ export class FreePilotOfferComponent {
   });
   /** Who «your customers ask» in line 2: the named assistant in b, «AI» in a. */
   protected readonly assistant = computed(() => this.sourceName() || 'AI');
-  protected readonly buttonHref = computed(() => `https://webappski.com/en/free-aeo-pilot?${UTM}&utm_content=${this.source().state}`);
+  /** The question of line 2 (both its forms) is the link: to the home page of Webappski (founder 10.12 ≈14:25), with the marker a|b the notice of privacy names. */
+  protected readonly askHref = computed(() => `https://webappski.com/en?${UTM}&utm_content=${this.source().state}`);
   protected readonly nameHref = computed(() => `https://webappski.com/en?${UTM}&utm_content=${this.source().state}-name`);
 
   constructor() {

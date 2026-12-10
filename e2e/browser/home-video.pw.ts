@@ -206,15 +206,15 @@ for (const scheme of ['light', 'dark'] as const) {
       await openHome(page);
       const facade = facadeOf(page);
       await expect(facade).toHaveCount(1);
-      // TYL-VIDEO-UP (founder 06.12, place B): the block stands right under the Webappski strip, which is the last thing of the hero. From the button of
-      // the strip ONE Tab is the facade: nothing sits between them, and the facade is not inside the hero.
-      await page.getByTestId('pilot-hook-button').focus();
+      // TYL-VIDEO-UP (founder 06.12, place B): the block stands right under the Webappski strip, which is the last thing of the hero. From the last link of
+      // the strip (the question of line 2, since TYL-PLAIN-WORDS the strip has no button) ONE Tab is the facade: nothing sits between them, and the facade is not inside the hero.
+      await page.locator('[data-testid="free-pilot-offer"] a.pilot-offer__ask:visible').focus();
       await page.keyboard.press('Tab');
       const stop = await page.evaluate(() => {
         const el = document.activeElement as HTMLElement;
         return { inHero: !!el.closest('.hero'), facade: el.matches('#video a.video-facade'), label: `${el.tagName.toLowerCase()}.${el.className} ${(el as HTMLAnchorElement).getAttribute?.('href') ?? ''}` };
       });
-      expect(stop.facade, `one Tab from the button of the strip is the facade, the focus is on: ${stop.label}`).toBe(true);
+      expect(stop.facade, `one Tab from the last link of the strip is the facade, the focus is on: ${stop.label}`).toBe(true);
       expect(stop.inHero, 'the facade is outside the hero').toBe(false);
       await expect(facade).toBeFocused();
       const ring = await facade.evaluate((el) => [getComputedStyle(el), getComputedStyle(el, '::after')]

@@ -65,7 +65,7 @@ test('«Your right to object» is its own paragraph, bold, not a seventh section
 
 // L17 (legal L17-3, 22.10): the Webappski strip of the home page reads the address of the page the visitor came from and the utm_source of the link. The notice says so, and what
 // it says is held against the code of the strip: the words «nothing is stored and nothing is sent to us» against the sources (no storage, no request), the marker against the
-// addresses of the strip, «the browser sends no referrer» against the `rel` of both links. A sentence the code can contradict is only as good as the test that reads the code.
+// addresses of the strip, «the browser sends no referrer» against the `rel` of every link. A sentence the code can contradict is only as good as the test that reads the code.
 const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
 const STRIP_DIRS = ['src/app/pages/home/pilot-offer', 'src/app/core/pilot-offer'];
 const stripSources = (): Array<[string, string]> => STRIP_DIRS.flatMap((d) => readdirSync(join(ROOT, d)).filter((f) => /\.(ts|html)$/.test(f) && !f.endsWith('.spec.ts')).map((f): [string, string] => [`${d}/${f}`, readFileSync(join(ROOT, d, f), 'utf8')]));
@@ -109,12 +109,12 @@ test('what the notice says about the strip is true of its code: it reads referre
   // the marker: the values of the notice are the values of the component
   const comp = readFileSync(join(ROOT, 'src/app/pages/home/pilot-offer/free-pilot-offer.component.ts'), 'utf8');
   assert.match(comp, /utm_source=typelessity\.com&utm_campaign=free-pilot&utm_medium=banner/, 'the three fixed parameters of the notice; utm_content is the fourth, below');
-  assert.match(comp, /utm_content=\$\{this\.source\(\)\.state\}`/, 'the button carries utm_content=a|b');
+  assert.match(comp, /utm_content=\$\{this\.source\(\)\.state\}`/, 'the question carries utm_content=a|b');
   assert.match(comp, /utm_content=\$\{this\.source\(\)\.state\}-name`/, 'the name link carries utm_content=a-name|b-name');
   // the browser sends no referrer: every link of the strip that leaves the site has noreferrer
   const html = readFileSync(join(ROOT, 'src/app/pages/home/pilot-offer/free-pilot-offer.component.html'), 'utf8');
   const links = [...html.matchAll(/<a\b[\s\S]*?>/g)].map((m) => m[0]);
-  assert.equal(links.length, 2, 'two links: the name and the button');
+  assert.equal(links.length, 3, 'three links: the name, and the question in its long and in its short form (since 10.12 the strip has no button)');
   for (const l of links) assert.match(l, /rel="noopener noreferrer"/, `a link of the strip without noreferrer: ${l.slice(0, 80)}`);
 });
 

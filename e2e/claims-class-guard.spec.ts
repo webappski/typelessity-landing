@@ -4,7 +4,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { existsSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { EN } from '../src/app/i18n/translations.en';
-import { BUTTON, COPY, copyB, type Assistant } from './free-pilot-copy';
+import { COPY, copyB, type Assistant } from './free-pilot-copy';
 import { EXPECTED_PAGES, RETIRED_TERMS } from './retired-industries';
 import { CLAIM_CLASSES, countClaims, LANDING_LANGUAGES, pageKey, pairPages, vendorQuote, type ClaimCounts } from './claims-dictionary';
 import { COMPARISON_PAIRS, EN_ARTICLE_COUNT, PL_ARTICLE_COUNT } from './comparison-pairs';
@@ -324,7 +324,6 @@ test('no duration describes how fast the product is or how long setup takes — 
 const ASSISTANTS: readonly Assistant[] = ['ChatGPT', 'Claude', 'Gemini', 'Perplexity'];
 const STRIP_TEXTS = [
   ...[COPY, ...ASSISTANTS.map(copyB)].flatMap((c) => [c.LINE1_LONG, c.LINE1_SHORT, c.LINE2_LONG, c.LINE2_SHORT]),
-  BUTTON,
 ];
 
 // WHAT THIS GUARD DOES NOT DO, written out (test-design F-3, 22.10): the dictionary counts nothing in the strip, and that is a BLIND SPOT, not a finding. «AI named Typelessity» is
@@ -335,7 +334,7 @@ const STRIP_TEXTS = [
 // decision or replaced by a pattern that catches the claim. Nobody makes the dictionary catch these words to turn this red; nobody lets another claim of this class through.
 const ACCEPTED_BY_FOUNDER_2026_10_22: ClaimCounts = {};
 
-test('the Webappski strip: no duration and the counted claims of the dictionary are exactly the ones the founder accepted on 22.10, in every state (a, b × four assistants, long and short lines, the button)', () => {
+test('the Webappski strip: no duration and the counted claims of the dictionary are exactly the ones the founder accepted on 22.10, in every state (a, b × four assistants, long and short lines; the strip has no button since 10.12)', () => {
   for (const text of STRIP_TEXTS) {
     assert.deepEqual(countClaims(text), ACCEPTED_BY_FOUNDER_2026_10_22, `the dictionary counts a claim in the strip that the founder did not accept on 22.10: «${text}»`);
     assert.ok(!DURATION.test(text), `a duration in the strip: «${text}»`);
