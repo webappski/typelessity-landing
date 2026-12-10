@@ -5,8 +5,7 @@ import { join } from 'node:path';
 import matter from 'gray-matter';
 
 // TYL-AEO-LABEL (QUEUE Q1205-3, founder 05.12: the plain words instead of «AEO» on every site): the English section label of the blog. The article
-// `designing-for-ai-agents` stood under the section «AEO»; the label a reader sees on /blog and above the article is «AI visibility» (the Polish map already
-// names it «Widoczność w AI»). Read from the source files and from the built bytes (`npm run build` first). LANDING_DIST, LANDING_BLOG_DIR, LANDING_BLOG_LIST and
+// `designing-for-ai-agents` stood under the section «AEO»; the label a reader sees on /blog and above the article is «ChatGPT, Claude and Gemini» (TYL-PLAIN-WORDS, founder 10.12: no «AEO» and no «AI visibility»; the Polish map names it «ChatGPT, Claude i Gemini»). Read from the source files and from the built bytes (`npm run build` first). LANDING_DIST, LANDING_BLOG_DIR, LANDING_BLOG_LIST and
 // LANDING_PL_MAP point the mutation run at copies; each defect put back must turn this file red.
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -16,8 +15,8 @@ const LIST_TS = process.env['LANDING_BLOG_LIST'] ?? join(ROOT, 'src', 'app', 'pa
 const PL_MAP = process.env['LANDING_PL_MAP'] ?? join(ROOT, 'src', 'app', 'i18n', 'translations.pl.ts');
 
 const SLUG = 'designing-for-ai-agents';
-const LABEL = 'AI visibility';
-const OLD_WORD = /\bAEO\b/i;
+const LABEL = 'ChatGPT, Claude and Gemini';
+const OLD_WORD = /\bAEO\b|AI[ -]visibility/i;
 
 const read = (p: string): string => {
   if (!existsSync(p)) throw new Error(`${p} missing — run \`npm run build\` before this check.`);
@@ -37,14 +36,14 @@ const categories = (): Map<string, string> =>
       .map((f) => [f.replace(/\.mdx$/, ''), String(matter(readFileSync(join(BLOG_DIR, f), 'utf8')).data['category'])] as const),
   );
 
-test('the source: the article stands under «AI visibility» and no English article names a section «AEO»', () => {
+test('the source: the article stands under «ChatGPT, Claude and Gemini» and no English article names a section «AEO»', () => {
   const cats = categories();
   assert.equal(cats.get(SLUG), LABEL, `${SLUG}.mdx: category`);
   const offenders = [...cats].filter(([, c]) => OLD_WORD.test(c)).map(([s, c]) => `${s}: «${c}»`);
   assert.deepEqual(offenders, [], 'a section label that is the jargon word');
 });
 
-test('/blog: the heading of the section is «AI visibility», and neither a heading nor a tag chip says «AEO» (upper or lower case)', () => {
+test('/blog: the heading of the section is «ChatGPT, Claude and Gemini», and neither a heading nor a tag chip says «AEO» (upper or lower case)', () => {
   const html = read(join(BROWSER, 'blog', 'index.html'));
   const headings = [...html.matchAll(/<h2\b[^>]*class="[^"]*blog-archive__title[^"]*"[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => strip(m[1]!));
   assert.ok(headings.length >= 3, `the headings of the sections were not found: ${JSON.stringify(headings)}`);
@@ -56,7 +55,7 @@ test('/blog: the heading of the section is «AI visibility», and neither a head
   assert.deepEqual(chips.filter((c) => OLD_WORD.test(c)), [], 'a tag chip that is the jargon word');
 });
 
-test('the article page: the label above the title and the articleSection of the JSON-LD are «AI visibility»', () => {
+test('the article page: the label above the title and the articleSection of the JSON-LD are «ChatGPT, Claude and Gemini»', () => {
   const html = read(join(BROWSER, 'blog', SLUG, 'index.html'));
   const label = /<span\b[^>]*class="[^"]*blog-post__cat[^"]*"[^>]*>([\s\S]*?)<\/span>/.exec(html);
   assert.ok(label, 'the label of the section is not on the article page');
@@ -78,4 +77,8 @@ test('the order of the sections on /blog and the Polish map name every category 
   }
   assert.deepEqual(ordered.filter((c) => OLD_WORD.test(c)), [], 'the order still names the jargon section');
   assert.deepEqual([...plKeys].filter((c) => OLD_WORD.test(c)), [], 'the Polish map still names the jargon section');
+  // the Polish name of the section, and no Polish jargon in any name of the map (the Polish word for «visibility in AI» is as opaque as the English one)
+  assert.equal(new RegExp(`"cat\\.${LABEL}"\\s*:\\s*"([^"]*)"`).exec(pl)?.[1], 'ChatGPT, Claude i Gemini', 'the Polish name of the section');
+  const plNames = [...pl.matchAll(/"cat\.[^"]+"\s*:\s*"([^"]*)"/g)].map((m) => m[1]!);
+  assert.deepEqual(plNames.filter((n) => OLD_WORD.test(n) || /widoczno[śs][ćc] w AI/i.test(n)), [], 'a Polish section name that is the jargon');
 });

@@ -88,8 +88,8 @@ test('the server HTML ships state a: line 1 with its shared words once, the a-la
   for (const line of [COPY.LINE1_LONG, COPY.LINE2_LONG, COPY.LINE2_SHORT, BUTTON]) expect(text).toContain(line);
   const hrefs = [...fragment!.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!.replace(/&amp;/g, '&'));
   expect(hrefs.sort()).toEqual([BUTTON_HREF('a'), NAME_HREF('a')].sort());
-  for (const phrase of ["not because it's the best", 'set up its AI visibility', 'AI named Typelessity']) expect(text.split(phrase).length - 1, phrase).toBe(1);
-  for (const banned of ['Came from', 'Found us on Google', 'Gemini, Google', 'TypelessForm', 'Webappski · Free AEO pilot', 'By application', 'No contract', '30 days of work', '→', "we're the best"]) {
+  for (const phrase of ["not because it's the best", 'works to get ChatGPT, Claude and Gemini to name it', 'AI named Typelessity']) expect(text.split(phrase).length - 1, phrase).toBe(1);
+  for (const banned of ['Came from', 'Found us on Google', 'Gemini, Google', 'TypelessForm', 'Webappski · Free AEO pilot', 'By application', 'No contract', '30 days of work', '→', "we're the best", 'AI visibility', 'AI&nbsp;visibility', 'set up its', 'set up our']) {
     expect(fragment, banned).not.toContain(banned);
   }
   expect(html.match(/data-nosnippet/g)?.length, 'data-nosnippet is printed once on the page').toBe(1);

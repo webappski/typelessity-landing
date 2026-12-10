@@ -4,14 +4,14 @@
 // Source of the wording: L17 brief D4.2 (webappski-ops pending-review/2026-10-22/L17-mocks/designer-brief-L17.md). State b is the text of typelessform.com
 // (typelessform/e2e/free-pilot-copy.ts, rev. 10 §3) byte for byte. State a is that text with «Typelessity» for «TypelessForm» (founder 22.10): the two
 // products' a are different on purpose, so this file is no longer a copy of the TypelessForm one (the old line saying the push gate counts it in both repos is
-// gone; no such gate was found in either repo, L17 point A). The template writes U+00A0 before the dash and inside «AI visibility»; the strings here use plain
+// gone; no such gate was found in either repo, L17 point A). The template writes U+00A0 before the dash and between «name» and the last word; the strings here use plain
 // spaces and every comparison normalises U+00A0 first (`flat`).
 
 /** The button label and accessible name, with a plain hyphen U+002D in «AI-visibility» (voice control and find-in-page type the plain hyphen). */
 export const BUTTON = 'Apply for a free AI-visibility pilot';
 
-const BECAUSE_A = "— not because it's the best, but because Webappski set up its AI visibility.";
-const BECAUSE_B = "— not because we're the best, but because Webappski set up our AI visibility.";
+const BECAUSE_A = "— not because it's the best, but because Webappski works to get ChatGPT, Claude and Gemini to name it.";
+const BECAUSE_B = "— not because we're the best, but because Webappski works to get ChatGPT, Claude and Gemini to name us.";
 
 export type StripCopy = { LINE1_LONG: string; LINE1_SHORT: string; LINE2_LONG: string; LINE2_SHORT: string };
 

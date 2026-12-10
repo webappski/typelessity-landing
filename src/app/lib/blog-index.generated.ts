@@ -122,8 +122,8 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "What typelessity.com publishes for AI agents",
     "description": "JSON-LD, llms.txt and the /for-ai-agents page: what each one says about Typelessity, what it is for, and what no AI engine has promised us.",
     "publishedAt": "2026-05-21",
-    "updatedAt": "2026-12-09",
-    "category": "AI visibility"
+    "updatedAt": "2026-12-10",
+    "category": "ChatGPT, Claude and Gemini"
   },
   {
     "slug": "whisper-vs-webspeech",

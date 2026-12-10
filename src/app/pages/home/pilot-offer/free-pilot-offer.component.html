@@ -1,6 +1,6 @@
 <!-- Words: L17 brief D4.2 (founder 22.10), TypelessForm rev. 10 §3 with «Typelessity» for «TypelessForm» in state a. Spaces that separate two elements sit inside a
-     text node: Angular drops a text node that is only whitespace. U+00A0 before the dash and in "AI visibility" keeps the dash off the start of a line and
-     "visibility." off a line alone. Line 1 is written so its shared part is in the HTML once: only the intro (long) or the subject (short) is a pair of state b,
+     text node: Angular drops a text node that is only whitespace. U+00A0 before the dash and between "name" and the last word keeps the dash off the start of a line and
+     "it." / "us." off a line alone. Line 1 is written so its shared part is in the HTML once: only the intro (long) or the subject (short) is a pair of state b,
      switched by CSS (CRO F5 of TypelessForm: a crawler read "not because we're the best" twice). -->
 <ng-template #because
   >&nbsp;— not because {{ isB() ? "we're" : "it's" }} the best, but because
@@ -8,7 +8,7 @@
     ><a class="pilot-offer__name" [href]="nameHref()" target="_blank" rel="noopener noreferrer"
       >Webappski</a
     >
-    set up {{ isB() ? 'our' : 'its' }} AI&nbsp;visibility</span
+    works to get ChatGPT, Claude and Gemini to name&nbsp;{{ isB() ? 'us' : 'it' }}</span
   >.</ng-template
 >
 <div class="pilot-offer-wrap" data-nosnippet>

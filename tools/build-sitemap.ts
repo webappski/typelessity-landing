@@ -44,7 +44,7 @@ const STATIC_PATHS: Url[] = [
   // Q1208-6 (2026-12-09): the «Consent» row of the home content names the EU–US Data Privacy Framework and the 2021 SCCs for Resend (the OpenAI half of the row: TY-DPA-OPENAI-BASIS, below).
   // TY-NO-REGEX-CLAIM (2026-12-09): the date moved through the files the home page also reads, not through its own folder: the FAQ answers (faq.content.ts) and the steps of /how-it-works (how-it-works.content.ts) say what the model does and what code checks, with no «no regex».
   // TY-DPA-OPENAI-BASIS (2026-12-09): the «Consent» row and the Infrastructure block of the home content say that OpenAI processes under OpenAI's data processing addendum (SCCs or an EU adequacy decision), as Appendix B of the Typelessity DPA does; the date was already this day.
-  { path: '/', lastmod: '2026-12-09' },
+  { path: '/', lastmod: '2026-12-10' },
   // TY-DEMO (2026-10-25): new — four made-up businesses and what a booking looks like on each (what the visitor says, what the widget asks, the request the business gets).
   // TY-INSTALL (2026-10-27): the strip says to set up the config first; the line under «Get it free».
   // TYL-DEMO-LIVE (2026-10-28): every scenario card carries the preview of its demo site and the button «Open the demo site».
@@ -115,7 +115,7 @@ const STATIC_PATHS: Url[] = [
   // TYL-OVERVIEW-ARTICLE K2 (2026-12-06): the overview article has its player (the register of the videos is filled); D7 dates the list by the blog folder, which changed on 2026-12-06 (it already had, with the table and the section label).
   // TYL-PL-HUB-CONSENT (2026-12-08): the Polish hub component lives in the blog folder (pl-hub.component.ts): its data paragraph and the link to /pl/dla-tworcow-stron; D7 dates the list by that folder.
   // TYL-PL-HUB-CONSENT gap (2026-12-09): the data paragraph of the Polish hub has a space above it (a rule of pl-hub.component.scss, in the same folder); the English list itself is not edited.
-  { path: '/blog', lastmod: '2026-12-09' },
+  { path: '/blog', lastmod: '2026-12-10' },
   // TY-PL-SECTION (2026-11-25): new — the Polish hub: the meaning of the home page in Polish (what it is, three steps, the four prices, the next step) and the list of the Polish articles.
   // TY-PL-SECTION (2026-11-26, C3b-2b): D7 dates the hub by the blog folder too, and the article component changed (see /blog); the hub itself now names its English twin (hreflang).
   // TYL fix-pass (2026-11-26, A1 + B2): the four prices of the hub are printed the Polish way («149 €», «1099 €») and the three paid ones say «netto» (the hub file and translations.pl.ts moved; the literal was already the day of the commit).
