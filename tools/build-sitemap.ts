@@ -49,7 +49,8 @@ const STATIC_PATHS: Url[] = [
   // TY-DEMO (2026-10-25): new — four made-up businesses and what a booking looks like on each (what the visitor says, what the widget asks, the request the business gets).
   // TY-INSTALL (2026-10-27): the strip says to set up the config first; the line under «Get it free».
   // TYL-DEMO-LIVE (2026-10-28): every scenario card carries the preview of its demo site and the button «Open the demo site».
-  { path: '/demo', lastmod: '2026-10-28' },
+  // TYL-NAME-NOTRANSLATE (2026-12-10, cd16cb6): the name «Typelessity» is closed to browser translation where the page shows it; D7 dates the page by that edit of its folder.
+  { path: '/demo', lastmod: '2026-12-10' },
   // TY-INSTALL (2026-10-27): «Config first, then the code» with the note above the code; the line under «Get it free»; the feature line of the markup.
   // TYL-F332-CLAIMS (2026-11-15): no «one AI call per turn» and no «sees every field»: one model call reads each message, an extra one can run for a list from your system; the diagram says «Reads each message».
   // TY-NO-REGEX-CLAIM (2026-12-09): the Chat step and the pillar «Config-driven: the model reads, code checks» say that code checks the values the model returns (the shape of an email, phone number, date or time, and the limits and patterns you set); «No regex, no hardcoded patterns, no language switches» and «No hardcoding» are gone.
@@ -60,7 +61,8 @@ const STATIC_PATHS: Url[] = [
   // TY-F111 (2026-11-05): the owner's email is «New booking request from <brand>», a row is named by the field's label, Reply goes to the customer when the form has one email field.
   // TYL-NO-SETUP-FOR-YOU-COPY (2026-11-15): no «we set it up with you for free»: you set the config up, the card says «Need a hand setting up?» / «Ask our team»; the description and the form line follow.
   // TYL fix-pass (2026-11-26, ad-law AL-1): the privacy notice of the question form names the controller by the NIP, not by a VAT number (the form is on this page and on /pricing; its file is in src/app/shared/, which the date rule D7 does not read, so the literal is raised by hand).
-  { path: '/install', lastmod: '2026-11-27' },
+  // TYL-NAME-NOTRANSLATE (2026-12-10, cd16cb6): the name «Typelessity» is closed to browser translation where the page shows it; D7 dates the page by that edit of its folder.
+  { path: '/install', lastmod: '2026-12-10' },
   // L11 (2026-10-20): the select of the question form is a short list of business types, and the SoftwareApplication markup says it adapts to any business.
   // L12 (2026-10-21): the page prints «Page last updated» with the date below; one source (pricing.content.ts) for the line and for this lastmod.
   // TYL fix-pass (2026-11-26, ad-law AL-1): the notice of the question form names the controller by the NIP, not by a VAT number; PRICING_LAST_UPDATED moved with it.
