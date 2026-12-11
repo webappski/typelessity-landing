@@ -26,7 +26,7 @@ export const BLOG_INDEX_PL: BlogIndexEntry[] = [
     "title": "anny czy Typelessity: system rezerwacji czy czat zamiast formularza",
     "description": "anny i Typelessity porównane: system rezerwacji z asystentem czy czat w miejsce formularza, język polski, RODO, dane, jednostki cen. Stan anny: 05.12.2026.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-09",
+    "updatedAt": "2026-12-11",
     "category": "Comparison"
   },
   {
@@ -34,7 +34,7 @@ export const BLOG_INDEX_PL: BlogIndexEntry[] = [
     "title": "Famulor czy Typelessity: czat rezerwacji na stronie www – porównanie",
     "description": "Famulor i Typelessity porównane: kanały, zakończenie rezerwacji, dane i RODO, jednostki cen. Strony Famulor sprawdzone 05.12.2026.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-09",
+    "updatedAt": "2026-12-11",
     "category": "Comparison"
   },
   {
@@ -58,7 +58,7 @@ export const BLOG_INDEX_PL: BlogIndexEntry[] = [
     "title": "SiteSpeakAI czy Typelessity: odpowiedzi czy zgłoszenie rezerwacji?",
     "description": "SiteSpeakAI i Typelessity porównane: odpowiedzi czy zgłoszenie rezerwacji, język polski, dane i RODO, jednostki cen. Strony SiteSpeakAI z 05.12.2026.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-09",
+    "updatedAt": "2026-12-11",
     "category": "Comparison"
   },
   {

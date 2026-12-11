@@ -18,7 +18,7 @@ const SCC = 'Standardowe klauzule umowne z 2021 r. w DPA';
 const WHERE = [
   ['Hosting usługi', 'UE (Frankfurt)', `${SCC} ${HOSTING}`],
   ['Baza danych: rozmowy, zgłoszenia rezerwacji, zapisy zgód', 'UE (AWS, Irlandia)', `${SCC} ${DATABASE}`],
-  ['Analiza treści rozmowy i zamiana mowy na tekst', 'USA', `Standardowe klauzule umowne lub decyzja UE o adekwatności w DPA ${AI}`],
+  [`Analiza treści rozmowy i zamiana mowy na tekst: ${AI} do przełączenia zaplanowanego na 28 grudnia 2026 roku, Google od przełączenia`, `USA (${AI}); UE (Google; warunki Google dopuszczają także inne kraje)`, `${AI}: standardowe klauzule umowne lub decyzja UE o adekwatności w DPA ${AI}. Google: brak przekazania między Webappski a Google Cloud Poland (obie firmy działają w UE); przekazania, których dokonuje sam Google, opierają się na EU–US Data Privacy Framework (do USA) i standardowych klauzulach umownych z 2021 r. (do innych krajów)`],
   ['Wysyłka e-maili ze zgłoszeniami', 'USA', 'ramy ochrony danych UE–USA (EU–US Data Privacy Framework) i standardowe klauzule umowne z 2021 r.'],
 ];
 
@@ -81,17 +81,17 @@ export const WEB_DEVELOPERS_PL = {
     h2: 'Kto przetwarza dane i gdzie',
     head: ['Co', 'Kto', 'Gdzie', 'Podstawa przekazania danych'],
     rows: GDPR.where.rows.map((row, i) => [WHERE[i][0], row[1], WHERE[i][1], WHERE[i][2]]),
-    note: 'Załącznik B (Appendix B) do DPA Typelessity wymienia każdego dostawcę i podaje link do jego umowy powierzenia przetwarzania danych, w której można przeczytać standardowe klauzule umowne. O zmianach informujemy nie później niż 30 dni przed ich wprowadzeniem.',
+    note: 'Załącznik B (Appendix B) do DPA Typelessity wymienia każdego dostawcę i podaje link do jego umowy powierzenia przetwarzania danych, w której można przeczytać standardowe klauzule umowne; aneks o dostawcy AI (AI Provider Addendum) dodaje do niego Google Cloud Poland. O zmianach informujemy nie później niż 30 dni przed ich wprowadzeniem.',
   },
   limits: {
     h2: 'Czego Typelessity nie robi',
     items: [
       'Gdy zgłoszenie jest wysyłane e-mailem, Typelessity nie potwierdza rezerwacji: Twój klient dostaje zgłoszenie rezerwacji i sam potwierdza termin z osobą, która rezerwuje.',
       'Typelessity nie służy do przetwarzania danych o zdrowiu: DPA nie dopuszcza danych należących do szczególnych kategorii (art. 9 RODO). Usługa odrzuca konfigurację, która deklaruje działalność medyczną; nie sprawdza każdego pola z osobna.',
-      `Typelessity prowadzi każdą rozmowę przez własne konto w ${AI}; nie oferujemy użycia własnego klucza ${AI} ani innego dostawcy AI.`,
+      'Typelessity prowadzi każdą rozmowę przez własne konto u dostawcy AI, z którego korzysta; nie oferujemy użycia własnego klucza ani wyboru innego dostawcy AI.',
       'Nie ma wersji on-premise ani wersji do samodzielnego hostowania (self-hosted).',
       'Standardowe warunki nie zawierają jeszcze umowy SLA o dostępności; będzie ona możliwa, gdy pozwolą na to taryfy naszego hostingu.',
-      `Nie możemy skrócić 30 dni, przez które ${AI} przechowuje treść rozmów.`,
+      `Nie możemy skrócić 30 dni, przez które ${AI} przechowuje treść rozmów. Od przełączenia zaplanowanego na 28 grudnia 2026 roku Google może przechowywać to, co otrzymuje, w pamięci podręcznej do 24 godzin, a zapytanie oznaczone przez automatyczne kontrole bezpieczeństwa — do 90 dni; Google pozwala klientowi wyłączyć pamięć podręczną, a my jej nie wyłączyliśmy.`,
       'Strona musi działać na HTTPS. Przeglądarki udostępniają mikrofon tylko na bezpiecznej stronie, więc na zwykłym HTTP wprowadzanie głosowe nie działa.',
     ],
   },

@@ -2,7 +2,7 @@
 title: "Famulor or Typelessity: which fits website bookings?"
 description: "Typelessity and Famulor compared on channels, how a booking ends, data processing and price units; Famulor's pages checked 2026-12-05."
 publishedAt: "2026-11-27"
-updatedAt: "2026-12-09"
+updatedAt: "2026-12-11"
 author: "Alex Isa"
 category: "Comparison"
 tags: ["comparison", "famulor", "ai-booking", "voice-ai", "alternatives"]
@@ -74,7 +74,7 @@ They differ most in channels, in what happens when the booking ends, and in the 
     <tr>
       <td>Where AI processing sits</td>
       <td>Workspace setting "AI inference region" with the values Global, EU or US</td>
-      <td>OpenAI processes data in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision); details in the data section below</td>
+      <td>OpenAI processes data in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision) until the switch planned for 28 December 2026, and Google Cloud processes the conversation in the EU through Vertex AI from the switch (Google's terms also allow other countries); details in the data section below</td>
       <td><a href="https://docs.famulor.io/support/trust-center">Famulor Trust Center</a>; <a href="https://typelessity.com/llms.txt">Typelessity llms.txt</a> (Famulor checked 2026-12-05, Typelessity 2026-12-05)</td>
     </tr>
     <tr>
@@ -95,7 +95,7 @@ Choose Famulor when you need calls, WhatsApp, a live voice conversation or a boo
 - **You need to answer or place phone calls, or talk on WhatsApp.** Famulor's site title names "Calls & WhatsApp". Typelessity has no phone or WhatsApp channel.
 - **You want visitors to speak with the assistant live in the browser.** Famulor's widget documentation describes a click-to-talk conversation. Typelessity turns speech into text, which is not a spoken conversation.
 - **You want the assistant itself to create the booking in a calendar.** Famulor's documentation describes native calendar integrations and a built-in booking engine. Typelessity sends a booking request; it does not confirm a booking.
-- **You want to set the AI processing region yourself, including EU.** Famulor's Trust Center says "AI inference region selects Global, EU or US". Read its caveat in the data section before you rely on that setting. Typelessity's AI provider, OpenAI, processes in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision).
+- **You want to set the AI processing region yourself, including EU.** Famulor's Trust Center says "AI inference region selects Global, EU or US". Read its caveat in the data section before you rely on that setting. Typelessity's AI provider is chosen by Webappski, not by you: OpenAI, which processes in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision), until the switch planned for 28 December 2026, and Google Cloud in the EU through Vertex AI from the switch.
 - **You prefer to pay by usage.** Famulor's pay-as-you-go plan is "€0 to start", with minutes and credits counted as quoted in the table.
 
 ## When should you choose Typelessity?
@@ -115,11 +115,11 @@ It is not a booking platform: Typelessity replaces forms, not backends. If you h
 
 ## What do the vendors say about data and AI processing?
 
-Famulor documents a Global, EU or US inference region setting; Typelessity's AI provider, OpenAI, processes in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision).
+Famulor documents a Global, EU or US inference region setting; Typelessity's AI provider is OpenAI, which processes in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision), until the switch planned for 28 December 2026, and Google Cloud, which processes in the EU through Vertex AI (Google's terms also allow other countries), from the switch.
 
 Famulor's Trust Center says the company "hosts its application and database in Frankfurt" and that "The region for live conversations and model requests depends on the services and routing in use." It lists OpenAI models served through "Microsoft Ireland (Azure)" in "EU regions (Sweden Central) / US, depending on the AI inference region workspace setting". It adds: "Selecting EU in your workspace does not by itself keep the entire workflow in the EU." The provider of the language model is set by the platform for most workspaces, and a choice per assistant needs the "AI Safety & Control" add-on. The Trust Center calls itself "a living annex to our Data Processing Addendum (DPA)".
 
-For Typelessity, our wording is this: service and database run in the EU; OpenAI processes data in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision); Resend under the EU–US Data Privacy Framework and the 2021 SCCs. OpenAI keeps conversation text for up to 30 days to check for abuse, longer solely where the law requires it or to protect its service or others from harm. Under the DPA, Typelessity does not train models on conversation content. The [Typelessity DPA](https://webappski.com/en/legal/dpa-typelessity) lists the sub-processors in Appendix B.
+For Typelessity, our wording is this: service and database run in the EU; OpenAI processes data in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision) until the switch planned for 28 December 2026, and Google Cloud processes the conversation in the EU through Vertex AI from the switch (Google's terms also allow other countries); Resend under the EU–US Data Privacy Framework and the 2021 SCCs. OpenAI keeps conversation text for up to 30 days to check for abuse, longer solely where the law requires it or to protect its service or others from harm. Google may keep what it receives, the voice audio included, in its cache for up to 24 hours, and may keep a request its automated safety checks flag, the audio included, for up to 90 days to check for abuse. Under the DPA, Typelessity does not train models on conversation content. The [Typelessity DPA](https://webappski.com/en/legal/dpa-typelessity) lists the sub-processors in Appendix B, and its [AI Provider Addendum](https://webappski.com/en/legal/typelessity-ai-provider) adds Google Cloud.
 
 Both vendors describe a step before the conversation. Typelessity: consent is asked before the chat starts. Famulor: its widget documentation (read 2026-12-05) lists an optional pre-chat form, texts for an AI disclosure and a privacy notice, and a terms step the owner can turn on: "Ask visitors to accept your terms before a call or chat starts." Its widget feature page (read 2026-12-05) mentions a GDPR mode with "a consent banner". We have not tested either vendor's data flows; this is what each vendor writes. It is not legal advice, so ask each vendor for its DPA and its sub-processor list; our [GDPR page](/gdpr) shows what we publish.
 
@@ -146,7 +146,7 @@ No. Typelessity is a chat window on your website; visitors can type or speak, an
 Its documentation describes booking tools for assigned calendar integrations and says one booking setting "applies to voice, web chat, and messaging". Its blog (2026-01-28, read 2026-12-05) says it "fully automates appointment booking via phone, WhatsApp, and website widgets". We have not run a booking in its website chat.
 
 **Where does Typelessity process data?**
-Service and database run in the EU; OpenAI processes data in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision); Resend under the EU–US Data Privacy Framework and the 2021 SCCs. OpenAI keeps conversation text for up to 30 days to check for abuse, longer solely where the law requires it or to protect its service or others from harm. Under the DPA, Typelessity does not train models on conversation content.
+Service and database run in the EU; OpenAI processes data in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision) until the switch planned for 28 December 2026, and Google Cloud processes the conversation in the EU through Vertex AI from the switch (Google's terms also allow other countries); Resend under the EU–US Data Privacy Framework and the 2021 SCCs. OpenAI keeps conversation text for up to 30 days to check for abuse, longer solely where the law requires it or to protect its service or others from harm. Google may keep what it receives, the voice audio included, in its cache for up to 24 hours, and may keep a request its automated safety checks flag, the audio included, for up to 90 days to check for abuse. Under the DPA, Typelessity does not train models on conversation content.
 
 **Does Typelessity confirm the booking?**
 No: you get a structured booking request; Typelessity does not confirm the booking. There are no payments and no staff scheduling, and it is not for medical bookings.
@@ -162,6 +162,8 @@ To see what a business receives from a Typelessity chat, open the [demo](/demo),
 — *Alex Isa, founder of Typelessity. Also founder of Webappski and TypelessForm.*
 
 ## What changed in this article
+
+> **Updated 2026-12-11 — what changed:** the sentences that name Typelessity's AI provider now say that OpenAI processes the conversation in the US until the switch planned for 28 December 2026, and that from the switch Google Cloud processes it in the EU through Vertex AI; next to OpenAI's 30 days, the article now names Google's cache of up to 24 hours and its up to 90 days for a request its safety checks flag. No vendor fact changed.
 
 > **Updated 2026-12-09 — what changed:** the sentence about where Typelessity processes data now says that OpenAI processes it in the US under OpenAI's data processing addendum (Standard Contractual Clauses or an EU adequacy decision), as section 4.1 of OpenAI's data processing addendum states it, and Resend under the EU–US Data Privacy Framework and the 2021 SCCs. No vendor fact changed.
 

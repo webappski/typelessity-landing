@@ -26,7 +26,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "Acuity Booking Assistant or Typelessity: which to choose?",
     "description": "Typelessity and Acuity's Booking Assistant compared: plan, where a booking ends, price units, languages and data, from vendor pages read 2026-12-05.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-09",
+    "updatedAt": "2026-12-11",
     "category": "Comparison"
   },
   {
@@ -42,7 +42,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "Famulor or Typelessity: which fits website bookings?",
     "description": "Typelessity and Famulor compared on channels, how a booking ends, data processing and price units; Famulor's pages checked 2026-12-05.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-09",
+    "updatedAt": "2026-12-11",
     "category": "Comparison"
   },
   {
@@ -58,7 +58,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "meetergo Mira or Typelessity: which website chat fits?",
     "description": "Typelessity and meetergo Mira's website chat compared: where a booking ends, plans versus requests, language and data, from vendor pages read 2026-12-05.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-09",
+    "updatedAt": "2026-12-11",
     "category": "Comparison"
   },
   {
@@ -66,7 +66,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "SiteSpeakAI or Typelessity: answers or booking requests?",
     "description": "Typelessity and SiteSpeakAI compared on purpose, how a booking ends, voice, data processing and price units, from SiteSpeakAI pages checked 2026-12-05.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-09",
+    "updatedAt": "2026-12-11",
     "category": "Comparison"
   },
   {
@@ -74,7 +74,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "Velaro or Typelessity: live chat platform or booking chat?",
     "description": "Typelessity and Velaro compared: purpose, how a booking happens, pricing, data region, DPA and languages, from vendor pages read 2026-12-05.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-09",
+    "updatedAt": "2026-12-11",
     "category": "Comparison"
   },
   {
@@ -82,7 +82,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "AI booking widgets for beauty salons, compared",
     "description": "What a hair or beauty salon needs from online booking, how booking platforms differ from a booking chat on your own site, and what to ask each vendor.",
     "publishedAt": "2026-05-21",
-    "updatedAt": "2026-12-08",
+    "updatedAt": "2026-12-11",
     "category": "Comparison"
   },
   {
@@ -90,7 +90,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "AI booking widget for transfer services 2026",
     "description": "What a chauffeur or airport-transfer company needs from online booking, and how dispatch platforms differ from a booking chat on its own site.",
     "publishedAt": "2026-05-21",
-    "updatedAt": "2026-12-09",
+    "updatedAt": "2026-12-11",
     "category": "Comparison"
   },
   {
@@ -98,7 +98,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "AI booking widgets to embed, 2026: one is ours",
     "description": "Nine AI booking tools, seven compared from their own public pages: which can sit on your site, take text and voice and send the request to your own system.",
     "publishedAt": "2026-05-21",
-    "updatedAt": "2026-12-09",
+    "updatedAt": "2026-12-11",
     "category": "Comparison"
   },
   {
@@ -114,7 +114,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "A one-second latency target for AI booking",
     "description": "How Typelessity plans a one-second booking turn: model call, enrichment, render. A target, not a measurement: what is built and what is not.",
     "publishedAt": "2026-05-21",
-    "updatedAt": "2026-11-27",
+    "updatedAt": "2026-12-11",
     "category": "Engineering"
   },
   {
@@ -122,15 +122,15 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "What typelessity.com publishes for AI agents",
     "description": "JSON-LD, llms.txt and the /for-ai-agents page: what each one says about Typelessity, what it is for, and what no AI engine has promised us.",
     "publishedAt": "2026-05-21",
-    "updatedAt": "2026-12-10",
+    "updatedAt": "2026-12-11",
     "category": "ChatGPT, Claude and Gemini"
   },
   {
     "slug": "whisper-vs-webspeech",
     "title": "Whisper vs Web Speech API for booking voice",
-    "description": "Typelessity transcribes booking voice on its server, first with Whisper, now with gpt-4o-mini-transcribe, not in the browser. What it does and does not do.",
+    "description": "Typelessity transcribes booking voice on its server, not in the browser: OpenAI until the switch planned for 28 December 2026, then Google.",
     "publishedAt": "2026-05-21",
-    "updatedAt": "2026-11-27",
+    "updatedAt": "2026-12-11",
     "category": "Engineering"
   },
   {
@@ -146,7 +146,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "25 interface languages, one booking prompt",
     "description": "The chat window comes in 25 languages; the assistant replies in the language you set and reads what customers write.",
     "publishedAt": "2026-05-21",
-    "updatedAt": "2026-12-09",
+    "updatedAt": "2026-12-11",
     "category": "Engineering"
   },
   {
@@ -154,7 +154,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "Replacing a booking form with one sentence",
     "description": "One model call reads the customer's whole sentence and fills the details it states; the chat asks for the rest. When an extra call runs, and the limits.",
     "publishedAt": "2026-05-21",
-    "updatedAt": "2026-12-09",
+    "updatedAt": "2026-12-11",
     "category": "Engineering"
   }
 ];

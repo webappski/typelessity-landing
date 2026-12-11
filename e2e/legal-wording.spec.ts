@@ -69,10 +69,14 @@ test('L-6: /legal/security does not print a seal of conformity («GDPR-aligned»
   hasNone('/legal/security', PAGES.security(), [/GDPR[- ]aligned/i]);
 });
 
-test('L-7: «Consent before the chat.» on the home page, and /for-ai-agents names OpenAI and Resend with their bases', () => {
+// TYL-GOOGLE-TEXTS (10.12.2026): the sentence of /for-ai-agents says until which day OpenAI processes in the US and names Google Cloud from the switch.
+test('L-7: «Consent before the chat.» on the home page, and /for-ai-agents names Resend and the AI provider of each period with their bases', () => {
   hasAll('/', PAGES.home(), ['Consent before the chat.']);
   hasNone('/', PAGES.home(), ['Consent first']);
-  hasAll('/for-ai-agents', PAGES.agents(), ['OpenAI and Resend process in the US (OpenAI under OpenAI’s data processing addendum (SCCs or an EU adequacy decision); Resend under the EU–US Data Privacy Framework and the 2021 SCCs).']);
+  hasAll('/for-ai-agents', PAGES.agents(), [
+    'Resend processes in the US under the EU–US Data Privacy Framework and the 2021 SCCs. Until the switch planned for 28 December 2026, OpenAI processes the conversation in the US under OpenAI’s data processing addendum (SCCs or an EU adequacy decision); from the switch, Google Cloud processes it in the EU through Vertex AI (Google’s terms also allow other countries).',
+  ]);
+  hasNone('/for-ai-agents', PAGES.agents(), ['OpenAI and Resend process in the US']);
 });
 
 test('L-8: the functions run in the EU; the network of Vercel receives each request nearest the visitor (gdpr, home, security, faq)', () => {

@@ -150,7 +150,7 @@ test('the llms files, the home page, /faq and /legal/security: every clause that
 // TY-DPA-OPENAI-BASIS K3 (founder 10.12, «А»): the same guard for OpenAI (the mirror of the Resend guard above, 3e34aa1). The basis of OpenAI's transfer to the United States is OpenAI's own
 // data processing addendum, «Standard Contractual Clauses or an EU adequacy decision» (the DPA row of OpenAI, Appendix B, read below: a seam, R67 п.3), never «the 2021 SCCs» alone: every clause of
 // every surface that names OpenAI together with an SCC term names the adequacy decision too. A surface is the <main> of every built page, every llms*.txt, the article sources (EN and PL), the
-// translation maps and the content files. A clause is a piece of text up to «.» or «;» (or a line end; a no-break space is a space). A surface that no longer gives OpenAI a basis fails with
+// translation maps and the content files. A clause is a piece of text up to «.» or «;» (or a line end; a table row ends a clause too; a no-break space is a space). A surface that no longer gives OpenAI a basis fails with
 // «re-derive», so the guard cannot go blind (a clause that lost its SCC term would otherwise drop out of the scan unseen).
 //
 // The one exception, FL-1209-24, is narrow and explicit: the Polish article typelessity-vs-sitespeakai (its source and the page built from it) says of the vendor SiteSpeakAI, in the sentence
@@ -183,7 +183,8 @@ function transferSurfaces(): Array<[string, string]> {
   assert.ok(existsSync(SRC), `${SRC} missing`);
   const out: Array<[string, string]> = [];
   for (const p of filesBelow(DIST, (f) => f.endsWith('index.html'))) {
-    out.push([`dist/${relative(DIST, p)}`, plain(readFileSync(p, 'utf8').match(/<main\b[\s\S]*?<\/main>/i)?.[0] ?? '')]);
+    // the rows of a table are separate lines on screen (WHATWG innerText): without the boundary the basis cell of one processor runs into the next row
+    out.push([`dist/${relative(DIST, p)}`, plain((readFileSync(p, 'utf8').match(/<main\b[\s\S]*?<\/main>/i)?.[0] ?? '').replace(/<\/tr>/gi, ' . '))]);
   }
   for (const f of readdirSyncSafe(DIST).filter((n) => /^llms.*\.txt$/.test(n))) out.push([`dist/${f}`, decode(readFileSync(join(DIST, f), 'utf8'))]);
   const sources = filesBelow(SRC, (f) => !f.endsWith('.spec.ts') && (/\/assets\/content\/blog\/.*\.mdx$/.test(f) || /\/i18n\/translations\.[a-z]+\.ts$/.test(f) || /\.content(\.[a-z]+)?\.ts$/.test(f)));
@@ -294,10 +295,31 @@ function widgetFilesAsking(host: RegExp): string[] {
   return out;
 }
 
-test('/gdpr names Google nowhere: the widget code asks no Google Fonts host and the address lookup is off', () => {
+// TYL-GOOGLE-TEXTS (10.12.2026): Google is the provider of conversation and speech planned from 28.12.2026 (Vertex AI). These sentences and table cells are the
+// only places of /gdpr that may say «Google»: each must be there, and with them cut out the page names Google nowhere (a Fonts or Places sentence stays red).
+const GOOGLE_ABOUT_THE_PROVIDER = [
+  'from the switch, Google Cloud processes it in the European Union through Vertex AI, and Google’s terms also allow processing in other countries.',
+  'Google may keep what it receives, the voice audio included, in its cache for up to 24 hours, and may keep a request its automated safety checks flag, the audio included, for up to 90 days to check for abuse.',
+  'Understanding the conversation and speech-to-text: OpenAI until the switch planned for 28 December 2026, Google from the switch',
+  'OpenAI Ireland Ltd / Google Cloud Poland Sp. z o.o. (Vertex AI)',
+  'United States (OpenAI); EU (Google, whose terms also allow other countries)',
+  'Google: no transfer between Webappski and Google Cloud Poland (both in the EU); Google’s own transfers rest on the EU–US Data Privacy Framework for the United States and the 2021 Standard Contractual Clauses for other countries',
+  'the AI Provider Addendum adds Google Cloud Poland to it.',
+  'from the switch, Google may keep it in its cache for up to 24 hours, or for up to 90 days if its automated safety checks flag the request.',
+  'from the switch, Google may keep what it receives, the voice audio included, in its cache for up to 24 hours, and may keep a request its automated safety checks flag, the audio included, for up to 90 days to check for abuse, and authorised Google staff may look at that request.',
+  'From the switch planned for 28 December 2026, Google may keep what it receives in its cache for up to 24 hours, and a request its automated safety checks flag for up to 90 days; Google lets a customer turn its cache off, and we have not.',
+  'Google does not train its models on what it receives without the customer’s permission, and Webappski gives none; from the switch planned for 28 December 2026, Google may keep what it receives in its cache for up to 24 hours, and a request its automated safety checks flag for up to 90 days.',
+];
+
+test('/gdpr names Google only as the provider from the switch: the widget code asks no Google Fonts host and the address lookup is off', () => {
   assert.match(constants(), /export const ADDRESS_LOOKUP_ENABLED: boolean = false;/, 'the address lookup is on: /gdpr must then name Google as a processor (DPA Appendix B, the Places row)');
   assert.deepEqual(widgetFilesAsking(/fonts\.(googleapis|gstatic)\.com/), [], 'the widget code asks Google Fonts again: /gdpr, /install and llms-full.txt must say so before that widget is released (legal L-1, variant B)');
-  assert.doesNotMatch(gdpr(), /Google/, '/gdpr names Google, but the widget asks no Google host and the address lookup is off (LG-1: the Google Fonts sentence is no longer true)');
+  let rest = gdpr();
+  for (const sentence of GOOGLE_ABOUT_THE_PROVIDER) {
+    assert.ok(rest.includes(sentence), `/gdpr lacks «${sentence}»`);
+    rest = rest.split(sentence).join(' ');
+  }
+  assert.doesNotMatch(rest, /Google/, '/gdpr names Google outside the sentences about the provider from the switch, and the widget asks no Google host and the address lookup is off (LG-1)');
 });
 
 test('/for-ai-agents prints the model, the transcription model, the timeout and the languages of the product', () => {

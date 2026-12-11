@@ -2,7 +2,7 @@
 title: "AI booking widgets for beauty salons, compared"
 description: "What a hair or beauty salon needs from online booking, how booking platforms differ from a booking chat on your own site, and what to ask each vendor."
 publishedAt: "2026-05-21"
-updatedAt: "2026-12-08"
+updatedAt: "2026-12-11"
 author: "Alex Isa"
 category: "Comparison"
 tags: ["comparison", "beauty", "salon", "ai-booking"]
@@ -52,7 +52,7 @@ A customer writes *"I want a balayage with my regular stylist next Saturday afte
     <tr><td>Free time and duration</td><td>Does it know a color takes longer than a trim, and what is free?</td><td>Free time comes from your booking system's API, if it has one. The engine has no duration field of its own.</td></tr>
     <tr><td>Service bundling (cut and color)</td><td>Is "cut and color" booked as two services?</td><td>Not built in; not checked.</td></tr>
     <tr><td>Cancellation policy</td><td>Does the customer see it before sending?</td><td>Not built in.</td></tr>
-    <tr><td>Voice and languages</td><td>Can customers speak, and in which language?</td><td>Typed or spoken (voice transcribed by OpenAI gpt-4o-mini-transcribe). The chat window comes in 25 languages; the assistant replies in the language you set.</td></tr>
+    <tr><td>Voice and languages</td><td>Can customers speak, and in which language?</td><td>Typed or spoken (voice transcribed by OpenAI gpt-4o-mini-transcribe until the switch planned for 28 December 2026, then by Google gemini-3.5-transcribe on Vertex AI). The chat window comes in 25 languages; the assistant replies in the language you set.</td></tr>
     <tr><td>What reaches the salon</td><td>What exactly arrives, and where?</td><td>A booking request by email, or as JSON to your booking system if it has an API. The customer checks and sends it.</td></tr>
   </tbody>
 </table>
@@ -126,6 +126,8 @@ For Typelessity's whole-message extraction, see [Replacing a booking form with o
 — *Alex Isa, founder of Typelessity. Also founder of Webappski and TypelessForm.*
 
 ## What changed in this article
+
+> **Updated 2026-12-11 — what changed:** the sentences that name Typelessity's AI provider now say that OpenAI processes the conversation in the US until the switch planned for 28 December 2026, and that from the switch Google Cloud processes it in the EU through Vertex AI. No vendor fact changed.
 
 > **Updated 2026-12-08 — what changed:** for a business with no booking system, the article now says that the request arrives by email and the owner confirms the time with the customer. No other fact changed.
 

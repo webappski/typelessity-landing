@@ -70,10 +70,10 @@ export const HOW = {
     kicker: 'Edge cases handled',
     title: 'What happens when things go wrong',
     items: [
-      { h: 'GPT outage', b: 'The model call is retried once. If it still fails, the widget stays in the chat and asks for the next field directly — there is no separate form mode.' },
+      { h: 'Model provider outage', b: 'The model call is retried once. If it still fails, the widget stays in the chat and asks for the next field directly — there is no separate form mode.' },
       { h: 'Enrichment timeout (10s)', b: 'Non-fatal. AI continues with partial data and asks the user to confirm what was extracted.' },
       { h: 'User changes upstream field mid-flow', b: 'DFS-walk over the dependency graph clears stale downstream fields. Destructive cascades show a confirmation.' },
-      { h: 'GPT hallucinates a value', b: 'Fields outside the configuration are dropped; a changed value for a filled field is treated as a correction; the visitor verifies the fields, with inline editing. _meta.mf is logged, not enforced.' },
+      { h: 'The model hallucinates a value', b: 'Fields outside the configuration are dropped; a changed value for a filled field is treated as a correction; the visitor verifies the fields, with inline editing. _meta.mf is logged, not enforced.' },
       { h: 'Submit endpoint returns 502, 503 or 504', b: 'Retried with exponential backoff, 3 retries by default. If it still fails, the widget shows a Retry button and keeps everything the visitor entered.' },
     ],
   },
@@ -81,12 +81,12 @@ export const HOW = {
   turn: {
     kicker: 'One turn, end to end',
     title: 'What happens in a single turn',
-    sub: 'User → widget → API → GPT → enrichment → response.',
+    sub: 'User → widget → API → model → enrichment → response.',
     nodes: [
       ['User', 'Types or speaks'],
       ['Widget', 'Captures input'],
       ['API', 'Session API'],
-      ['GPT', 'Reads each message'],
+      ['Model', 'Reads each message'],
       ['Enrichment', 'Optional API · 10s timeout'],
       ['Response', 'Filled fields + reply'],
     ] as const,

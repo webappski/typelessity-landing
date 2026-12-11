@@ -50,7 +50,7 @@ export const EN: TranslationMap = {
   'seo.faq.title': 'Typelessity FAQ: AI booking widget, pricing, GDPR, setup',
   'seo.faq.description': 'Answers about Typelessity: what it does, AI behaviour, setup, data protection, pricing, security and switching from another booking tool.',
   'seo.gdpr.title': 'Typelessity and GDPR: consent, where data is processed',
-  'seo.gdpr.description': 'Consent before the chat starts; service and database in the EU; OpenAI and Resend in the US with safeguards. Five checks for any AI booking widget.',
+  'seo.gdpr.description': 'Consent before the chat. Service and database in the EU, Resend in the US; OpenAI (US) until the switch planned for 28 December 2026, then Google Cloud (EU).',
   'seo.about.title': 'About Typelessity, the AI booking widget by Webappski',
   'seo.about.description': 'Who builds Typelessity, how the booking assistant works and why a chat replaces the booking form.',
   'seo.forAiAgents.title': 'Typelessity for developers and AI agents: JSON shapes',

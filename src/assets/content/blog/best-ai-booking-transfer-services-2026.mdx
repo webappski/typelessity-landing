@@ -2,7 +2,7 @@
 title: "AI booking widget for transfer services 2026"
 description: "What a chauffeur or airport-transfer company needs from online booking, and how dispatch platforms differ from a booking chat on its own site."
 publishedAt: "2026-05-21"
-updatedAt: "2026-12-09"
+updatedAt: "2026-12-11"
 author: "Alex Isa"
 category: "Comparison"
 tags: ["comparison", "transfer", "chauffeur", "taxi", "ai-booking"]
@@ -51,12 +51,12 @@ With a configuration that has the fields a transfer needs, Typelessity extracts 
     <tr><td>Date and time</td><td>Which local time does "Friday 10am" mean?</td><td>Taken as the customer wrote it; how the pickup's local time is handled is not checked.</td></tr>
     <tr><td>Fleet availability</td><td>Is it checked against your fleet before the request goes out?</td><td>Through your dispatch system's API, if it has one.</td></tr>
     <tr><td>Vehicle class</td><td>Does "E-Class" or "SUV for 5 with skis" map to your fleet names?</td><td>The model maps what the customer says to the vehicle options in your configuration; accuracy not measured.</td></tr>
-    <tr><td>Voice and languages</td><td>Can customers speak, and in which language?</td><td>Typed or spoken (voice transcribed by OpenAI gpt-4o-mini-transcribe). The chat window comes in 25 languages; the assistant replies in the language you set.</td></tr>
+    <tr><td>Voice and languages</td><td>Can customers speak, and in which language?</td><td>Typed or spoken (voice transcribed by OpenAI gpt-4o-mini-transcribe until the switch planned for 28 December 2026, then by Google gemini-3.5-transcribe on Vertex AI). The chat window comes in 25 languages; the assistant replies in the language you set.</td></tr>
     <tr><td>What reaches the operator</td><td>What exactly arrives, and where?</td><td>A booking request by email, or as JSON to your dispatch system if it has an API. The customer checks and sends it.</td></tr>
   </tbody>
 </table>
 
-**Data:** service and database in the EU; OpenAI processes in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision). You are the controller, we are your processor under a DPA. See [GDPR and an AI booking widget](/gdpr).
+**Data:** service and database in the EU; OpenAI processes in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision) until the switch planned for 28 December 2026, and Google Cloud processes in the EU through Vertex AI from the switch (Google's terms also allow other countries). You are the controller, we are your processor under a DPA. See [GDPR and an AI booking widget](/gdpr).
 
 **Pricing:** Four published tiers, each starting with the free pilot: Free Pilot €0 (up to 50 booking requests a month), Starter €149/mo, Pro €369/mo and Enterprise €1,099/mo (up to 6,000 booking requests a month, unlimited sites; a named contact is agreed by contract, on request; no availability SLA in the standard terms yet). You set it up yourself in the Webappski portal. See [Pricing](/pricing).
 
@@ -130,6 +130,8 @@ There is no public demo of a transfer setup yet; the TransEdge demo shows freigh
 — *Alex Isa, founder of Typelessity. Also founder of Webappski and TypelessForm.*
 
 ## What changed in this article
+
+> **Updated 2026-12-11 — what changed:** the sentences that name Typelessity's AI provider now say that OpenAI processes the conversation in the US until the switch planned for 28 December 2026, and that from the switch Google Cloud processes it in the EU through Vertex AI. No vendor fact changed.
 
 > **Updated 2026-12-09 — what changed:** the Data line now says that OpenAI processes data in the US under OpenAI's data processing addendum (Standard Contractual Clauses or an EU adequacy decision), as section 4.1 of OpenAI's data processing addendum states it. No other fact changed.
 

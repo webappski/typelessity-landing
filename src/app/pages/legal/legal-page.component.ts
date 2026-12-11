@@ -23,7 +23,7 @@ const LEGAL_TEXT: Record<LegalDoc, LegalContent> = {
     title: 'Security',
     body: `## Infrastructure
 
-The service’s functions run on Vercel in the EU (Frankfurt, fra1); Vercel’s network receives each request at the point nearest the visitor. The database is Supabase Postgres in the EU (AWS eu-west-1, Ireland). OpenAI (conversation understanding and speech-to-text) processes data in the United States under OpenAI’s data processing addendum (Standard Contractual Clauses or an EU adequacy decision), and Resend (delivery of request emails) under the EU–US Data Privacy Framework and the 2021 SCCs. The full list is Appendix B of the [Typelessity DPA](https://webappski.com/en/legal/dpa-typelessity).
+The service’s functions run on Vercel in the EU (Frankfurt, fra1); Vercel’s network receives each request at the point nearest the visitor. The database is Supabase Postgres in the EU (AWS eu-west-1, Ireland). Resend (delivery of request emails) processes in the United States under the EU–US Data Privacy Framework and the 2021 SCCs. Until the switch planned for 28 December 2026, OpenAI (conversation understanding and speech-to-text) processes in the United States under OpenAI’s data processing addendum (Standard Contractual Clauses or an EU adequacy decision); from the switch, Google Cloud Poland does the same through Vertex AI in the European Union, and Google’s terms also allow processing in other countries. The full list is Appendix B of the [Typelessity DPA](https://webappski.com/en/legal/dpa-typelessity) and its [AI Provider Addendum](https://webappski.com/en/legal/typelessity-ai-provider).
 
 ## Encryption
 

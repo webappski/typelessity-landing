@@ -1,22 +1,22 @@
 ---
 title: "Whisper vs Web Speech API for booking voice"
-description: "Typelessity transcribes booking voice on its server, first with Whisper, now with gpt-4o-mini-transcribe, not in the browser. What it does and does not do."
+description: "Typelessity transcribes booking voice on its server, not in the browser: OpenAI until the switch planned for 28 December 2026, then Google."
 publishedAt: "2026-05-21"
-updatedAt: "2026-11-27"
+updatedAt: "2026-12-11"
 author: "Alex Isa"
 category: "Engineering"
 tags: ["voice", "whisper", "speech-recognition", "gpt-4o-mini-transcribe"]
 ---
 
-<strong><a href="/how-it-works">Typelessity</a> transcribes booking voice input on its own server, not with the browser's Web Speech API. It started on OpenAI Whisper and today calls OpenAI gpt-4o-mini-transcribe. The widget records the user, sends the recording once when they stop, and feeds the transcript into the same extraction step as typed text. We have not measured transcription latency or accuracy on the current model, so this post quotes neither.</strong>
+<strong><a href="/how-it-works">Typelessity</a> transcribes booking voice input on its own server, not with the browser's Web Speech API. It started on OpenAI Whisper, calls OpenAI gpt-4o-mini-transcribe until the switch planned for 28 December 2026, and Google gemini-3.5-transcribe on Vertex AI in the EU from the switch. The widget records the user, sends the recording once when they stop, and feeds the transcript into the same extraction step as typed text. We have not measured transcription latency or accuracy on the current model, so this post quotes neither.</strong>
 
-The Web Speech API ships in Chromium browsers and costs the site nothing at the point of use. Typelessity does not use it for voice booking: voice goes to Typelessity's API, which calls an OpenAI speech-to-text model and pays for each request.
+The Web Speech API ships in Chromium browsers and costs the site nothing at the point of use. Typelessity does not use it for voice booking: voice goes to Typelessity's API, which calls a speech-to-text model (OpenAI until the switch planned for 28 December 2026, Google from the switch) and pays for each request.
 
 ## What is the Web Speech API and what is Whisper?
 
 **The Web Speech API** is a browser interface (`SpeechRecognition`) to the browser's own speech recognizer. In Chrome the audio is sent to a server-based recognition engine, so it does not work offline. It takes a language tag and returns a transcript with a confidence score per result; the current spec also adds a `phrases` list for contextual biasing.
 
-**Whisper** is OpenAI's multilingual speech-to-text model, trained on 680,000 hours of multilingual audio and available through OpenAI's API. **gpt-4o-mini-transcribe** is a newer OpenAI speech-to-text model on the same API, and it is what Typelessity calls today.
+**Whisper** is OpenAI's multilingual speech-to-text model, trained on 680,000 hours of multilingual audio and available through OpenAI's API. **gpt-4o-mini-transcribe** is a newer OpenAI speech-to-text model on the same API, and it is what Typelessity calls until the switch planned for 28 December 2026.
 
 **Bottom line:** the Web Speech API gives you the browser's recognizer; a speech-to-text API gives you one model you choose, the same in every browser that can record audio.
 
@@ -24,7 +24,7 @@ The Web Speech API ships in Chromium browsers and costs the site nothing at the 
 
 1. **Recording.** The widget records with the browser's `MediaRecorder`. The audio stays in the browser while the user speaks.
 2. **One upload.** When the user stops — or after 100 seconds — the widget sends the whole recording once to Typelessity's API. Nothing is sent while the user is still speaking.
-3. **Transcription.** The API calls OpenAI `gpt-4o-mini-transcribe` with one fixed prompt: *"Form data. Preserve email indicators as spoken words. Keep natural speech patterns."* The prompt is the same for every business and carries no names or domain terms. The widget sends no language hint, so the transcription model works out the spoken language itself.
+3. **Transcription.** Until the switch planned for 28 December 2026, the API calls OpenAI `gpt-4o-mini-transcribe` with one fixed prompt: *"Form data. Preserve email indicators as spoken words. Keep natural speech patterns."* The prompt is the same for every business and carries no names or domain terms. The widget sends no language hint, so the transcription model works out the spoken language itself. From the switch, the API calls Google `gemini-3.5-transcribe` on Vertex AI instead; this post describes the OpenAI step.
 4. **Extraction.** The transcript enters the same extraction step as typed text — see [Replacing a booking form with one sentence](/blog/single-gpt-call).
 
 The audio is not saved; it exists only while it is being transcribed. While transcription runs, the widget shows the same typing indicator it shows for any turn. There is no fallback to the Web Speech API, and our transcription call returns no confidence score, so the widget cannot flag an uncertain word. The review screen, where the user verifies the fields before confirming, is where a misheard name gets caught.
@@ -39,7 +39,7 @@ We have not measured transcription latency on the current model, so we do not qu
 
 Web Speech API vs Typelessity's current voice path, on what is documented or in our code:
 
-- **Where recognition runs** → Web Speech: the browser's recognizer (in Chrome, a server-based engine). Typelessity: OpenAI gpt-4o-mini-transcribe, called from our API.
+- **Where recognition runs** → Web Speech: the browser's recognizer (in Chrome, a server-based engine). Typelessity: OpenAI gpt-4o-mini-transcribe until the switch planned for 28 December 2026, then Google gemini-3.5-transcribe on Vertex AI, called from our API.
 - **Vocabulary biasing** → Web Speech: a `phrases` list in the current spec. Typelessity: none — one fixed prompt for every business.
 - **Confidence per result** → Web Speech: yes. Typelessity: not returned by our transcription call.
 - **Cost at the point of use** → Web Speech: free to the site. Typelessity: a paid API call that we cover.
@@ -61,10 +61,10 @@ The user-facing rule: **optimize for correctness, not speed, when the cost of a 
 ## FAQ
 
 **What is the difference between Whisper and the Web Speech API for booking voice input?**
-Whisper is OpenAI's server-side multilingual speech-to-text model; the Web Speech API is the browser's own recognizer. Typelessity started on Whisper and now uses OpenAI gpt-4o-mini-transcribe, not the Web Speech API.
+Whisper is OpenAI's server-side multilingual speech-to-text model; the Web Speech API is the browser's own recognizer. Typelessity started on Whisper, uses OpenAI gpt-4o-mini-transcribe until the switch planned for 28 December 2026 and Google gemini-3.5-transcribe on Vertex AI from the switch, not the Web Speech API.
 
 **How does Typelessity transcribe voice today?**
-One recording, sent when the user stops, transcribed by OpenAI gpt-4o-mini-transcribe with one fixed prompt, then extracted like typed text. The audio is not saved.
+One recording, sent when the user stops, transcribed by OpenAI gpt-4o-mini-transcribe with one fixed prompt until the switch planned for 28 December 2026 (by Google gemini-3.5-transcribe on Vertex AI from the switch), then extracted like typed text. We do not save the audio; from the switch, Google may keep it in its cache for up to 24 hours, or for up to 90 days if its automated safety checks flag the request.
 
 **How long does voice transcription take?**
 We have not measured it on the current model, so we do not quote a number.
@@ -82,6 +82,8 @@ For the extraction pipeline that consumes the transcript, see [Replacing a booki
 — *Alex Isa, founder of Typelessity. Also founder of Webappski and TypelessForm.*
 
 ## What changed in this article
+
+> **Updated 2026-12-11 — what changed:** the sentences that name the speech-to-text model now say that Typelessity calls OpenAI gpt-4o-mini-transcribe until the switch planned for 28 December 2026 and Google gemini-3.5-transcribe on Vertex AI from the switch, and the summary says how long Google may keep the audio. The rest of the article describes the OpenAI step.
 
 > **Updated 2026-11-27 — what changed:** the older notes below now date the model they name ("as of 2026-09-25") instead of saying "currently": the conversation model has changed since. The text of the article is otherwise unchanged.
 

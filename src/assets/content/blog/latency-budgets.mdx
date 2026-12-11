@@ -2,7 +2,7 @@
 title: "A one-second latency target for AI booking"
 description: "How Typelessity plans a one-second booking turn: model call, enrichment, render. A target, not a measurement: what is built and what is not."
 publishedAt: "2026-05-21"
-updatedAt: "2026-11-27"
+updatedAt: "2026-12-11"
 author: "Alex Isa"
 category: "Engineering"
 tags: ["performance", "latency", "architecture", "gpt-6-luna"]
@@ -21,7 +21,7 @@ A latency budget is an upper bound on user-perceived round-trip time, allocated 
 ```
 Target:                1000 ms
   Network round-trip:   100 ms (user ↔ API)
-  Model call:           600 ms (OpenAI, currently gpt-6-luna)
+    Model call:           600 ms (OpenAI, currently gpt-6-luna; Google gemini-3.5-flash-lite from the switch planned for 28 December 2026)
   Enrichment APIs:      200 ms
   Render and paint:     100 ms
                        --------
@@ -52,7 +52,7 @@ Without a measurement, the target cannot yet tell us when a turn runs over it; m
 
 ## What is outside the budget?
 
-**Voice transcription.** A separate call to OpenAI gpt-4o-mini-transcribe runs after the user stops recording and before the turn. The widget shows its typing indicator meanwhile. Not measured. Details in [Whisper vs Web Speech API for booking voice](/blog/whisper-vs-webspeech).
+**Voice transcription.** A separate call to the speech-to-text model (OpenAI gpt-4o-mini-transcribe until the switch planned for 28 December 2026, Google gemini-3.5-transcribe on Vertex AI from the switch) runs after the user stops recording and before the turn. The widget shows its typing indicator meanwhile. Not measured. Details in [Whisper vs Web Speech API for booking voice](/blog/whisper-vs-webspeech).
 
 **Cascade corrections.** When a user edits a field that others depend on, the widget first asks them to confirm which fields will be cleared, then clears them and re-runs the affected enrichments. Not measured. Mechanics in [Cascade corrections in conversational booking](/blog/cascade-corrections).
 
@@ -109,6 +109,8 @@ For the whole-message extraction architecture, see [Replacing a booking form wit
 — *Alex Isa, founder of Typelessity. Also founder of Webappski and TypelessForm.*
 
 ## What changed in this article
+
+> **Updated 2026-12-11 — what changed:** the sentences that name the model now say that Typelessity uses OpenAI until the switch planned for 28 December 2026 and Google gemini-3.5-flash-lite on Vertex AI from the switch. No other fact changed.
 
 > **Updated 2026-11-27 — what changed:** the article names the model the conversation runs on now, OpenAI gpt-6-luna, a newer model than the one it named before; the older notes below now date the model they name ("as of 2026-09-25"). The figures in the budget table are still targets, not measurements.
 

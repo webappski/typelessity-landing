@@ -6,21 +6,21 @@
 
 ## Home — https://typelessity.com/
 
-**Hero.** Bookings through conversation, not forms. Typelessity is an AI booking widget that replaces forms with natural chat. Customers describe their needs in a chat window that comes in 25 languages — the AI extracts dates, times, preferences and personal details automatically; it replies in the language you set for the business. Voice input. Enrichment from your own APIs. Consent is asked before the chat starts; service and database in the EU, OpenAI in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision); processing under the Typelessity DPA.
+**Hero.** Bookings through conversation, not forms. Typelessity is an AI booking widget that replaces forms with natural chat. Customers describe their needs in a chat window that comes in 25 languages — the AI extracts dates, times, preferences and personal details automatically; it replies in the language you set for the business. Voice input. Enrichment from your own APIs. Consent is asked before the chat starts; service and database in the EU, OpenAI in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision) until the switch planned for 28 December 2026 and Google Cloud in the EU through Vertex AI from the switch (Google's terms also allow other countries); processing under the Typelessity DPA.
 
 **TL;DR.** Typelessity is an AI conversational booking widget that replaces multi-step forms with a single chat. Users describe their booking in plain language; the widget extracts structured data, validates it, calls enrichment APIs (e.g. fetch available mechanics after a service is chosen), and submits the booking request by email or REST POST. The chat window comes in 25 languages; it supports voice input and adapts to any business that takes bookings.
 
 **Stats.** Chat-window languages 25. Free pilot €0, up to 50 submissions a month. Four phases (Chat → Select → Review → Confirm). Integration: site config in the Webappski portal first, then the embed code.
 
 **Four phases.**
-1. Chat — User describes booking in plain language; The AI model — OpenAI (currently gpt-6-luna) — reads the field config and extracts values directly. Code then checks the values: the shape of an email, phone number, date or time, and the limits and patterns set in the config.
+1. Chat — User describes booking in plain language; The AI model — OpenAI (currently gpt-6-luna) until the switch planned for 28 December 2026, Google gemini-3.5-flash-lite on Vertex AI from the switch — reads the field config and extracts values directly. Code then checks the values: the shape of an email, phone number, date or time, and the limits and patterns set in the config.
 2. Select — When options must be exact (a specific mechanic, a specific time slot), the widget renders interactive cards. Triggered by enrichment APIs.
 3. Review — Full form review surface. The visitor verifies the fields, with inline editing. Cascade-aware — changing a field clears downstream-dependent fields with a warning.
 4. Confirm — Booking sent to your system: as JSON to your endpoint, shaped by the field mapping, or by email. The success screen shows a reference: the ID your system returned, or our own when it returned none. A 502, 503 or 504 from your endpoint is retried with exponential backoff.
 
 **Architecture pillars.**
 - One prompt, built from the configuration, so its size grows with the fields and options. One model call reads each message. An extra call can run when the visitor names a choice that has no exact match in a list fetched from your system, or when such a list comes back empty.
-- Config-driven: aiHint per field; GPT reads context, code checks the values.
+- Config-driven: aiHint per field; the model reads context, code checks the values.
 - Enrichment APIs: 10 s timeout each by default (configurable), non-fatal on failure.
 - Cascade-aware corrections: DFS dependency walk on field changes.
 - Guardrails in code: fields the configuration does not define are dropped; a reply claiming a finished booking before confirmation is discarded; a new value for a filled field is treated as a correction. The `_meta.mf` mentioned-fields list is logged for diagnostics, not enforced.
@@ -40,7 +40,7 @@ Made-up businesses, each with its own booking. For each one the page shows what 
 
 Four phases, one unified flow. Chat → Select → Review → Confirm. One model call reads each message, enrichment APIs, cascade-aware corrections, code-side checks of the values the model returns.
 
-The widget is a Lit web component. The API is a Node service. The AI provider is OpenAI, called through Typelessity's own account; there is no custom provider option. Field schemas are JSON. Per-tenant config selects field types, options, enrichments, branding.
+The widget is a Lit web component. The API is a Node service. The AI provider is chosen by Webappski and called through Typelessity's own account: OpenAI until the switch planned for 28 December 2026, Google Cloud (Vertex AI) from the switch; there is no custom provider option. Field schemas are JSON. Per-tenant config selects field types, options, enrichments, branding.
 
 Embed (after the site’s config is published in the Webappski portal): a `<script type="module">` tag loading https://typelessity-widget.vercel.app/widget.js and a `<typelessity-widget api-url="https://typelessity.vercel.app">` element; the widget finds the config by the address of the site, and with no published config for that address the API answers 404. The embed code comes from your setup in the Webappski portal, which shows the exact code to paste into your page. Your site must use HTTPS.
 
@@ -87,12 +87,12 @@ The Session and Booking shapes are published, not versioned yet. A dedicated `/a
 **Feature list (machine-readable).**
 - languages_supported: 25 (chat window; the assistant replies in the language set for the business)
 - businesses_supported: any business that takes bookings (set up per business in config)
-- extraction_model: OpenAI (currently gpt-6-luna)
-- voice_input: OpenAI gpt-4o-mini-transcribe
+- extraction_model: OpenAI (currently gpt-6-luna) until the switch planned for 28 December 2026; Google gemini-3.5-flash-lite on Vertex AI from the switch
+- voice_input: OpenAI gpt-4o-mini-transcribe until the switch planned for 28 December 2026; Google gemini-3.5-transcribe on Vertex AI from the switch
 - enrichment_timeout_ms: 10000 by default, configurable per enrichment; option lists a field loads itself (dynamicOptions): 10000, fixed
 - hosting_region: EU (Vercel fra1, Frankfurt)
 - database_region: EU (Supabase eu-west-1, Ireland)
-- ai_processing_region: US (OpenAI, under OpenAI's data processing addendum: SCCs or an EU adequacy decision)
+- ai_processing_region: US (OpenAI, under OpenAI's data processing addendum: SCCs or an EU adequacy decision) until the switch planned for 28 December 2026; EU (Google Cloud, Vertex AI; Google's terms also allow other countries) from the switch
 - deployment: hosted only, no on-premise build
 - training_use: none
 
@@ -104,10 +104,10 @@ Questions about the /agent endpoint: info@webappski.com.
 
 Selection (full FAQ on /faq):
 
-- **What is Typelessity?** AI conversational booking widget replacing multi-step booking forms with a single natural-language chat. Chat window in 25 languages, voice via OpenAI gpt-4o-mini-transcribe, enrichment APIs.
+- **What is Typelessity?** AI conversational booking widget replacing multi-step booking forms with a single natural-language chat. Chat window in 25 languages, voice via OpenAI gpt-4o-mini-transcribe until the switch planned for 28 December 2026 and Google gemini-3.5-transcribe on Vertex AI from the switch, enrichment APIs.
 - **How is it different from other booking tools?** Typelessity replaces the booking form with a conversation, then submits to your existing backend or sends the request by email; it is not a booking platform. The per-vendor comparison is kept in one overview article with the date each page was read: [AI booking widgets to embed, 2026: one is ours](https://typelessity.com/blog/best-ai-booking-widgets-2026).
-- **Who is the controller under GDPR?** You are the controller and Typelessity is your processor under a DPA. On our side: consent is asked from every visitor before the chat starts. Service in the EU (Vercel, Frankfurt), database in the EU (Supabase, Ireland); OpenAI processes data in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision); Resend under the EU–US Data Privacy Framework and the 2021 SCCs. Abandoned conversations deleted within 48 hours; booked ones kept until the business has them erased (written instruction to info@webappski.com). OpenAI keeps conversation text up to 30 days for abuse checks. No model training.
-- **Voice input?** Yes — OpenAI gpt-4o-mini-transcribe.
+- **Who is the controller under GDPR?** You are the controller and Typelessity is your processor under a DPA. On our side: consent is asked from every visitor before the chat starts. Service in the EU (Vercel, Frankfurt), database in the EU (Supabase, Ireland); Resend under the EU–US Data Privacy Framework and the 2021 SCCs; OpenAI processes the conversation in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision) until the switch planned for 28 December 2026, and Google Cloud processes it in the EU through Vertex AI from the switch (Google's terms also allow other countries). Abandoned conversations deleted within 48 hours; booked ones kept until the business has them erased (written instruction to info@webappski.com). OpenAI keeps conversation text up to 30 days for abuse checks; Google may keep what it receives up to 24 hours in its cache, and a flagged request up to 90 days. No model training.
+- **Voice input?** Yes — OpenAI gpt-4o-mini-transcribe until the switch planned for 28 December 2026, Google gemini-3.5-transcribe on Vertex AI from the switch.
 - **Per-turn latency?** Not measured on the current model, so not quoted. One model call reads each message; an extra call can run for a list of options from your system, which adds time.
 - **Self-host?** No. Hosted service only — there is no on-premise or self-hosted build.
 - **Replace my booking system?** No. Replaces the form, not the backend. Submits by email or REST POST.
@@ -124,7 +124,7 @@ Founder: Alex Isa. Engineer turned founder. Started the Typelessity engine in Ja
 
 **Built by Webappski.** Typelessity is a product of Webappski — a small product studio building the next layer of AI-native interfaces for service businesses. Sister product: TypelessForm — the same conversational-data-collection thesis applied to general-purpose forms (lead capture, support intake, onboarding). Typelessity is the booking-specific surface; TypelessForm is the generic one.
 
-Values: GPT decides, code orchestrates. Architecture is permanent, GTM is changeable. Numbers belong with sources. The widget is for humans and agents.
+Values: the model decides, code orchestrates. Architecture is permanent, GTM is changeable. Numbers belong with sources. The widget is for humans and agents.
 
 ---
 
@@ -153,14 +153,14 @@ Articles on booking by chat: how the engine works, how the pilot is priced, how 
 - 25 interface languages, one booking prompt — the chat window comes in 25 languages; one prompt template; per-language parts include translated strings and some word lists in the server code.
 - Replacing a booking form with one sentence — why reading the whole message in one model call beats one call per field.
 - Cascade corrections in conversational booking — how dependency-graph walks clear stale downstream data on field changes.
-- Whisper vs Web Speech API for booking voice — how Typelessity transcribes voice today (OpenAI gpt-4o-mini-transcribe).
+- Whisper vs Web Speech API for booking voice — how Typelessity transcribes voice (OpenAI gpt-4o-mini-transcribe until the switch planned for 28 December 2026, then Google gemini-3.5-transcribe on Vertex AI).
 - What typelessity.com publishes for AI agents — JSON-LD, llms.txt and the /for-ai-agents page, and what no AI engine has promised us.
 
 ---
 
 ## GDPR — https://typelessity.com/gdpr
 
-Consent before the chat starts; service and database in the EU; OpenAI and Resend in the US with safeguards. Five checks for any AI booking widget.
+Consent before the chat. Service and database in the EU, Resend in the US; OpenAI (US) until the switch planned for 28 December 2026, then Google Cloud (EU).
 
 ---
 
@@ -174,7 +174,7 @@ The privacy notice for a visitor and Security are served from this domain. The c
 - Typelessity DPA, including the sub-processor list (Appendix B) — https://webappski.com/en/legal/dpa-typelessity
 - Privacy notice for the question form on the pricing page — printed under the form at https://typelessity.com/pricing#start-pilot
 
-Service in the EU (Vercel, Frankfurt) and database in the EU (Supabase, Ireland) for every customer; OpenAI processes data in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision); Resend under the EU–US Data Privacy Framework and the 2021 SCCs. Consent is asked from every visitor before the chat starts. OpenAI keeps conversation text for up to 30 days to check for abuse, longer only where the law requires it or to protect its service or others from harm. No data is used for model training. Abandoned conversations are deleted within 48 hours of the last message; conversations that produced a delivery record (a booking request, an emailed request, or a failed or cancelled attempt) are kept until the business has them erased by written instruction to info@webappski.com. Security reports: info@webappski.com.
+Service in the EU (Vercel, Frankfurt) and database in the EU (Supabase, Ireland) for every customer; Resend under the EU–US Data Privacy Framework and the 2021 SCCs; OpenAI processes the conversation in the US under OpenAI's data processing addendum (SCCs or an EU adequacy decision) until the switch planned for 28 December 2026, and Google Cloud processes it in the EU through Vertex AI from the switch (Google's terms also allow other countries). Consent is asked from every visitor before the chat starts. OpenAI keeps conversation text for up to 30 days to check for abuse, longer only where the law requires it or to protect its service or others from harm. Google may keep what it receives, the voice audio included, in its cache for up to 24 hours, and may keep a request its automated safety checks flag, the audio included, for up to 90 days to check for abuse. No data is used for model training. Abandoned conversations are deleted within 48 hours of the last message; conversations that produced a delivery record (a booking request, an emailed request, or a failed or cancelled attempt) are kept until the business has them erased by written instruction to info@webappski.com. Security reports: info@webappski.com.
 
 ---
 

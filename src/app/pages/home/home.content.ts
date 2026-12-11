@@ -133,7 +133,7 @@ export const HOME = {
       ['Replaces', 'Multi-step booking forms and dropdowns'],
       ['Works with', 'Your booking system through its API (REST), set up by your web developer. No API: you get the request by email. Nothing to migrate.'],
       ['On phones', 'The chat adapts to small screens, and voice recording has its own settings for iPhone and Safari. Customers can type or speak.'],
-      ['Consent', 'Asked before the chat starts. Service and database in the EU; OpenAI processes data in the US under OpenAI’s data processing addendum (SCCs or an EU adequacy decision); Resend under the EU–US Data Privacy Framework and the 2021 SCCs; DPA included.'],
+      ['Consent', 'Asked before the chat starts. Service and database in the EU; Resend under the EU–US Data Privacy Framework and the 2021 SCCs; until the switch planned for 28 December 2026, OpenAI processes the conversation in the US under OpenAI’s data processing addendum (SCCs or an EU adequacy decision), and from the switch Google Cloud processes it in the EU through Vertex AI (Google’s terms also allow other countries); DPA included.'],
     ] as const,
   },
 
@@ -193,8 +193,8 @@ export const HOME = {
     // Every sentence below is a sentence of /gdpr (gdpr.content.ts): home-page.spec holds that each is there.
     cards: [
       { h: 'Consent before the chat starts', p: 'The assistant needs consent to work at all, typing and speaking alike. The visitor can withdraw consent at any time from the privacy panel inside the widget.' },
-      { h: 'Service and database in the EU', p: 'The service’s functions run in the EU (Vercel, Frankfurt) and the database is in the EU (Supabase, Ireland); Vercel’s network receives each request at the point nearest the visitor. OpenAI processes data in the United States under OpenAI’s data processing addendum (Standard Contractual Clauses or an EU adequacy decision), and Resend under the EU–US Data Privacy Framework and the 2021 SCCs.' },
-      { h: 'No training on your conversations', p: 'Under the DPA, Typelessity does not train models on conversation content. OpenAI keeps conversation text for up to 30 days to check for abuse, longer only where the law requires it or to protect its service or others from harm.' },
+      { h: 'Service and database in the EU', p: 'The service’s functions run in the EU (Vercel, Frankfurt) and the database is in the EU (Supabase, Ireland); Vercel’s network receives each request at the point nearest the visitor. Resend (delivery of request emails) processes in the United States under the EU–US Data Privacy Framework and the 2021 SCCs. Until the switch planned for 28 December 2026, OpenAI processes the conversation in the United States under OpenAI’s data processing addendum (Standard Contractual Clauses or an EU adequacy decision); from the switch, Google Cloud processes it in the European Union through Vertex AI, and Google’s terms also allow processing in other countries.' },
+      { h: 'No training on your conversations', p: 'Under the DPA, Typelessity does not train models on conversation content. OpenAI keeps conversation text for up to 30 days to check for abuse, longer only where the law requires it or to protect its service or others from harm. Google may keep what it receives, the voice audio included, in its cache for up to 24 hours, and may keep a request its automated safety checks flag, the audio included, for up to 90 days to check for abuse.' },
     ] as const,
   },
 

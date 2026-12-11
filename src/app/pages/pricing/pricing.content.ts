@@ -8,7 +8,7 @@
  * updated …», pricing-page.component.ts) and the `<lastmod>` of /pricing in tools/build-sitemap.ts. e2e/sitemap-contract.spec.ts holds that the
  * two are the same day in the built bytes, and that a page is not dated before its last edit; edit anything in this folder, move this date.
  */
-export const PRICING_LAST_UPDATED = '2026-12-05';
+export const PRICING_LAST_UPDATED = '2026-12-11';
 
 export const PRICING_PAGE = {
   kicker: 'Pricing',
@@ -33,6 +33,6 @@ export const PRICING_FAQ = [
   { q: 'Is the pilot really free?', a: 'Yes. The free pilot has no time limit: up to 50 booking requests a month. You pay only if you need more.' },
   { q: 'What does Enterprise add?', a: 'Up to 6,000 booking requests a month, unlimited sites, and a named contact and other contract terms agreed on request.' },
   { q: 'How do I move to a paid plan?', a: 'Start with the free pilot. When you want a paid plan, request it under Billing in the Webappski portal; it is invoiced.' },
-  { q: 'Can I run my own GPT key?', a: 'No. Typelessity runs every conversation through its own OpenAI account; using your own OpenAI key or another AI provider is not offered.' },
+  { q: 'Can I run my own GPT key?', a: 'No. Typelessity runs every conversation through its own account with the AI provider it uses; using your own key or choosing another AI provider is not offered.' },
   { q: 'Is there an uptime commitment or a self-hosted build?', a: 'No availability SLA in the standard terms yet; one becomes possible once the hosting plans support it. Typelessity is hosted by us; there is no on-premise or self-hosted build.' },
 ] as const satisfies readonly { q: string; a: string }[];

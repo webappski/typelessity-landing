@@ -2,15 +2,15 @@
 title: "25 interface languages, one booking prompt"
 description: "The chat window comes in 25 languages; the assistant replies in the language you set and reads what customers write."
 publishedAt: "2026-05-21"
-updatedAt: "2026-12-09"
+updatedAt: "2026-12-11"
 author: "Alex Isa"
 category: "Engineering"
 tags: ["i18n", "prompts", "architecture", "gpt-6-luna"]
 ---
 
-<strong>The Typelessity chat window comes in 25 languages with one English-language prompt template, one per-business config, and about 150 translated widget strings per locale. The server code adds some word lists in several languages and checks the shape of the values the model returns. The model — OpenAI, currently gpt-6-luna — handles normalization and extraction in one model call. The assistant replies in the language set for the business; the customer can write in another language, and we have not measured extraction quality per language. See <a href="/how-it-works">how it works</a> for the four phases.</strong>
+<strong>The Typelessity chat window comes in 25 languages with one English-language prompt template, one per-business config, and about 150 translated widget strings per locale. The server code adds some word lists in several languages and checks the shape of the values the model returns. The model — OpenAI, currently gpt-6-luna, until the switch planned for 28 December 2026, then Google gemini-3.5-flash-lite on Vertex AI — handles normalization and extraction in one model call. The assistant replies in the language set for the business; the customer can write in another language, and we have not measured extraction quality per language. See <a href="/how-it-works">how it works</a> for the four phases.</strong>
 
-When engineers hear that the Typelessity chat window comes in 25 languages, the next question is always the same: *"How big is your i18n team?"* Zero. There is no i18n team. There is one prompt template and per-business configs. Languages are an emergent property of the model (OpenAI, currently gpt-6-luna), not a feature built per market.
+When engineers hear that the Typelessity chat window comes in 25 languages, the next question is always the same: *"How big is your i18n team?"* Zero. There is no i18n team. There is one prompt template and per-business configs. Languages are an emergent property of the model (OpenAI, currently gpt-6-luna, until the switch planned for 28 December 2026; Google gemini-3.5-flash-lite from the switch), not a feature built per market.
 
 ## What is the trap of per-language code?
 
@@ -84,6 +84,8 @@ For the whole-message extraction architecture, see [Replacing a booking form wit
 — *Alex Isa, founder of Typelessity. Also founder of Webappski and TypelessForm.*
 
 ## What changed in this article
+
+> **Updated 2026-12-11 — what changed:** the sentences that name the model now say that Typelessity uses OpenAI until the switch planned for 28 December 2026 and Google gemini-3.5-flash-lite on Vertex AI from the switch. No other fact changed.
 
 > **Updated 2026-12-09 — what changed:** the article no longer says that the per-locale widget strings are the only language-specific part, or that no language needs code of its own: the server code also keeps some word lists in several languages (for example, the word "please" in all 25 languages, so that it is not saved as a name), and it checks the shape of the values the model returns. The summary at the top and the section on language detection no longer say that adding a language takes only translated widget strings, or that code holds only the labels, and the answer to "What is actually translated by hand?" names the word lists in the server code. The description of the post no longer lists the language-specific parts, and the line on the confirmation copy no longer calls it just labels. The closing line of the section on language-specific code is softened to "Most of the rest is the model", and the answer to "What still needs language-specific code in Typelessity?" now begins "Language-specific code includes", so neither reads as a complete list. One FAQ question is shorter. Nothing else changed.
 

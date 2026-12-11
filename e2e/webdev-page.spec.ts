@@ -8,6 +8,7 @@ import { GDPR, GDPR_DPA_URL } from '../src/app/pages/gdpr/gdpr.content';
 import { HOME, PILOT_REQUESTS } from '../src/app/pages/home/home.content';
 import { INSTALL } from '../src/app/pages/install/install.content';
 import { PRICING_FAQ } from '../src/app/pages/pricing/pricing.content';
+import { WEB_DEVELOPERS_PL } from '../src/app/pages/for-web-developers/for-web-developers.content.pl';
 import { plNotationIssues } from '../src/app/lib/pl-notation';
 import { countClaims } from './claims-dictionary';
 import { ZL_SUM, zlOf } from './zloty-guard';
@@ -252,13 +253,22 @@ test('Q1 (C2) the Polish page: its own head, the same facts as the English one, 
 
   const table = blocks(blocks(body, 'tbody')[0] ?? '', 'tr').map((row) => blocks(row, 'td').map(plain));
   assert.deepEqual(table.map((row) => row[1]), GDPR.where.rows.map((row) => row[1]));
-  assert.deepEqual(words.match(/Anthropic|Google|Azure|Twilio|SendGrid|Mailgun|Cloudflare|Firebase/g) ?? [], []);
 
   const lists = [...body.matchAll(/<ul\b[^>]*class="gdpr-list"[^>]*>([\s\S]*?)<\/ul>/g)];
   assert.equal(lists.length, 1, 'one list of limits');
   const limits = blocks(lists[0]![1]!, 'li').map(plain);
   assert.equal(limits.length, 7, `seven limits, the January sentence is not on the Polish page: ${limits}`);
   for (const digits of GDPR.limits.items[1].match(/\d+/g) ?? []) assert.ok(limits[5]!.includes(digits), `limit ${digits}: ${limits[5]}`);
+  // TYL-GOOGLE-TEXTS (10.12.2026): Google is the provider planned from 28.12.2026. The Polish page names it in three places only: the AI row of the table, limits[5] and the clause
+  // of the note under the table about the AI Provider Addendum (the twin of the English sentence held by gdpr-facts).
+  const aiRow = table[2]!;
+  assert.match(aiRow.join(' '), /Google/, `the AI row of the table does not name Google: ${aiRow}`);
+  assert.match(limits[5]!, /Google/, `limits[5] does not name Google: ${limits[5]}`);
+  const addendum = plain(WEB_DEVELOPERS_PL.where.note).match(/aneks o[^.;]*Google Cloud Poland/)?.[0] ?? '';
+  assert.ok(addendum && words.includes(addendum), `the page lacks the clause of the note about the addendum: «${addendum}»`);
+  let elsewhere = words;
+  for (const dictated of [...aiRow, limits[5]!, addendum]) elsewhere = elsewhere.split(dictated).join(' ');
+  assert.deepEqual(elsewhere.match(/Anthropic|Google|Azure|Twilio|SendGrid|Mailgun|Cloudflare|Firebase/g) ?? [], []);
   for (const digits of GDPR.retention.items[1].match(/\d+/g) ?? []) assert.ok(words.includes(digits), `retention ${digits}`);
 
   assert.deepEqual(doc.match(/commission|affiliate|white.?label|reseller|referral|partner programme|agenc|same working day|prowizj|partnersk|agencj|wordpress/gi) ?? [], []);

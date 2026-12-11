@@ -84,8 +84,8 @@ import { aboutPageLd } from '../../core/seo/schemas';
       </header>
       <ul class="values">
         <li>
-          <strong>GPT decides. Code orchestrates.</strong>
-          <p>The model fills in the fields from what the visitor writes; code checks the values: the shape of an email, phone number, date or time, and the limits and patterns you set. The semantic decision layer is GPT, the deterministic layer is code. Every config has the same engine behind it.</p>
+          <strong>The model decides. Code orchestrates.</strong>
+          <p>The model fills in the fields from what the visitor writes; code checks the values: the shape of an email, phone number, date or time, and the limits and patterns you set. The semantic decision layer is the language model, the deterministic layer is code. Every config has the same engine behind it.</p>
         </li>
         <li>
           <strong>Architecture is permanent. GTM is changeable.</strong>
