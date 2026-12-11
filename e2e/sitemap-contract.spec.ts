@@ -191,6 +191,29 @@ function schemaNamesOf(dir: string): string[] {
 /** Last commit date of one function of schemas.ts. The regex is BRE, has no quotes inside (execFileSync has no shell: a quote becomes part of it) and `[a-z]*` instead of an alternation. */
 const schemaNameDate = (name: string): string => git('log', '-1', '--format=%cs', '--no-patch', '-L', `:^export [a-z]* ${name}\\b:${SCHEMAS}`);
 
+/**
+ * Commits that edited the files of pages and changed only the markup, no visible text: D7 reads the last edit of a page past them (Google, «Build and submit a sitemap»:
+ * lastmod is the date of the last significant update, «consistently and verifiably accurate»; a change of markup alone is not one). The list holds for every page.
+ * A new entry only with the proof «visible text: 0 differences» (the text of every page before and after, compared), and its path. The full SHA, the reason, the proof.
+ */
+const MARKUP_ONLY: ReadonlyArray<{ sha: string; reason: string; proof: string }> = [
+  {
+    sha: 'cd16cb6bcff1b707e29328de3b278c313cf0c66b',
+    reason: 'TYL-NAME-NOTRANSLATE: the name «Typelessity» is wrapped in <span translate="no"> on the pages (the h1 of /privacy passes through the mark); no visible text moved',
+    proof: 'pending-review/2026-12-10/TYL-NAME-NOTRANSLATE/g9.log: pages before 43 / after 43 · differences 0',
+  },
+];
+
+test('sitemap: the list of markup-only commits is well formed: a full SHA of a commit of this history, a reason, a proof, no repeats', () => {
+  const shas = MARKUP_ONLY.map((m) => m.sha);
+  assert.equal(new Set(shas).size, shas.length, 'a SHA is listed twice');
+  for (const m of MARKUP_ONLY) {
+    assert.match(m.sha, /^[0-9a-f]{40}$/, `${m.sha}: not a full SHA`);
+    assert.ok(m.reason.trim().length > 20 && m.proof.trim().length > 20, `${m.sha}: the reason and the proof are written out`);
+    assert.equal(git('cat-file', '-t', m.sha), 'commit', `${m.sha} is not a commit of this repository`);
+  }
+});
+
 test('sitemap: a page is not dated before its last edit (the formula of D7: page folder, its seo.* keys and, by name, the schemas.ts functions it calls)', () => {
   // L14: no skip. A shallow clone or a tree without git has no history, and a green run on such a tree would say nothing about the dates (tests are not skipped).
   const shallow = git('rev-parse', '--is-shallow-repository') !== 'false';
@@ -221,14 +244,17 @@ test('sitemap: a page is not dated before its last edit (the formula of D7: page
     for (const [n, d] of dated) if (!d && new RegExp(`^export [a-z]+ ${n}\\b`, 'm').test(committed)) bad.push(`${where}: schemas.ts function ${n} gave no commit date`);
     return dated.map(([, d]) => d);
   };
+  // the date of the last commit that touched the paths, past the commits of MARKUP_ONLY
+  const markupOnly = new Set(MARKUP_ONLY.map((m) => m.sha));
+  const lastEdit = (...args: string[]): string => git('log', '--format=%H %cs', ...args).split('\n').map((l) => l.trim().split(' ')).find(([sha]) => sha && !markupOnly.has(sha))?.[1] ?? '';
   for (const [path, dir, key, extra] of pages) {
     // a unit spec that stands in the page's folder (home.content.spec.ts) is not the page: an edit of the spec alone does not move the date of the page (dbfc219 edited one on 2026-11-26 and the home page, unchanged, was «dated before its last edit»)
-    const dates = [git('log', '-1', '--format=%cs', '--', `src/app/pages/${dir}/`, ':(exclude,glob)**/*.spec.ts'), ...(extra ?? []).map((f) => git('log', '-1', '--format=%cs', '--', f))];
+    const dates = [lastEdit('--', `src/app/pages/${dir}/`, ':(exclude,glob)**/*.spec.ts'), ...(extra ?? []).map((f) => lastEdit('--', f))];
     if (SCHEMA_PAGES.has(path)) {
       if (['/', '/pricing', '/for-ai-agents', '/about'].includes(path)) assert.ok(schemaNamesOf(dir).length > 0, `${path}: no schemas.ts function derived from src/app/pages/${dir}/`);
       dates.push(...nameDates(dir, path));
     }
-    if (key) dates.push(git('log', '-1', '--format=%cs', `-G'seo\\.${key}\\.`, '--', 'src/app/i18n/translations.en.ts'));
+    if (key) dates.push(lastEdit(`-G'seo\\.${key}\\.`, '--', 'src/app/i18n/translations.en.ts'));
     const need = dates.filter(Boolean).sort().at(-1) ?? '';
     const got = entries.find((e) => pathOf(e.loc) === path)?.lastmods[0] ?? '';
     if (got < need) bad.push(`${path}: lastmod ${got || '(none)'} < last edit ${need}`);
