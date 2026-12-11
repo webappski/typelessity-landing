@@ -26,6 +26,15 @@ function source(root: string, rel: string, what: string): string {
 }
 const product = (rel: string) => source(PRODUCT_ROOT, rel, 'продукта');
 const addendum = () => source(PORTAL_ROOT, 'public/assets/legal/typelessity-ai-provider.md', 'дописи о провайдере ИИ');
+/** What the landing repeats from the addendum (R67 п.3), read once for С3 and С4: the Google entity, the hours of the cache, the days of a flagged request. */
+function addendumFacts(): { doc: string; entity: string; hours: string; days: string } {
+  const doc = addendum();
+  const entity = doc.match(/\*\*(Google Cloud Poland Sp\. z o\.o\.)\*\*/)?.[1];
+  const hours = doc.match(/deleted "no later than (\d+) hours after it's written"/)?.[1];
+  const days = doc.match(/stored securely for up to (\d+) days/)?.[1];
+  assert.ok(entity && hours && days, `the addendum no longer states the entity, the cache or the 90 days (${entity}, ${hours}, ${days}): re-derive the wording of the landing`);
+  return { doc, entity: entity!, hours: hours!, days: days! };
+}
 
 /** every finding on its own line: node:test cuts a long diff */
 const none = (found: string[], what: string) => assert.ok(found.length === 0, `${what} (${found.length}):\n${found.join('\n')}`);
@@ -149,15 +158,45 @@ test('С2: a surface that names OpenAI in the United States names Google Cloud i
   none(failures, 'OpenAI is named in the US and Google Cloud in the EU is not');
 });
 
-test('С3: where OpenAI’s 30 days stand, Google’s 24 hours and 90 days stand on the same surface', () => {
+// С6 (F-4 / L-1 of the round of 11.12): on the Polish pages, «Google Cloud w UE» is the sentence that makes the claim stricter than Google's terms are; the long form (PF1) says
+// «a warunki Google dopuszczają także inne kraje», and the short form (PF3) must say it too, as the English one does («Google’s terms also allow other countries»).
+const GOOGLE_CLOUD_IN_UE = /Google Cloud(?:\s*\(Vertex AI\))?\s+w\s+UE/;
+const OTHER_COUNTRIES = /dopuszczaj\p{L}*\s+(?:także|również)\s+inne\s+kraje/u;
+// the Polish surfaces that say «Google Cloud w UE» once the card is applied: each must still do it, or this guard has gone blind
+const NAME_GOOGLE_IN_UE_PL: string[] = [
+  'dist/pl/index.html', 'dist/pl/blog/typelessity-vs-anny/index.html', 'dist/pl/blog/typelessity-vs-sitespeakai/index.html', 'dist/pl/blog/typelessity-vs-famulor/index.html',
+];
+
+test('С6: a Polish clause that says «Google Cloud w UE» says in the same clause that Google’s terms also allow other countries', () => {
+  const failures: string[] = [];
+  const named = new Set<string>();
+  for (const s of surfaces().filter((x) => x.name.startsWith('dist/pl/'))) {
+    for (const c of s.blocks.flatMap(clausesOf)) {
+      if (!GOOGLE_CLOUD_IN_UE.test(c)) continue;
+      named.add(s.name);
+      if (!OTHER_COUNTRIES.test(c)) failures.push(`${s.name}: «${c.slice(0, 200)}»`);
+    }
+  }
+  for (const must of NAME_GOOGLE_IN_UE_PL) if (!named.has(must)) failures.push(`${must} no longer says «Google Cloud w UE»: re-derive this guard`);
+  none(failures, 'a Polish clause says Google Cloud in the EU and not that the terms allow other countries');
+  // the rule itself, on samples: the short form without the caveat is caught, with it (in the parenthesis of PF3 and in the long form) it is not
+  assert.ok(GOOGLE_CLOUD_IN_UE.test('a od przełączenia Google Cloud w UE.') && !OTHER_COUNTRIES.test('a od przełączenia Google Cloud w UE.'));
+  assert.ok(OTHER_COUNTRIES.test('a od przełączenia Google Cloud w UE (warunki Google dopuszczają także inne kraje).'));
+  assert.ok(OTHER_COUNTRIES.test('Google Cloud (Vertex AI) w UE, którego warunki dopuszczają także inne kraje'));
+});
+
+test('С3: where OpenAI’s 30 days stand, Google’s hours of the cache and days of a flagged request (the numbers of the addendum) stand on the same surface', () => {
+  const { hours, days } = addendumFacts();
+  const HOURS = new RegExp(`\\b${hours} (?:hours|godzin)\\b`);
+  const DAYS = new RegExp(`\\b${days} (?:days|dni)\\b`);
   const failures: string[] = [];
   let seen = 0;
   for (const s of surfaces()) {
     const clauses = s.blocks.flatMap(clausesOf);
     if (!s.blocks.filter(living).flatMap(clausesOf).some((c) => /OpenAI/.test(c) && /\b30 (?:days|dni)\b/.test(c))) continue;
     seen += 1;
-    if (!clauses.some((c) => /Google/.test(c) && /\b24 (?:hours|godzin)\b/.test(c))) failures.push(`${s.name} states OpenAI’s 30 days and not Google’s 24 hours`);
-    if (!clauses.some((c) => /Google/.test(c) && /\b90 (?:days|dni)\b/.test(c))) failures.push(`${s.name} states OpenAI’s 30 days and not Google’s 90 days`);
+    if (!clauses.some((c) => /Google/.test(c) && HOURS.test(c))) failures.push(`${s.name} states OpenAI’s 30 days and not Google’s ${hours} hours`);
+    if (!clauses.some((c) => /Google/.test(c) && DAYS.test(c))) failures.push(`${s.name} states OpenAI’s 30 days and not Google’s ${days} days`);
   }
   assert.ok(seen >= 7, `only ${seen} surfaces state OpenAI’s 30 days: re-derive this guard`);
   none(failures, 'a surface gives the retention of one provider and not of the other');
@@ -182,17 +221,21 @@ function models() {
 }
 
 test('С4: the Google entity, the 24 hours, the 90 days are the ones of the addendum; the models are the ones of the product', () => {
-  const doc = addendum();
-  const entity = doc.match(/\*\*(Google Cloud Poland Sp\. z o\.o\.)\*\*/)?.[1];
-  const hours = doc.match(/deleted "no later than (\d+) hours after it's written"/)?.[1];
-  const days = doc.match(/stored securely for up to (\d+) days/)?.[1];
-  assert.ok(entity && hours && days, `the addendum no longer states the entity, the cache or the 90 days (${entity}, ${hours}, ${days}): re-derive the wording of the landing`);
+  const { doc, entity, hours, days } = addendumFacts();
   assert.match(doc, /`eu` multi-region endpoint/, 'the addendum no longer names the eu multi-region endpoint: the landing says the EU');
+  // the grounds (Sections 7.1 and 7.2 of the DPA as the addendum reads them, its Section 6): no third-country transfer between the Processor and Google Cloud Poland; Google's own transfers rest on the Data Privacy Framework and the 2021 clauses
+  assert.match(doc, /there is no third-country transfer between them/, 'the addendum no longer says there is no transfer between the Processor and Google Cloud Poland: re-derive the table of /gdpr');
+  assert.match(doc, /EU–US Data Privacy Framework for the United States, and the 2021 Standard Contractual Clauses/, 'the addendum no longer gives the grounds of Google’s own transfers: re-derive the table of /gdpr');
   const all = new Map(surfaces().map((s) => [s.name, s.blocks.join('\n').replace(/ /g, ' ')]));
   const gdpr = all.get('dist/gdpr/index.html')!;
   assert.ok(gdpr.includes(entity!), `/gdpr does not name ${entity}`);
   assert.ok(gdpr.includes(`up to ${hours} hours`), `/gdpr does not say «up to ${hours} hours»`);
   assert.ok(gdpr.includes(`up to ${days} days`), `/gdpr does not say «up to ${days} days»`);
+  assert.ok(gdpr.includes('no transfer between Webappski and Google Cloud Poland'), '/gdpr does not say that there is no transfer between Webappski and Google Cloud Poland (the addendum does)');
+  assert.ok(gdpr.includes('EU–US Data Privacy Framework for the United States and the 2021 Standard Contractual Clauses for other countries'), '/gdpr does not give the grounds of Google’s own transfers as the addendum does');
+  // the Polish surface that names the entity names it as the addendum does
+  const pl = all.get('dist/pl/dla-tworcow-stron/index.html')!;
+  assert.ok(pl.includes(entity), `/pl/dla-tworcow-stron does not name ${entity}`);
   const m = models();
   const failures: string[] = [];
   let named = 0;

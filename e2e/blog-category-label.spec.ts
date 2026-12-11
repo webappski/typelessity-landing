@@ -78,7 +78,7 @@ test('the order of the sections on /blog and the Polish map name every category 
   assert.deepEqual(ordered.filter((c) => OLD_WORD.test(c)), [], 'the order still names the jargon section');
   assert.deepEqual([...plKeys].filter((c) => OLD_WORD.test(c)), [], 'the Polish map still names the jargon section');
   // the Polish name of the section, and no Polish jargon in any name of the map (the Polish word for «visibility in AI» is as opaque as the English one)
-  assert.equal(new RegExp(`"cat\\.${LABEL}"\\s*:\\s*"([^"]*)"`).exec(pl)?.[1], 'ChatGPT, Claude i Gemini', 'the Polish name of the section');
+  assert.equal(new RegExp(`"cat\\.${LABEL}"\\s*:\\s*"([^"]*)"`).exec(pl)?.[1], 'ChatGPT, Claude i\u00a0Gemini', 'the Polish name of the section: the one-letter word «i» keeps «Gemini» with it (U+00A0, as «i\u00a0ochrona» in the map)');
   const plNames = [...pl.matchAll(/"cat\.[^"]+"\s*:\s*"([^"]*)"/g)].map((m) => m[1]!);
   assert.deepEqual(plNames.filter((n) => OLD_WORD.test(n) || /widoczno[śs][ćc] w AI/i.test(n)), [], 'a Polish section name that is the jargon');
 });

@@ -537,3 +537,17 @@ test('P10 the slim indexes and the slug lists are the manifests without bodies, 
   assert.deepEqual([...slugs.EN_SLUGS], en.BLOG_SLUGS, 'EN_SLUGS = the English manifest');
   assert.deepEqual([...slugs.PL_SLUGS], man.BLOG_SLUGS_PL, 'PL_SLUGS = the Polish manifest');
 });
+
+test('P11 a Polish article keeps «art.» and its number together: after «art.» and before a digit stands U+00A0 (F-1 of the round of 11.12: «art. 28 RODO» had lost it)', () => {
+  const found: string[] = [];
+  let seen = 0;
+  for (const slug of slugsOf(PL_DIR)) {
+    const text = readFileSync(join(PL_DIR, `${slug}.mdx`), 'utf8');
+    for (const m of text.matchAll(/\bart\.(\s?)(?=\d)/g)) {
+      seen += 1;
+      if (m[1] !== '\u00a0') found.push(`${slug}.mdx:${text.slice(0, m.index).split('\n').length}: «art.» before a number has ${m[1] === '' ? 'no space' : 'an ordinary space'}`);
+    }
+  }
+  assert.ok(seen >= 10, `only ${seen} places of «art. <number>» in the Polish articles: this guard no longer reads them`);
+  assert.deepEqual(found, []);
+});
