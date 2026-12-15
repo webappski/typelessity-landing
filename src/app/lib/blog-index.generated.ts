@@ -66,7 +66,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "meetergo Mira or Typelessity: which website chat fits?",
     "description": "Typelessity and meetergo Mira's website chat compared: where a booking ends, plans versus requests, language and data, from vendor pages read 2026-12-05.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-11",
+    "updatedAt": "2026-12-15",
     "category": "Comparison"
   },
   {
@@ -106,7 +106,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "AI booking widgets to embed, 2026: one is ours",
     "description": "Nine AI booking tools, seven compared from their own public pages: which can sit on your site, take text and voice and send the request to your own system.",
     "publishedAt": "2026-05-21",
-    "updatedAt": "2026-12-11",
+    "updatedAt": "2026-12-15",
     "category": "Comparison"
   },
   {

@@ -10,7 +10,7 @@ export const BLOG_INDEX_PL: BlogIndexEntry[] = [
     "title": "Widżet rezerwacji z AI na stronę: 9 narzędzi",
     "description": "Dziewięć czatów AI do rezerwacji na liście, siedem porównanych według stron producentów z 05.12.2026: który oddaje zgłoszenie do Twojego systemu?",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-09",
+    "updatedAt": "2026-12-15",
     "category": "Comparison"
   },
   {
@@ -50,7 +50,7 @@ export const BLOG_INDEX_PL: BlogIndexEntry[] = [
     "title": "meetergo Mira czy Typelessity: który czat na stronę?",
     "description": "Typelessity i meetergo Mira: gdzie działa asystent, polski w czacie i telefonie, dane i podwykonawcy (RODO), ceny w euro. Strony z 05.12.2026.",
     "publishedAt": "2026-11-27",
-    "updatedAt": "2026-12-09",
+    "updatedAt": "2026-12-15",
     "category": "Comparison"
   },
   {

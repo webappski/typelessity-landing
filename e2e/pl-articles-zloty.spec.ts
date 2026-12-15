@@ -11,7 +11,7 @@ import { HOME } from '../src/app/pages/home/home.content';
 // no rate, no date, no «ok.», no word about the invoice). The Polish articles print OUR three paid prices in euro («149 € netto»); a Pole is invoiced in złoty, so the sum in złoty stands right after each of them, in the same
 // cell or sentence: «149 € netto (671 zł netto)». The class this file holds, on the SOURCES of the articles (`src/assets/content/blog/pl/*.mdx`, as written: no-break spaces are NOT folded, so a plain space before «zł» is red):
 //   P1 after each price of ours in euro stands exactly « netto (<sum> netto)», where <sum> is what the code of the site prints for that tier (`zloty()` of src/app/lib/zloty.ts, from `HOME.pricing.tiers`): not a literal here;
-//   P2 no sum in złoty stands anywhere else: not after a vendor's price («149 USD» of Housecall Pro, «49,50 €» of meetergo), not inside a vendor's quote, not alone; and no «zł» that is not such a sum («4,50 zł»);
+//   P2 no sum in złoty stands anywhere else: not after a vendor's price («149 USD» of Housecall Pro, «49,90 €» of meetergo's Premium Solo; the price of its ended Black Friday offer is held out of the articles by e2e/meetergo-offer-over.spec.ts), not inside a vendor's quote, not alone; and no «zł» that is not such a sum («4,50 zł»);
 //   P3 inside the brackets of a sum nothing but the sum: no rate, no date, no «ok.», no word about the invoice (zlotySaysTooMuch of e2e/zloty-guard.ts, the rule of the hub; read on the brackets, not on the line:
 //      the lines that carry our prices carry «stan na 05.12.2026» of the euro prices too, and that date stays);
 //   P4 the English articles carry no «zł» at all.
