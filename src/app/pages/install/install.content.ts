@@ -52,6 +52,34 @@ export const INSTALL = {
     },
   ] as readonly { h: string; b: string; link?: string }[],
 
+  // TYL-INSTALL-EMBED-SECTION (Q1215-5, 2026-12-15): how to add booking to a site, in the word a site owner searches («embed»). The labels in quotation marks are the words of the Webappski portal:
+  // e2e/install-embed-section.spec.ts reads them from the portal itself; where the button stands and what a visitor sees before the config is published are read from the product.
+  // «two lines» only beside «config» (K1 of e2e/install-config-first.spec.ts); no host and no figure here (the code block below holds the host).
+  embed: {
+    h2: 'How do I embed booking on my website?',
+    lead: 'Set up your site’s config in the Webappski portal and publish it; once your config is published, paste two lines of code into your site.',
+    // the three <code> are in the template (the pipe of the name works on plain words, not on tags); the parts around them are the words
+    parts: {
+      intro: 'The code has two parts.',
+      script: 'script type="module"',
+      afterScript: 'loads the widget, and',
+      element: 'typelessity-widget',
+      afterElement: 'puts it on the page with one attribute,',
+      attribute: 'api-url',
+      outro: ', which is already filled in: there is nothing to edit. The code itself is in the block below.',
+    },
+    list: [
+      'Press “Publish” in the portal. After it, the portal shows “Your embed code”.',
+      'Pick “I’ll paste it” if you will add the code yourself, or “Someone else will” if another person does: the portal then gives you a message to copy and pass on.',
+      'Put the code in once, where the site is the same on every page; the footer is the usual place.',
+      'Open any page of your site once, then press “Check installation” in the portal.',
+    ],
+    button:
+      'The button of the widget stands in the bottom-right corner of the browser window, on every page that carries the code; where you paste the code does not move it. If the code is on your site before your config is published, a visitor sees a window that says the form is temporarily unavailable, with a Retry button.',
+    article: { href: '/blog/how-to-take-appointment-bookings-with-ai', label: 'Every screen of the portal, one by one' },
+    demo: { href: '/demo', label: 'See the assistant at work in the demo' },
+  },
+
   code: {
     h2: 'The code',
     note: 'Example. The Install step in your portal shows this code for your site. It works on your site only after your site’s config is published there: the widget finds the config by your site’s address.',

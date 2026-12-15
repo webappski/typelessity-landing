@@ -59,6 +59,18 @@ import { NameMarkPipe } from '../../shared/name-mark.pipe';
       </ol>
     </section>
 
+    <section id="embed" class="vc-wrap install-block">
+      <h2>{{ c.embed.h2 }}</h2>
+      <p class="install-p">{{ c.embed.lead }}</p>
+      <p class="install-p">{{ c.embed.parts.intro }} <code>{{ c.embed.parts.script }}</code> {{ c.embed.parts.afterScript }} <code>{{ c.embed.parts.element }}</code> {{ c.embed.parts.afterElement }} <code>{{ c.embed.parts.attribute }}</code>{{ c.embed.parts.outro }}</p>
+      <ul class="install-list">
+        @for (item of c.embed.list; track item) { <li>{{ item }}</li> }
+      </ul>
+      <p class="install-p">{{ c.embed.button }}</p>
+      <p class="install-p"><a [routerLink]="c.embed.article.href">{{ c.embed.article.label }}</a></p>
+      <p class="install-p"><a [routerLink]="c.embed.demo.href">{{ c.embed.demo.label }}</a></p>
+    </section>
+
     <section class="vc-wrap install-block">
       <h2>{{ c.code.h2 }}</h2>
       <p class="install-p">{{ c.code.note }}</p>

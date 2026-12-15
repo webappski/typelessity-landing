@@ -60,7 +60,8 @@ const STATIC_PATHS: Url[] = [
   // TY-F111 (2026-11-05): the owner's email is «New booking request from <brand>», a row is named by the field's label, Reply goes to the customer when the form has one email field.
   // TYL-NO-SETUP-FOR-YOU-COPY (2026-11-15): no «we set it up with you for free»: you set the config up, the card says «Need a hand setting up?» / «Ask our team»; the description and the form line follow.
   // TYL fix-pass (2026-11-26, ad-law AL-1): the privacy notice of the question form names the controller by the NIP, not by a VAT number (the form is on this page and on /pricing; its file is in src/app/shared/, which the date rule D7 does not read, so the literal is raised by hand).
-  { path: '/install', lastmod: '2026-11-27' },
+  // TYL-INSTALL-EMBED-SECTION (2026-12-15): the section «How do I embed booking on my website?» between the three steps and the code: the config first, the two parts of the code, where the button stands, what a visitor sees before the config is published.
+  { path: '/install', lastmod: '2026-12-15' },
   // L11 (2026-10-20): the select of the question form is a short list of business types, and the SoftwareApplication markup says it adapts to any business.
   // L12 (2026-10-21): the page prints «Page last updated» with the date below; one source (pricing.content.ts) for the line and for this lastmod.
   // TYL fix-pass (2026-11-26, ad-law AL-1): the notice of the question form names the controller by the NIP, not by a VAT number; PRICING_LAST_UPDATED moved with it.
