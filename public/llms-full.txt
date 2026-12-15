@@ -50,6 +50,10 @@ Embed (after the site’s config is published in the Webappski portal): a `<scri
 
 First your site’s config in the Webappski portal, set up by you; then the code from the Install step. Requests by email or to your system.
 
+Embed section: How do I embed booking on my website? — https://typelessity.com/install#embed
+
+Step by step in the portal: How can I use AI to take appointment bookings? — https://typelessity.com/blog/how-to-take-appointment-bookings-with-ai
+
 ---
 
 ## Pricing — https://typelessity.com/pricing
@@ -65,6 +69,8 @@ The Free Pilot is open, and every tier starts with it: sign in at https://webapp
 **Enterprise — €1,099/mo.** Up to 6,000 submissions/month and unlimited sites. A named contact and pricing above 6,000 submissions are agreed per contract on request. No availability SLA in the standard terms yet; one becomes possible once the hosting plans support it. Hosted only — no on-premise or self-hosted build, no custom AI provider. Support by email, as on every tier.
 
 We do not publish a conversion-lift number. The only honest answer for a specific business is an A/B test on its own traffic.
+
+Free plan, its limits and what it does not do: Is there a free booking widget for my website? — https://typelessity.com/blog/free-booking-widget-for-your-website
 
 ---
 

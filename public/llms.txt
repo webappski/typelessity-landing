@@ -38,6 +38,7 @@
 - [How it works](https://typelessity.com/how-it-works) — 4-phase flow + architecture deep dive
 - [Pricing](https://typelessity.com/pricing) — Free Pilot €0 / Starter €149 / Pro €369 / Enterprise €1,099
 - [Install](https://typelessity.com/install) — First your site’s config in the Webappski portal, set up by you; then the code from the Install step. Requests by email or to your system.
+- [How do I embed booking on my website?](https://typelessity.com/install#embed) — Set up your site’s config in the Webappski portal and publish it; once your config is published, paste two lines of code into your site.
 - [GDPR](https://typelessity.com/gdpr) — Consent before the chat. Service and database in the EU, Resend in the US; OpenAI (US) until the switch planned for 28 December 2026, then Google Cloud (EU).
 - [For web developers](https://typelessity.com/for-web-developers) — For people who build client websites: an AI booking chat, one account per client site, requests by email or into their system, and the data terms.
 - [For AI Agents](https://typelessity.com/for-ai-agents) — Machine-readable API + JSON schemas
@@ -54,6 +55,8 @@
 - [meetergo Mira or Typelessity: which website chat fits?](https://typelessity.com/blog/typelessity-vs-meetergo-mira) — Typelessity and meetergo Mira's website chat compared: where a booking ends, plans versus requests, language and data, from vendor pages read 2026-12-05
 - [Housecall Pro CSR AI or Typelessity: which fits your site?](https://typelessity.com/blog/typelessity-vs-housecall-pro) — Typelessity and Housecall Pro CSR AI chat compared: where a booking ends, setup, platform prices versus requests, data; vendor pages read 2026-12-05
 - [Acuity Booking Assistant or Typelessity: which to choose?](https://typelessity.com/blog/typelessity-vs-acuity-scheduling) — Typelessity and Acuity's Booking Assistant compared: plan, where a booking ends, price units, languages and data, from vendor pages read 2026-12-05
+- [Is there a free booking widget for my website?](https://typelessity.com/blog/free-booking-widget-for-your-website) — Yes: the Typelessity Free Pilot is €0 with no time limit, up to 50 booking requests a month and 1 site. It takes a booking request; it is not a calendar.
+- [How can I use AI to take appointment bookings?](https://typelessity.com/blog/how-to-take-appointment-bookings-with-ai) — A chat on your website takes a booking from what the customer says and sends you the request. Typelessity does it in six steps; it is not a calendar.
 - [Terms](https://webappski.com/en/legal/terms-typelessity) — Typelessity terms of service, published by Webappski (parent company)
 - [DPA](https://webappski.com/en/legal/dpa-typelessity) — Typelessity data processing agreement; Appendix B is the sub-processor list
 - Privacy notice for the question form — printed under the form at https://typelessity.com/pricing#start-pilot

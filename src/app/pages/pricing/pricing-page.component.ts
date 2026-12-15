@@ -54,6 +54,7 @@ import { NameMarkPipe } from '../../shared/name-mark.pipe';
     <section class="vc-wrap pricing-install">
       <p><a [routerLink]="p.install.href">{{ p.install.label }} →</a></p>
       <p><a [routerLink]="p.developers.href">{{ p.developers.label }} →</a></p>
+      <p><a [routerLink]="p.free.href">{{ p.free.label }} →</a></p>
     </section>
 
     <section class="vc-wrap pricing-faq">

@@ -174,7 +174,7 @@ test('G4 the border of the product: one section, it passes on a request and does
   assert.doesNotMatch(text(body), /(?<!\bnot\s)(?<!\bnever\s)\bconfirms?\s+(your|the|a)\s+(booking|appointment)s?\b/i, 'the page says the product confirms a booking');
 });
 
-test('G5 no figure and no other service on the page; ChatGPT and Claude only in the sentence of step 2; the links are the portal, /install, /demo and the overview', () => {
+test('G5 no figure and no other service on the page; ChatGPT and Claude only in the sentence of step 2; the links are the portal, /install, /install#embed (Q1215-6), /demo and the overview', () => {
   const quotes = fixture.quotes.map((q) => q.text);
   let words = text(plain);
   for (const q of quotes) words = words.split(q).join(' ');
@@ -193,7 +193,7 @@ test('G5 no figure and no other service on the page; ChatGPT and Claude only in 
   assert.match(text(portal[1]), /account/i, 'the link into the portal does not name the account');
   const internal = [...new Set(hrefs.filter((h) => h.startsWith('/')))];
   for (const must of ['/install', '/demo', OVERVIEW]) assert.ok(internal.includes(must), `no link to ${must}`);
-  for (const h of internal) assert.ok(['/install', '/demo', OVERVIEW, '/blog/which-booking-widget-for-your-website-2026'].includes(h), `a link to ${h}, which the card does not allow`);
+  for (const h of internal) assert.ok(['/install', '/install#embed', '/demo', OVERVIEW, '/blog/which-booking-widget-for-your-website-2026'].includes(h), `a link to ${h}, which the card does not allow`);
 });
 
 test('G6 the page is registered: the two lists, the files, the manifest, the sitemap with its date, the blog list', () => {
