@@ -139,3 +139,30 @@ test('/faq names the encryption the product uses, and not the ones it has not ch
     assert.ok(!/\bTLS\b/.test(t), `${rel} says «TLS»: not checked`);
   }
 });
+
+// TYL-PRICING-AFTER-LIMIT (FL-PR-1; F-943, F-989): «After the limit» on /pricing is what the service does with a request past the
+// limit. confirm-integration.ts (services/session-service) sends it to the owner's lead inbox, else to the account email when the
+// identity service proves it (firebase-auth.ts recordProves), else refuses it (UsageLimitExceededError, 429 USAGE_LIMIT_EXCEEDED);
+// the widget tells the visitor «not sent» (constants.ts). Seam guard (R67 п.3): the condition is read from that code, not typed here.
+test('after the limit: no promise without a condition', () => {
+  const t = mainText('pricing/index.html');
+  assert.ok(t.includes('After the limit:'), '/pricing has no «After the limit:» line any more — the label is linked from the articles');
+  assert.ok(!/not refused|nothing is refused/i.test(t), '/pricing promises that nothing is refused past the limit: the service refuses a request when the owner has no address for it (confirm-integration.ts)');
+});
+
+test('after the limit: the page says the branches the code has', () => {
+  const fn = product('packages/api/src/services/session-service/confirm-integration.ts').match(/async function requestIntegration\([\s\S]*?\n\}\n/)?.[0] ?? '';
+  assert.ok(fn, 'the service has no requestIntegration any more — read the new code and fix the «After the limit» line of /pricing');
+  assert.equal(fn.match(/config\.integration\.leadEmail/g)?.length, 1, 'requestIntegration changed: the address of the setup («email address for requests») is read once; read the new code and fix /pricing');
+  assert.equal(fn.match(/recordProves\(/g)?.length, 1, 'requestIntegration changed: the account address has to be proven by recordProves once; fix /pricing');
+  assert.equal(fn.match(/throw new UsageLimitExceededError\(\)/g)?.length, 1, 'requestIntegration no longer refuses with UsageLimitExceededError exactly once — fix the «After the limit» line of /pricing');
+  const proves = product('packages/api/src/lib/firebase-auth.ts').match(/async function recordProves\([\s\S]*?\n\}\n/)?.[0] ?? '';
+  assert.ok(/emailVerified === true/.test(proves), 'recordProves no longer needs a confirmed email — the page says «confirmed email address»');
+  assert.ok(/'USAGE_LIMIT_EXCEEDED'/.test(product('packages/api/src/lib/errors.ts')), 'the refusal no longer carries the code USAGE_LIMIT_EXCEEDED');
+  const said = product('packages/widget/src/lib/constants.ts').match(/USAGE_LIMIT_EXCEEDED:\s*(["'`])([\s\S]*?)\1/)?.[2] ?? '';
+  assert.ok(said.includes('not sent'), `the widget no longer tells the visitor «not sent» (${said || 'no message'}) — fix the «After the limit» line of /pricing`);
+  const line = mainText('pricing/index.html').match(/After the limit:.*?(?= On Free Pilot|$)/)?.[0] ?? '';
+  for (const word of ['confirmed email address', 'email address for requests', 'refused', 'not sent']) {
+    assert.ok(line.includes(word), `the «After the limit» line of /pricing does not say «${word}»: ${line}`);
+  }
+});

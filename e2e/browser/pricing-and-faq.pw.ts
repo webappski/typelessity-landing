@@ -1,4 +1,5 @@
 import { test, expect, type Page } from './fixtures';
+import { PRICING_PAGE } from '../../src/app/pages/pricing/pricing.content';
 
 // L6: /pricing and /faq. Frames: every test whose title starts with [after-…] holds the one statement of that frame of
 // L6/frames/ (R64, R69 rev. 3): after-pricing-{390,1440}-{light,dark} and after-faq-{390,1440}-{light,dark}.
@@ -27,7 +28,8 @@ const noSideScroll = async (page: Page) => {
 };
 
 const WHAT_COUNTS = 'What counts: one booking request your customer sends. An abandoned conversation and a practice run in the portal do not count. The count starts again on the 1st of each month.';
-const AFTER_LIMIT = 'After the limit: requests are not refused. Each new one reaches you by email, is not counted and does not go to your booking system; whether a conversation is over the limit is decided when it starts. On Free Pilot, Starter and Pro, move to the next plan in the Webappski portal (invoiced) to keep requests going to your system.';
+// TYL-PRICING-AFTER-LIMIT: one copy of the words — the page's own; what they must say is held by e2e/pricing-faq-facts.spec.ts (read from the service code)
+const AFTER_LIMIT = `${PRICING_PAGE.afterLimitLabel} ${PRICING_PAGE.afterLimit}`;
 const GROUPS = ['product', 'ai-behavior', 'integration', 'privacy', 'pricing', 'security', 'competitor-migration'] as const;
 
 for (const scheme of ['light', 'dark'] as const) {
