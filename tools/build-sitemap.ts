@@ -123,7 +123,8 @@ const STATIC_PATHS: Url[] = [
   // TYL-OVERVIEW-ARTICLE K2 (2026-12-06): the overview article has its player (the register of the videos is filled); D7 dates the list by the blog folder, which changed on 2026-12-06 (it already had, with the table and the section label).
   // TYL-PL-HUB-CONSENT (2026-12-08): the Polish hub component lives in the blog folder (pl-hub.component.ts): its data paragraph and the link to /pl/dla-tworcow-stron; D7 dates the list by that folder.
   // TYL-PL-HUB-CONSENT gap (2026-12-09): the data paragraph of the Polish hub has a space above it (a rule of pl-hub.component.scss, in the same folder); the English list itself is not edited.
-  { path: '/blog', lastmod: '2026-12-10' },
+  // TYL-PAGE-FREE-WIDGET (2026-12-15): the list gains a card, the article that answers «Is there a free booking widget for my website?» (the article's own date is its updatedAt); the list is dated by that day.
+  { path: '/blog', lastmod: '2026-12-15' },
   // TY-PL-SECTION (2026-11-25): new — the Polish hub: the meaning of the home page in Polish (what it is, three steps, the four prices, the next step) and the list of the Polish articles.
   // TY-PL-SECTION (2026-11-26, C3b-2b): D7 dates the hub by the blog folder too, and the article component changed (see /blog); the hub itself now names its English twin (hreflang).
   // TYL fix-pass (2026-11-26, A1 + B2): the four prices of the hub are printed the Polish way («149 €», «1099 €») and the three paid ones say «netto» (the hub file and translations.pl.ts moved; the literal was already the day of the commit).
