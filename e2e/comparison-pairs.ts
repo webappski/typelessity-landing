@@ -208,8 +208,8 @@ export const L9_SLUGS: readonly string[] = [
   'best-ai-booking-widgets-2026', 'best-ai-booking-beauty-salons-2026', 'best-ai-booking-transfer-services-2026', 'pricing-ai-products', 'latency-budgets',
   'designing-for-ai-agents', 'whisper-vs-webspeech', '25-languages-one-prompt', 'single-gpt-call', 'cascade-corrections',
 ];
-/** The English articles that are not pairs: the ten of card L9 (the nine-tool comparison of A11 is one of them), the article of the comparison video (03.12), the one of the overview video (05.12), the one that answers «Is there a free booking widget for my website?» (15.12) and the one that answers «How can I use AI to take appointment bookings?» (15.12). A pair is counted on top of them. */
-export const BASE_EN_SLUGS: readonly string[] = [...L9_SLUGS, 'which-booking-widget-for-your-website-2026', 'what-does-an-ai-booking-widget-do-2026', 'free-booking-widget-for-your-website', 'how-to-take-appointment-bookings-with-ai'];
+/** The English articles that are not pairs: the ten of card L9 (the nine-tool comparison of A11 is one of them), the article of the comparison video (03.12), the one of the overview video (05.12), the one that answers «Is there a free booking widget for my website?» (15.12), the one that answers «How can I use AI to take appointment bookings?» (15.12) and the buyer guide «AI receptionist or AI booking assistant?» (15.12). A pair is counted on top of them. */
+export const BASE_EN_SLUGS: readonly string[] = [...L9_SLUGS, 'which-booking-widget-for-your-website-2026', 'what-does-an-ai-booking-widget-do-2026', 'free-booking-widget-for-your-website', 'how-to-take-appointment-bookings-with-ai', 'ai-receptionist-or-ai-booking-assistant'];
 export const BASE_EN_ARTICLES = BASE_EN_SLUGS.length;
 /** The Polish articles that are not pairs: the Polish text of the nine-tool comparison. */
 export const BASE_PL_ARTICLES = 1;
@@ -221,6 +221,7 @@ export const PL_PAIRS: readonly ComparisonPair[] = COMPARISON_PAIRS.filter((p) =
  * (e2e/claims-dictionary.ts countClaims(text, page)): only this word, only this class, only on these pages, and an occurrence that puts our product in the same clause is counted as before.
  * TYL phase 3 (ad-law p1 F1, 26.11): the table «where does the booking go» now says that Acuity Scheduling and meetergo describe webhooks and Housecall Pro API access; the word of K7 names the vendors' feature there
  * («Acuity Scheduling says "Webhooks are available on any plan level"»), not a promise about our widget. Each form of the word is its own entry: the guard reads a whole word.
+ * The buyer guide «AI receptionist or AI booking assistant?» (TYL-AI-RECEPTIONIST, 15.12) is no summary of pairs either; it is listed here for the same mechanism: it explains the category, so the words of K9 are left uncounted there where no clause names our product.
  */
 export const SUMMARY_PAGE_WORDS: ReadonlyArray<{ readonly slug: string; readonly pageWords: NonNullable<ComparisonPair['pageWords']> }> = [
   {
@@ -230,6 +231,14 @@ export const SUMMARY_PAGE_WORDS: ReadonlyArray<{ readonly slug: string; readonly
       cls: 'K7',
       word,
       why: "the vendors' own feature (Acuity Scheduling and meetergo describe webhooks) named in the table of where a booking goes, and the addresses of their pages",
+    })),
+  },
+  {
+    slug: 'ai-receptionist-or-ai-booking-assistant',
+    pageWords: ['AI receptionist', 'AI receptionists'].map((word) => ({
+      cls: 'K9',
+      word,
+      why: 'the category this buyer guide explains (the title, the lede and the table say what an AI receptionist is); counted where a clause names our product',
     })),
   },
 ];

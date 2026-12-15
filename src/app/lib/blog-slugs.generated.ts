@@ -3,6 +3,7 @@
 // Regenerate: npm run build:blog
 
 export const EN_SLUGS: readonly string[] = [
+  "ai-receptionist-or-ai-booking-assistant",
   "free-booking-widget-for-your-website",
   "how-to-take-appointment-bookings-with-ai",
   "what-does-an-ai-booking-widget-do-2026",

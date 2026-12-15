@@ -6,6 +6,14 @@ import type { BlogIndexEntry } from './types';
 
 export const BLOG_INDEX: BlogIndexEntry[] = [
   {
+    "slug": "ai-receptionist-or-ai-booking-assistant",
+    "title": "AI receptionist or AI booking assistant?",
+    "description": "An AI receptionist takes your phone calls; an AI booking assistant takes bookings in a chat on your website. Which one you need, and what to ask.",
+    "publishedAt": "2026-12-15",
+    "updatedAt": "2026-12-15",
+    "category": "Business"
+  },
+  {
     "slug": "free-booking-widget-for-your-website",
     "title": "Is there a free booking widget for my website?",
     "description": "Yes: the Typelessity Free Pilot is €0 with no time limit, up to 50 booking requests a month and 1 site. It takes a booking request; it is not a calendar.",
@@ -34,7 +42,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "title": "Which booking widget for your website in 2026?",
     "description": "Four kinds of booking tools for a website, and what three AI booking chats did with the same kind of request. One of the three is ours, Typelessity.",
     "publishedAt": "2026-12-03",
-    "updatedAt": "2026-12-03",
+    "updatedAt": "2026-12-15",
     "category": "Business"
   },
   {

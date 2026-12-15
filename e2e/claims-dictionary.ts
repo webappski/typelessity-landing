@@ -215,11 +215,20 @@ export const CLAIM_CLASSES: readonly ClaimClass[] = [
   {
     id: 'K9', name: 'receptionist, calls, messengers, spoken replies',
     patterns: [/AI receptionist/i, /answers (calls|WhatsApp|SMS)/i, /voice AI/i, /talks back/i],
-    mutants: ['Your AI receptionist', 'It answers calls', 'It answers WhatsApp', 'Voice AI for salons', 'The widget talks back'],
-    legal: 'It does the front-desk job of taking a booking, on your website. Speak or type.',
+    mutants: ['Your AI receptionist', 'It answers calls', 'It answers WhatsApp', 'Voice AI for salons', 'The widget talks back',
+      // the title and the first sentence of the description of the buyer guide with a claim about us before them: not standing alone, still counted
+      'Typelessity is an AI receptionist or AI booking assistant?', 'Typelessity: An AI receptionist takes your phone calls; an AI booking assistant takes bookings in a chat on your website.'],
+    legal: 'It does the front-desk job of taking a booking, on your website. Speak or type. <h3>AI receptionist or AI booking assistant?</h3> "An AI receptionist takes your phone calls; an AI booking assistant takes bookings in a chat on your website."',
     // The visitors' own question, answered with an honest «no, not on the phone» (seo-lead §2.12; L6 decision D8, a gate
     // for the judges' round: confirm or ask to rephrase the question, as K4 was). The claim «Typelessity is an AI receptionist» stays caught.
-    allowed: [/\bIs (Typelessity|it) an AI receptionist\?/gi],
+    // TYL-AI-RECEPTIONIST (15.12): the buyer guide /blog/ai-receptionist-or-ai-booking-assistant is printed on /blog (title and description of the row and of the card) and linked by its title from other
+    // pages; its title and the first sentence of its description are cut out only where they STAND ALONE: after a tag, a quotation mark or the start (and white space), never after words that make them a
+    // statement about us («Typelessity is an AI receptionist or AI booking assistant?», «Typelessity: An AI receptionist takes your phone calls; …»).
+    allowed: [
+      /\bIs (Typelessity|it) an AI receptionist\?/gi,
+      /(?<=^|[>"'“]\s*)AI receptionist or AI booking assistant\?/gi,
+      /(?<=^|[>"'“]\s*)An AI receptionist takes your phone calls; an AI booking assistant takes bookings in a chat on your website\./gi,
+    ],
   },
   {
     id: 'K10', name: 'phone quality beyond the code',
