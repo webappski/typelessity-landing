@@ -1,0 +1,54 @@
+{
+  "source": "content-outbox/youtube/recordings/series/ep-typelessity-overview/takes/d1/2026-12-04-try2/take.json",
+  "sha256": "92b83792ec04aa54",
+  "recorded": "2026-12-04",
+  "startedAt": "2026-12-04T10:41:24.719Z",
+  "mode": "live",
+  "business": "AutoPro, a made-up car workshop built as a demo; the voice of the customer is synthetic, the replies of the chat are the recorded ones",
+  "modelCalls": 9,
+  "overviewArticle": "src/assets/content/blog/what-does-an-ai-booking-widget-do-2026.mdx",
+  "quotes": [
+    {
+      "turn": 1,
+      "who": "chat",
+      "text": "What you said fits more than one option.",
+      "overviewCount": 0
+    },
+    {
+      "turn": 1,
+      "who": "chat",
+      "text": "I'll check it against the options once the earlier choices are made.",
+      "overviewCount": 0
+    },
+    {
+      "turn": 2,
+      "who": "client",
+      "text": "Oil Change & Filter, please. A 2018 Toyota Corolla.",
+      "overviewCount": 0
+    }
+  ],
+  "excluded": [
+    {
+      "turn": 1,
+      "who": "client",
+      "reason": "already in the overview article, word for word"
+    },
+    {
+      "turn": 4,
+      "who": "client+chat",
+      "reason": "the line of the customer and the reply are one row of the table of the overview article, 25 words in a row"
+    },
+    {
+      "turn": 7,
+      "who": "chat",
+      "reason": "«Thanks — I have everything required.» is already in the overview article"
+    },
+    {
+      "turn": 8,
+      "who": "chat",
+      "phrase": "before I confirm the appointment",
+      "reason": "the chat says «confirm», which argues with the border of the product (it passes on a request, it does not confirm a booking)"
+    }
+  ],
+  "turnsInRecording": 9
+}

@@ -208,8 +208,8 @@ export const L9_SLUGS: readonly string[] = [
   'best-ai-booking-widgets-2026', 'best-ai-booking-beauty-salons-2026', 'best-ai-booking-transfer-services-2026', 'pricing-ai-products', 'latency-budgets',
   'designing-for-ai-agents', 'whisper-vs-webspeech', '25-languages-one-prompt', 'single-gpt-call', 'cascade-corrections',
 ];
-/** The English articles that are not pairs: the ten of card L9 (the nine-tool comparison of A11 is one of them), the article of the comparison video (03.12), the one of the overview video (05.12) and the one that answers «Is there a free booking widget for my website?» (15.12). A pair is counted on top of them. */
-export const BASE_EN_SLUGS: readonly string[] = [...L9_SLUGS, 'which-booking-widget-for-your-website-2026', 'what-does-an-ai-booking-widget-do-2026', 'free-booking-widget-for-your-website'];
+/** The English articles that are not pairs: the ten of card L9 (the nine-tool comparison of A11 is one of them), the article of the comparison video (03.12), the one of the overview video (05.12), the one that answers «Is there a free booking widget for my website?» (15.12) and the one that answers «How can I use AI to take appointment bookings?» (15.12). A pair is counted on top of them. */
+export const BASE_EN_SLUGS: readonly string[] = [...L9_SLUGS, 'which-booking-widget-for-your-website-2026', 'what-does-an-ai-booking-widget-do-2026', 'free-booking-widget-for-your-website', 'how-to-take-appointment-bookings-with-ai'];
 export const BASE_EN_ARTICLES = BASE_EN_SLUGS.length;
 /** The Polish articles that are not pairs: the Polish text of the nine-tool comparison. */
 export const BASE_PL_ARTICLES = 1;

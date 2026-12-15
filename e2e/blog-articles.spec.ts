@@ -46,6 +46,8 @@ const BASE_PAGES: ReadonlyArray<readonly [slug: string, title: string, descripti
   ['what-does-an-ai-booking-widget-do-2026', 'What does an AI booking widget do?', "An AI booking widget takes a booking on your website in the customer's own words. Typelessity step by step: voice, choices, review, delivery, setup, price."],
   // TYL-PAGE-FREE-WIDGET (15.12): the page that answers «Is there a free booking widget for my website?».
   ['free-booking-widget-for-your-website', 'Is there a free booking widget for my website?', 'Yes: the Typelessity Free Pilot is €0 with no time limit, up to 50 booking requests a month and 1 site. It takes a booking request; it is not a calendar.'],
+  // TYL-PAGE-HOWTO-AI-BOOKINGS (15.12): the page that answers «How can I use AI to take appointment bookings?».
+  ['how-to-take-appointment-bookings-with-ai', 'How can I use AI to take appointment bookings?', 'A chat on your website takes a booking from what the customer says and sends you the request. Typelessity does it in six steps; it is not a calendar.'],
 ];
 const BLOG_PAGES: ReadonlyArray<readonly [slug: string, title: string, description: string]> = [...BASE_PAGES, ...EN_PAIRS.map((p) => [p.slug, p.title!, p.description!] as const)];
 const SUFFIX = ' — Typelessity';

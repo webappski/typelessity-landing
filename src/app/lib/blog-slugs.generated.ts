@@ -4,6 +4,7 @@
 
 export const EN_SLUGS: readonly string[] = [
   "free-booking-widget-for-your-website",
+  "how-to-take-appointment-bookings-with-ai",
   "what-does-an-ai-booking-widget-do-2026",
   "which-booking-widget-for-your-website-2026",
   "typelessity-vs-acuity-scheduling",

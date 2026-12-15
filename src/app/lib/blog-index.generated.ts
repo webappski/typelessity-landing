@@ -14,6 +14,14 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "category": "Business"
   },
   {
+    "slug": "how-to-take-appointment-bookings-with-ai",
+    "title": "How can I use AI to take appointment bookings?",
+    "description": "A chat on your website takes a booking from what the customer says and sends you the request. Typelessity does it in six steps; it is not a calendar.",
+    "publishedAt": "2026-12-15",
+    "updatedAt": "2026-12-15",
+    "category": "Business"
+  },
+  {
     "slug": "what-does-an-ai-booking-widget-do-2026",
     "title": "What does an AI booking widget do?",
     "description": "An AI booking widget takes a booking on your website in the customer's own words. Typelessity step by step: voice, choices, review, delivery, setup, price.",

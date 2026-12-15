@@ -1,0 +1,76 @@
+---
+title: "How can I use AI to take appointment bookings?"
+description: "A chat on your website takes a booking from what the customer says and sends you the request. Typelessity does it in six steps; it is not a calendar."
+publishedAt: "2026-12-15"
+updatedAt: "2026-12-15"
+author: "Alex Isa"
+category: "Business"
+tags: ["how-to", "setup", "ai-booking", "booking-widgets"]
+---
+
+<strong>A chat on your website takes a booking from what the customer says and sends you the request. Typelessity does it in six steps, all set up in the Webappski portal; it takes a booking request and is not a calendar.</strong>
+
+Typelessity is our own product, made by Webappski. What follows is a walkthrough of it, not an independent comparison: the route from an empty account to a chat that takes requests on your page, and the place where the product stops.
+
+## What do I need before I start?
+
+- A free Webappski account, made by you.
+- Access to the HTML of your website, so that you, or the person who runs it, can paste a short block of code into a page.
+- A place for the requests to arrive: an email address, or the address of your own system (its API).
+- A website on HTTPS, because browsers let a page use the microphone only when the page is secure.
+
+## How do I take bookings with AI, step by step?
+
+1. Open a [free Webappski account](https://webappski.com/en/portal/login?start=typelessity&utm_source=typelessity.com&utm_medium=blog&utm_content=howto-ai-bookings-inline) and press "Start setup". The account is where your chat lives; nothing goes on your website yet.
+2. Pick a road. The portal lists them in this order: "Start from your website", if the portal offers it; "I have API documentation", where you copy our message into ChatGPT or Claude and bring the answer back; and "Step by step", where you fill in the screens yourself. The next step describes the last one.
+3. On "Step by step" the portal goes through four screens: "Your business", "Questions", "Data & delivery" and "Messages". They hold who you are, what the chat asks for, where requests go and what the chat says. On "Data & delivery" you choose between "Email them to me" and "Send to my system (API)".
+4. Open "Check before you publish", and use "Try it as a customer" to run the chat the way your customer will see it. Press "Publish" when you are satisfied.
+5. Take "Your embed code": the block below. Choose "I’ll paste it" if you add it yourself, or "Someone else will" to get a message for the person who runs your site. Either way it is two lines of code that work once your config is published. If nobody on your side can edit the HTML of the site, this is the step where you can get stuck.
+6. Press "Check installation" once the block is on your page. The portal's journey ends at "Get submissions": requests reach the email address or the system you chose, and your account lists them.
+
+```html
+<script type="module" src="https://typelessity-widget.vercel.app/widget.js"></script>
+<typelessity-widget api-url="https://typelessity.vercel.app"></typelessity-widget>
+```
+
+The first line loads the chat and the second puts it on the page. Paste the block once, into the part of your site that every page shares, usually the footer.
+
+## What does a booking look like?
+
+Below is a short piece of one recorded conversation. AutoPro is a made-up car workshop, built for demonstrations, and the voice of the customer is synthetic. The recording is from 4 December 2026. It is one recording, so the wording of the chat can differ the next time.
+
+The customer asks for an oil change on a Saturday afternoon. The chat sees that this fits more than one option and says so: "What you said fits more than one option." It asks which service is meant and says it will come back to the time: "I'll check it against the options once the earlier choices are made." The customer answers with the service and the car in a single message: "Oil Change & Filter, please. A 2018 Toyota Corolla." The chat fills in the service, the make, the year and the model from that message, and asks for the mechanic next.
+
+Every turn of that conversation is set out in [the full recorded conversation](/blog/what-does-an-ai-booking-widget-do-2026).
+
+## What does it not do?
+
+The chat collects the details and hands them to you. It does not confirm the booking, and it has no calendar of its own. It takes no payments, keeps no staff schedules and is not meant for medical bookings.
+
+If no booking system is connected, the request lands in your inbox as an email, and the time is settled between you and your customer.
+
+## Where do I go next?
+
+To watch a conversation before you set anything up, [try the demo](/demo). To see the same block and its requirements in one place, read the [install page](/install). For the longer explanation of the widget itself, read [the overview of an AI booking widget](/blog/what-does-an-ai-booking-widget-do-2026).
+
+## FAQ
+
+### Can I try it before my customers see it?
+
+Yes. Use "Try it as a customer" on the "Check before you publish" screen: you play the visitor and see the chat as your customer will. A practice run is not counted as a booking request.
+
+### Who adds the code if someone else runs my site?
+
+Choose "Someone else will" in the install step. The portal then shows a message to copy and send to the person who runs your site.
+
+### Where do the requests arrive?
+
+By email if you chose "Email them to me", and in your own system if you chose "Send to my system (API)". Your account also lists them.
+
+---
+
+— *Alex Isa, founder of Typelessity. Also founder of Webappski and TypelessForm.*
+
+## What changed in this article
+
+> **Updated 2026-12-15 — what changed:** first published.
