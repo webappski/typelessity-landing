@@ -44,7 +44,7 @@ export const EN: TranslationMap = {
   'seo.install.title': 'Add an AI booking widget to your website',
   'seo.install.description': 'First your site’s config in the Webappski portal, set up by you; then the code from the Install step. Requests by email or to your system.',
   'seo.pricing.title': 'Pricing: free pilot, then from €149 a month — Typelessity',
-  'seo.pricing.description': 'Free Pilot €0 (50 booking requests a month), Starter €149, Pro €369, Enterprise €1,099 a month. Every plan starts with the free pilot.',
+  'seo.pricing.description': 'Free Pilot €0 (50 booking requests a month, 20 new conversations in 24 hours), then Starter €149, Pro €369, Enterprise €1,099 a month.',
   'seo.forWebDevelopers.title': 'Typelessity for web developers: booking chat for clients',
   'seo.forWebDevelopers.description': 'For people who build client websites: an AI booking chat, one account per client site, requests by email or into their system, and the data terms.',
   'seo.faq.title': 'Typelessity FAQ: AI booking widget, pricing, GDPR, setup',

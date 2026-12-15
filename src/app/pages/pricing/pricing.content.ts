@@ -15,7 +15,9 @@ export const PRICING_PAGE = {
   h1: 'Typelessity pricing: free pilot, then from €149',
   capsule:
     'Free Pilot €0 (up to 50 booking requests a month), Starter €149 (500), Pro €369 (2,000) and Enterprise €1,099 (6,000) a month. Every plan starts with the free pilot. 1, 5, 10 or unlimited sites, by plan.',
-  pilotLine: 'Free pilot: 50 booking requests a month, no time limit.',
+  // 20 in 24 hours: FREE_ORG_OUR_KEY_DAY_LIMIT and KEYLESS_CONVERSATION_LIFETIME_MS of the product (rate-limiter.ts); e2e/pricing-faq-facts.spec.ts G1 reads both. The free tier has no per-visitor norm: do not write one.
+  pilotLine:
+    'Free pilot, no time limit: up to 50 booking requests a month and up to 20 new conversations in 24 hours, all visitors together. The window starts with the first conversation, not at midnight; when the limit is reached, the chat takes no new conversation until the window ends.',
   // Counted from the product: confirm/route.ts (a confirmed request is +1), session.repository.ts (a practice run in the
   // portal has no key and is not counted), developer-key.repository.ts (the month resets on the 1st), confirm-integration.ts
   // and quota-notice.ts (past the limit a request goes to the owner by email, is not counted, and does not reach his system).
@@ -31,7 +33,7 @@ export const PRICING_PAGE = {
 } as const;
 
 export const PRICING_FAQ = [
-  { q: 'Is the pilot really free?', a: 'Yes. The free pilot has no time limit: up to 50 booking requests a month. You pay only if you need more.' },
+  { q: 'Is the pilot really free?', a: 'Yes. The free pilot has no time limit: up to 50 booking requests a month and up to 20 new conversations in 24 hours. You pay only if you need more.' },
   { q: 'What does Enterprise add?', a: 'Up to 6,000 booking requests a month, unlimited sites, and a named contact and other contract terms agreed on request.' },
   { q: 'How do I move to a paid plan?', a: 'Start with the free pilot. When you want a paid plan, request it under Billing in the Webappski portal; it is invoiced.' },
   { q: 'Can I run my own GPT key?', a: 'No. Typelessity runs every conversation through its own account with the AI provider it uses; using your own key or choosing another AI provider is not offered.' },

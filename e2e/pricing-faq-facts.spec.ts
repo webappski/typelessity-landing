@@ -166,3 +166,52 @@ test('after the limit: the page says the branches the code has', () => {
     assert.ok(line.includes(word), `the «After the limit» line of /pricing does not say «${word}»: ${line}`);
   }
 });
+
+// TYL-DAYLIMIT-PRICING (FL-1215-2, FL-1215-4; card pending-review/2026-10-25/TYL-DAYLIMIT-PRICING/card.md §4): /pricing says the day of the free tier — up to
+// FREE_ORG_OUR_KEY_DAY_LIMIT new conversations in the window KEYLESS_CONVERSATION_LIFETIME_MS (a fixed window from the first conversation, per organisation, not per
+// visitor) — in the pilot line, in the first answer and in the description. Seam guard (R67 п.3): the three numbers are read from the code of the product, not typed here.
+// The free tier has no per-visitor norm (4 is DEMO_VISITOR_CONVERSATIONS, the demos' own gate); a page that prints one lies about the free tier.
+function num(src: string, re: RegExp, what: string): number {
+  const m = re.exec(src);
+  assert.ok(m, `the product no longer has the shape this guard reads: ${what}`);
+  return Number(m![1]);
+}
+function freeLimits(): { month: number; day: number; hours: number } {
+  const limiter = product('packages/api/src/lib/rate-limiter.ts');
+  return {
+    month: num(product('packages/api/src/lib/developer-tiers.ts'), /free:\s*\{\s*monthlyCallLimit:\s*(\d+)/, 'TIER_LIMITS.free.monthlyCallLimit'),
+    day: num(limiter, /FREE_ORG_OUR_KEY_DAY_LIMIT\s*=\s*(\d+)/, 'FREE_ORG_OUR_KEY_DAY_LIMIT'),
+    hours: num(limiter, /KEYLESS_CONVERSATION_LIFETIME_MS\s*=\s*(\d+)\s*\*\s*ONE_HOUR_MS/, 'KEYLESS_CONVERSATION_LIFETIME_MS'),
+  };
+}
+const pricingDescription = (): string => decode(html('pricing/index.html').match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '');
+
+test('G1 /pricing says the day of the free tier as the code has it: the pilot line, the first answer and the description', () => {
+  const { month, day, hours } = freeLimits();
+  const phrase = `up to ${month} booking requests a month and up to ${day} new conversations in ${hours} hours`;
+  const found = mainText('pricing/index.html').split(phrase).length - 1;
+  assert.equal(found, 2, `«${phrase}» stands ${found} times in the main of /pricing, want 2 (the pilot line and the first answer)`);
+  assert.ok(pricingDescription().includes(`${day} new conversations in ${hours} hours`), `the description of /pricing does not say «${day} new conversations in ${hours} hours»: ${pricingDescription()}`);
+});
+
+test('G2 the day on /pricing is no other number: no per-visitor norm, no 4, no 60, only the numbers of the code in the counts paragraphs', () => {
+  const { month, day, hours } = freeLimits();
+  const counts = html('pricing/index.html').match(/<section\b[^>]*class="[^"]*\bpricing-counts\b[^"]*"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.ok(counts, '/pricing has no «pricing-counts» section any more — fix this guard');
+  const bad: string[] = [];
+  for (const [what, t] of [['the main of /pricing', mainText('pricing/index.html')], ['the description of /pricing', pricingDescription()]] as const) {
+    for (const m of t.matchAll(/(\d[\d,]*)\s+new conversations/g)) if (m[1] !== String(day)) bad.push(`${what}: ${m[1]} new conversations (the code: ${day})`);
+    for (const m of t.matchAll(/new conversations in (\d+) hours/g)) if (m[1] !== String(hours)) bad.push(`${what}: window of ${m[1]} hours (the code: ${hours})`);
+    if (/per visitor|each visitor|every visitor/i.test(t)) bad.push(`${what}: a per-visitor norm — the free tier has none (4 is the demos' gate)`);
+    if (/(^|\D)4 (new )?conversations/.test(t)) bad.push(`${what}: «4 conversations» — the free tier has no such norm`);
+  }
+  const allowed = new Set([1, day, hours, month].map(String)); // 1 is «the 1st of each month»
+  for (const m of plain(counts).matchAll(/\d[\d,]*/g)) if (!allowed.has(m[0].replace(/,$/, '').replace(/,/g, ''))) bad.push(`pricing-counts: the number ${m[0]} is not 1, ${day}, ${hours} or ${month}`);
+  assert.deepEqual(bad, []);
+});
+
+test('G3 the description of /pricing is at most 155 characters and names the four tiers', () => {
+  const d = pricingDescription();
+  assert.ok(d.length > 0 && d.length <= 155, `the description of /pricing is ${d.length} characters, the bar of the site is 155: ${d}`);
+  for (const name of Object.values(SITE_NAME)) assert.ok(d.includes(name), `the description of /pricing does not name ${name}: ${d}`);
+});

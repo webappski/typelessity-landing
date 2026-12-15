@@ -163,7 +163,7 @@ const SPEED_WORD = /\b(fast(?:er|est)?|lightning|instant(?:ly)?|quick(?:ly)?|rap
 const DURATION =
   /\b(\d+(?:[.,]\d+)?|two|three|four|five|ten|twenty|thirty)[ -]?(ms|milliseconds?|seconds?|minutes?|mins?|hours?|days?|weeks?)\b|\b(?:an?|one) (?:minute|hour|day|week)\b|\b(?:in|under|within|than|per|every) (?:an?|one) second\b|\bone[- ]second\b/i;
 const CONFIG_FACT =
-  /\b(deleted?|erase[sd]?|kept|keeps?|retain(?:ed)?|retention|removed|notif\w*|notice|breach|times? out|timeout|retr(?:y|ied|ies)|back-?off|abuse|working days|consent record|delivery log|a target|target,? not a measurement|budget|not measured|no number|do not quote|nobody measured|after two minutes|in advance|per minute|billed|a night|each night|every night|nightly|inactivity|no activity|72-hour)\b|\b10 ?s\b/i;
+  /\b(deleted?|erase[sd]?|kept|keeps?|retain(?:ed)?|retention|removed|notif\w*|notice|breach|times? out|timeout|retr(?:y|ied|ies)|back-?off|abuse|working days|consent record|delivery log|a target|target,? not a measurement|budget|not measured|no number|do not quote|nobody measured|after two minutes|in advance|per minute|billed|a night|each night|every night|nightly|inactivity|no activity|72-hour)\b|\b10 ?s\b|\bup to \d+ new conversations in \d+ hours\b/i;
 
 /**
  * Pages and files where durations of our product would be a claim: everything but the reader scenarios in blog posts. A post is an English article (`blog/<slug>`) or a Polish one (`pl/blog/<slug>`):
@@ -313,6 +313,14 @@ function durationOffenders(files: Iterable<readonly [string, string]>): string[]
 
 test('no duration describes how fast the product is or how long setup takes — pages and llms files', () => {
   assert.deepEqual(durationOffenders(pages), [], 'a duration of our product has no measurement or contract behind it');
+});
+
+// TYL-DAYLIMIT-PRICING (K4): the window of a tier limit («up to 20 new conversations in 24 hours») is a configuration fact of the product, like a retention period, not a speed
+// or setup claim. The exemption is the narrow phrase and nothing wider: the same duration in a sentence about setup or replies is still an offender.
+test('the window of a limit is a configuration fact; setup and reply times of the same length are not', () => {
+  const page = (s: string): Array<readonly [string, string]> => [['pricing/index.html', `<main><p>${s}</p></main>`]];
+  assert.deepEqual(durationOffenders(page('Up to 20 new conversations in 24 hours.')), []);
+  for (const s of ['Set up in 24 hours.', 'Replies within a day.', 'Replies to new conversations in 2 hours.']) assert.equal(durationOffenders(page(s)).length, 1, `not an offender any more: ${s}`);
 });
 
 // L17 D4: the Webappski strip of the home page offers Webappski's work. Its texts have no duration (the old plaque's «30 days of work» needed an exemption in this
