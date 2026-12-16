@@ -6,6 +6,7 @@ import { join, relative } from 'node:path';
 import { INSTALL } from '../src/app/pages/install/install.content';
 import { EN } from '../src/app/i18n/translations.en';
 import { PL } from '../src/app/i18n/translations.pl';
+import { twoLinesWithoutConfig } from './two-lines-rule';
 
 // TY-INSTALL (founder 26.10: «Ни в коем случае мы не должны показывать, что эти только две строчки. Сначала перед этими двумя
 // строчками надо написать, что обязательно надо сделать конфиг для вашего сайта»). The classes of the guard, by the number the
@@ -67,7 +68,6 @@ before(() => {
 // «two lines», «2 lines» or «two-line» must carry the WORD «config» (not «configuration»: the old llms.txt line «…writes the configuration), then two
 // lines of HTML» had that word in its window and passed the first form of this guard). The raw bytes are read: title, meta and JSON-LD included.
 // The one exception is by slug: designing-for-ai-agents quotes Google's page («Two lines from Google's page …»), a different two lines.
-const TWO_LINES = /[^.<>]{0,80}\b(?:two|2)[ -]lines?\b[^.<>]{0,80}/gi;
 const K1_EXEMPT_PREFIX = 'blog/designing-for-ai-agents';
 // «Two lines» of a vendor's documentation, said by a comparison article about the vendor's chat («Two lines of the same documentation describe where the booking goes»): lines of text, not our embed.
 // By the exact words, on the page that says them (not the whole page: a pair that later calls our embed «two lines» stays red), and held against the page: a page that no longer says them is red here.
@@ -75,9 +75,6 @@ const K1_OTHER_TWO_LINES: Readonly<Record<string, string>> = {
   'blog/typelessity-vs-velaro/index.html': 'Two lines in the same guide',
 };
 
-function twoLinesWithoutConfig(body: string): string[] {
-  return [...body.matchAll(TWO_LINES)].map((m) => m[0].trim()).filter((s) => !/\bconfig\b/i.test(s));
-}
 /** The page with its own «other two lines» words cut out (see K1_OTHER_TWO_LINES); the page that does not carry its words is a failure, not a silent pass. */
 function withoutOtherTwoLines(path: string, body: string): string {
   const words = K1_OTHER_TWO_LINES[path];

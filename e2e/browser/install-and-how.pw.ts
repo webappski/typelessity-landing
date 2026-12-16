@@ -1,6 +1,7 @@
 import { test, expect, type Page } from './fixtures';
 import { EN } from '../../src/app/i18n/translations.en';
 import { INSTALL } from '../../src/app/pages/install/install.content';
+import { twoLinesNotAfterConfig, twoLinesWithoutConfig } from '../two-lines-rule';
 
 // L5: /install (new) and /how-it-works. Frames: every test whose title starts with [after-…] holds the one statement of
 // that frame of L5/frames/ (R64, R69 rev. 3): after-install-{390,1440}-{light,dark} and after-how-{390,1440}-{light,dark}.
@@ -159,7 +160,7 @@ test('/install: the requirements, where the requests go, what the customer sees,
   expect(await page.locator('main a[href^="/industries"]').count(), 'no way out to /industries').toBe(0);
 });
 
-test('/install: the first sentence is the config, the two ways lead to the portal and to the form, the code has its note, nothing says «two lines»', async ({ page }) => {
+test('/install: the first sentence is the config, the two ways lead to the portal and to the form, the code has its note, «two lines» only after the config', async ({ page }) => {
   await page.goto('/install');
   const first = page.locator('h1 + p');
   await expect(first).toContainText('Start with your site’s config');
@@ -174,7 +175,8 @@ test('/install: the first sentence is the config, the two ways lead to the porta
   await expect(page.locator('#setup-with-us')).toBeInViewport();
   const body = await page.locator('main').innerText();
   expect(body).toContain(INSTALL.code.note);
-  expect(body.toLowerCase(), 'no «two lines» on /install').not.toMatch(/\b(two|2)[ -]lines?\b/);
+  expect(twoLinesWithoutConfig(body), 'a «two lines» sentence that does not say «config» (K1 of install-config-first.spec.ts)').toEqual([]);
+  expect(twoLinesNotAfterConfig(body), 'a «two lines» sentence with no «config» before it').toEqual([]);
 });
 
 test('the header stays on one line at 1021px with Install in it', async ({ page }) => {
