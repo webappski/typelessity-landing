@@ -1,4 +1,5 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { DOCUMENT, ViewportScroller } from '@angular/common';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideHttpClient, withFetch } from '@angular/common/http';
@@ -16,6 +17,11 @@ export const appConfig: ApplicationConfig = {
         anchorScrolling: 'enabled',
       }),
     ),
+    // The header is sticky (76 px, 72 on a phone) and the router scrolls to an anchor without it: the section would stand under it.
+    provideAppInitializer(() => {
+      const doc = inject(DOCUMENT);
+      inject(ViewportScroller).setOffset(() => [0, doc.querySelector<HTMLElement>('app-header')?.offsetHeight ?? 0]);
+    }),
     provideClientHydration(withEventReplay()),
     provideHttpClient(withFetch()),
   ],

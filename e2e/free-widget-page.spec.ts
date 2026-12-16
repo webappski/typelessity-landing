@@ -31,14 +31,15 @@ const TITLE = 'Is there a free booking widget for my website?';
 const DESCRIPTION = 'Yes: the Typelessity Free Pilot is €0 with no time limit, up to 50 booking requests a month and 1 site. It takes a booking request; it is not a calendar.';
 const SUFFIX = ' — Typelessity';
 const PAGE = `blog/${SLUG}/index.html`;
-/** the four price pages of the services whose free plans the page points at: the address and the name the link shows (the name is written only as the text of its link) */
+/** the three price pages of the services whose free plans the page points at: the address and the name the link shows (the name is written only as the text of its link) */
 const OTHERS: ReadonlyArray<readonly [name: string, href: string]> = [
   ['Setmore', 'https://www.setmore.com/pricing'],
   ['Picktime', 'https://www.picktime.com/pricing'],
-  ['CommonNinja', 'https://www.commoninja.com/pricing'],
   ['Calendly', 'https://calendly.com/pricing'],
 ];
-const READ_DATE = '15 December 2026';
+const READ_DATE = '16 December 2026';
+/** the one way into the portal from the text of the article (CRO F5, round 2026-12-16) */
+const PORTAL_LINK = 'https://webappski.com/en/portal/login?start=typelessity&utm_source=typelessity.com&utm_medium=blog&utm_content=free-widget-inline';
 /** the numbers the page may print as plain words: 0 of «€0», 1 site, the 20 conversations, the 24 hours, the 50 requests */
 const ALLOWED_NUMBERS = new Set(['0', '1', '20', '24', '50']);
 
@@ -107,9 +108,9 @@ test('G2 no number but 0, 1, 20, 24 and 50 in the plain words; no «4 per visito
   assert.doesNotMatch(words, /[$£]\s?\d|\d\s?(USD|EUR|PLN)\b/, 'a price of another service is printed');
 });
 
-test('G3 the other services: the name only as the text of the link to its price page, four links, dated, no number beside them', () => {
+test('G3 the other services: the name only as the text of the link to its price page, three links, dated, no number beside them', () => {
   const external = [...new Set([...body.matchAll(/href="(https?:\/\/[^"]+)"/g)].map((m) => m[1]))];
-  assert.deepEqual(external.filter((u) => !u.startsWith(SITE)).sort(), OTHERS.map((o) => o[1]).sort(), 'the external links of the page are not exactly the four price pages');
+  assert.deepEqual(external.filter((u) => !u.startsWith(SITE) && decode(u) !== PORTAL_LINK).sort(), OTHERS.map((o) => o[1]).sort(), 'the external links of the page are not exactly the three price pages');
   for (const [name, href] of OTHERS) {
     const link = new RegExp(`<a\\b[^>]*href="${href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>([\\s\\S]*?)</a>`).exec(body);
     assert.ok(link, `no link to ${href}`);
@@ -170,5 +171,17 @@ test('G6 the words: none of the dictionary, bold only in the answer and in the �
   assert.equal((content.match(/<strong>/g) ?? []).length, 1, 'bold in the source: the only tag is the answer paragraph');
   assert.equal((content.match(/<(b|em|i)>/g) ?? []).length, 0, 'a bold or italic tag in the source');
   assert.match(content, /^\s*<strong>Yes\./, 'the article does not open with the bold answer «Yes.»');
-  assert.match(content, /^> \*\*Updated 2026-12-15 — what changed:\*\*/m, 'the «Updated» note of the day is missing');
+  assert.match(content, /^> \*\*Updated 2026-12-16 — what changed:\*\*/m, 'the «Updated» note of the day is missing');
+});
+
+test('G7 the limits lead to the portal: one link in the article, host, path, start and the article\'s own utm_content, in the section about the limits', () => {
+  const links = [...body.matchAll(/<a\b[^>]*href="(https:\/\/webappski\.com[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)];
+  assert.equal(links.length, 1, 'the article does not carry exactly one link into the portal');
+  const [, href, label] = links[0]!;
+  assert.equal(decode(href!), PORTAL_LINK);
+  assert.match(text(label!), /account/i, 'the link does not name the account');
+  const limits = body.indexOf('What are the limits of the Free Pilot?');
+  const next = body.indexOf('Which free booking tool fits my website?');
+  assert.ok(limits >= 0 && next > limits, 'the two headings around the link are not where the guard reads them');
+  assert.ok(links[0]!.index! > limits && links[0]!.index! < next, 'the link does not stand in the section about the limits');
 });

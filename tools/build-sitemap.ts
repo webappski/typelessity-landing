@@ -61,7 +61,8 @@ const STATIC_PATHS: Url[] = [
   // TYL-NO-SETUP-FOR-YOU-COPY (2026-11-15): no «we set it up with you for free»: you set the config up, the card says «Need a hand setting up?» / «Ask our team»; the description and the form line follow.
   // TYL fix-pass (2026-11-26, ad-law AL-1): the privacy notice of the question form names the controller by the NIP, not by a VAT number (the form is on this page and on /pricing; its file is in src/app/shared/, which the date rule D7 does not read, so the literal is raised by hand).
   // TYL-INSTALL-EMBED-SECTION (2026-12-15): the section «How do I embed booking on my website?» between the three steps and the code: the config first, the two parts of the code, where the button stands, what a visitor sees before the config is published.
-  { path: '/install', lastmod: '2026-12-15' },
+  // Round 2026-12-16: the sections of /install stop below the sticky header when a link leads to them (scroll-margin).
+  { path: '/install', lastmod: '2026-12-16' },
   // L11 (2026-10-20): the select of the question form is a short list of business types, and the SoftwareApplication markup says it adapts to any business.
   // L12 (2026-10-21): the page prints «Page last updated» with the date below; one source (pricing.content.ts) for the line and for this lastmod.
   // TYL fix-pass (2026-11-26, ad-law AL-1): the notice of the question form names the controller by the NIP, not by a VAT number; PRICING_LAST_UPDATED moved with it.
@@ -125,7 +126,8 @@ const STATIC_PATHS: Url[] = [
   // TYL-PL-HUB-CONSENT (2026-12-08): the Polish hub component lives in the blog folder (pl-hub.component.ts): its data paragraph and the link to /pl/dla-tworcow-stron; D7 dates the list by that folder.
   // TYL-PL-HUB-CONSENT gap (2026-12-09): the data paragraph of the Polish hub has a space above it (a rule of pl-hub.component.scss, in the same folder); the English list itself is not edited.
   // TYL-PAGE-FREE-WIDGET (2026-12-15): the list gains a card, the article that answers «Is there a free booking widget for my website?» (the article's own date is its updatedAt); the list is dated by that day.
-  { path: '/blog', lastmod: '2026-12-15' },
+  // Round 2026-12-16: the article above is published on this day.
+  { path: '/blog', lastmod: '2026-12-16' },
   // TY-PL-SECTION (2026-11-25): new — the Polish hub: the meaning of the home page in Polish (what it is, three steps, the four prices, the next step) and the list of the Polish articles.
   // TY-PL-SECTION (2026-11-26, C3b-2b): D7 dates the hub by the blog folder too, and the article component changed (see /blog); the hub itself now names its English twin (hreflang).
   // TYL fix-pass (2026-11-26, A1 + B2): the four prices of the hub are printed the Polish way («149 €», «1099 €») and the three paid ones say «netto» (the hub file and translations.pl.ts moved; the literal was already the day of the commit).
