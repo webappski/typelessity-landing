@@ -146,7 +146,7 @@ test('/faq names the encryption the product uses, and not the ones it has not ch
 // the widget tells the visitor «not sent» (constants.ts). Seam guard (R67 п.3): the condition is read from that code, not typed here.
 test('after the limit: no promise without a condition', () => {
   const t = mainText('pricing/index.html');
-  assert.ok(t.includes('After the limit:'), '/pricing has no «After the limit:» line any more — the label is linked from the articles');
+  assert.ok(t.includes('After the monthly limit:'), '/pricing has no «After the monthly limit:» line any more — the label is linked from the articles');
   assert.ok(!/not refused|nothing is refused/i.test(t), '/pricing promises that nothing is refused past the limit: the service refuses a request when the owner has no address for it (confirm-integration.ts)');
 });
 
@@ -161,7 +161,7 @@ test('after the limit: the page says the branches the code has', () => {
   assert.ok(/'USAGE_LIMIT_EXCEEDED'/.test(product('packages/api/src/lib/errors.ts')), 'the refusal no longer carries the code USAGE_LIMIT_EXCEEDED');
   const said = product('packages/widget/src/lib/constants.ts').match(/USAGE_LIMIT_EXCEEDED:\s*(["'`])([\s\S]*?)\1/)?.[2] ?? '';
   assert.ok(said.includes('not sent'), `the widget no longer tells the visitor «not sent» (${said || 'no message'}) — fix the «After the limit» line of /pricing`);
-  const line = mainText('pricing/index.html').match(/After the limit:.*?(?= On Free Pilot|$)/)?.[0] ?? '';
+  const line = mainText('pricing/index.html').match(/After the monthly limit:.*?(?= On Free Pilot|$)/)?.[0] ?? '';
   for (const word of ['confirmed email address', 'email address for requests', 'refused', 'not sent']) {
     assert.ok(line.includes(word), `the «After the limit» line of /pricing does not say «${word}»: ${line}`);
   }

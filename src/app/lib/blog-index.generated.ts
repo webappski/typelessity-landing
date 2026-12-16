@@ -8,7 +8,7 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
   {
     "slug": "free-booking-widget-for-your-website",
     "title": "Is there a free booking widget for my website?",
-    "description": "Yes: the Typelessity Free Pilot is €0 with no time limit, up to 50 booking requests a month and 1 site. It takes a booking request; it is not a calendar.",
+    "description": "Yes: the Typelessity Free Pilot is €0, no time limit, up to 50 booking requests a month and up to 20 new conversations in 24 hours, 1 site. Not a calendar.",
     "publishedAt": "2026-12-16",
     "updatedAt": "2026-12-16",
     "category": "Business"

@@ -45,7 +45,7 @@ const BASE_PAGES: ReadonlyArray<readonly [slug: string, title: string, descripti
   // TYL-OVERVIEW-ARTICLE (05.12): the article of the overview video.
   ['what-does-an-ai-booking-widget-do-2026', 'What does an AI booking widget do?', "An AI booking widget takes a booking on your website in the customer's own words. Typelessity step by step: voice, choices, review, delivery, setup, price."],
   // TYL-PAGE-FREE-WIDGET (15.12): the page that answers «Is there a free booking widget for my website?».
-  ['free-booking-widget-for-your-website', 'Is there a free booking widget for my website?', 'Yes: the Typelessity Free Pilot is €0 with no time limit, up to 50 booking requests a month and 1 site. It takes a booking request; it is not a calendar.'],
+  ['free-booking-widget-for-your-website', 'Is there a free booking widget for my website?', 'Yes: the Typelessity Free Pilot is €0, no time limit, up to 50 booking requests a month and up to 20 new conversations in 24 hours, 1 site. Not a calendar.'],
   // TYL-PAGE-HOWTO-AI-BOOKINGS (15.12): the page that answers «How can I use AI to take appointment bookings?».
   ['how-to-take-appointment-bookings-with-ai', 'How can I use AI to take appointment bookings?', 'A chat on your website takes a booking from what the customer says and sends you the request. Typelessity does it in six steps; it is not a calendar.'],
   // TYL-AI-RECEPTIONIST (15.12): the buyer guide «AI receptionist or AI booking assistant?»; its K9 words are handled in e2e/claims-dictionary.ts and e2e/comparison-pairs.ts (SUMMARY_PAGE_WORDS).

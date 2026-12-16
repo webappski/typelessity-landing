@@ -28,7 +28,7 @@ const SITE = 'https://typelessity.com';
 
 const SLUG = 'free-booking-widget-for-your-website';
 const TITLE = 'Is there a free booking widget for my website?';
-const DESCRIPTION = 'Yes: the Typelessity Free Pilot is €0 with no time limit, up to 50 booking requests a month and 1 site. It takes a booking request; it is not a calendar.';
+const DESCRIPTION = 'Yes: the Typelessity Free Pilot is €0, no time limit, up to 50 booking requests a month and up to 20 new conversations in 24 hours, 1 site. Not a calendar.';
 const SUFFIX = ' — Typelessity';
 const PAGE = `blog/${SLUG}/index.html`;
 /** the three price pages of the services whose free plans the page points at: the address and the name the link shows (the name is written only as the text of its link) */
