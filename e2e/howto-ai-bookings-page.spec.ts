@@ -39,7 +39,7 @@ const READ_DATE = '15 December 2026';
 const STEPS = 6;
 
 interface Quote { turn: number; who: 'chat' | 'client'; text: string; overviewCount: number }
-interface Fixture { source: string; sha256: string; recorded: string; mode: string; quotes: Quote[]; excluded: { turn: number; reason: string }[] }
+interface Fixture { source: string; sha256: string; recorded: string; mode: string; overviewArticle: string; quotes: Quote[]; excluded: { turn: number; reason: string }[] }
 const fixture = JSON.parse(readFileSync(join(ROOT, 'e2e', 'fixtures', 'howto-recorded-dialogue.json'), 'utf8')) as Fixture;
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -146,7 +146,7 @@ test('G2 the code block is the code the portal hands out; «two lines» only bes
   assert.doesNotMatch(words, /\bone[- ]line\b|one line of code|\bnpm (i|install)\b|@typelessity\/widget|cdn\.typelessity\.com/i, 'a form of the install that does not exist is printed');
 });
 
-test('G3 the example conversation is the recorded one: every quotation a sentence of the recording, dated, marked made-up and synthetic, linked to the full conversation', () => {
+test('G3 the example conversation is the recorded one: every quotation a sentence of the recording, dated, marked made-up and synthetic, linked to the overview that holds more of it', () => {
   assert.match(fixture.sha256, /^[0-9a-f]{16}$/, 'the fixture has no sha256 of take.json (python3 -I fixture-check.py of the card)');
   assert.equal(fixture.mode, 'live', 'the fixture is not of a live recording');
   assert.ok(fixture.source.endsWith('take.json') && fixture.quotes.length >= 1, 'the fixture has no source or no quotations');
@@ -160,7 +160,14 @@ test('G3 the example conversation is the recorded one: every quotation a sentenc
   assert.match(words, /made-up/i, 'the example does not say that the business is made up');
   assert.match(words, /synthetic/i, 'the example does not say that the voice of the customer is synthetic');
   assert.match(words, /one recording/i, 'the example does not say that it is one recording and the wording can differ');
-  assert.ok(sec.includes(`href="${OVERVIEW}"`), 'the example does not link the full conversation');
+  assert.ok(sec.includes(`href="${OVERVIEW}"`), 'the example does not link the overview of the recording');
+  // The overview holds other steps of the recording, not all of it (code review of the round, CR-1 and TS-1): the count of each quotation there is
+  // the one of the fixture, and the paragraph that links it claims no completeness.
+  const overview = readFileSync(join(ROOT, fixture.overviewArticle), 'utf8');
+  for (const q of fixture.quotes) assert.equal(overview.split(q.text).length - 1, q.overviewCount, `«${q.text}» in the overview article`);
+  const linking = [...sec.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1]!).filter((x) => x.includes(`href="${OVERVIEW}"`));
+  assert.equal(linking.length, 1, 'one paragraph links the overview');
+  assert.doesNotMatch(text(linking[0]!), /\b(every|full|whole|entire|complete|all)\b/i, 'the link says the overview holds the whole conversation');
   assert.doesNotMatch(text(body), /Booking Confirmed|\bI confirm\b|before I confirm|confirm the appointment/i, 'a line of the chat that confirms a booking is quoted or printed');
 });
 
@@ -249,5 +256,5 @@ test('G7 the words: none of the dictionary, no «we set it up for you», no «sa
   assert.equal((content.match(/<strong>/g) ?? []).length, 1, 'bold in the source: the only tag is the answer paragraph');
   assert.equal((content.match(/<(b|em|i)>/g) ?? []).length, 0, 'a bold or italic tag in the source');
   assert.match(content, /^\s*<strong>A chat on your website/, 'the article does not open with the bold answer');
-  assert.match(content, /^> \*\*Updated 2026-12-15 — what changed:\*\*/m, 'the «Updated» note of the day is missing');
+  assert.match(content, /^> \*\*Updated 2026-12-16 — what changed:\*\*/m, 'the «Updated» note of the day is missing');
 });

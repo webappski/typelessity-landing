@@ -14,17 +14,17 @@ export const BLOG_INDEX: BlogIndexEntry[] = [
     "category": "Business"
   },
   {
-    "slug": "ai-receptionist-or-ai-booking-assistant",
-    "title": "AI receptionist or AI booking assistant?",
-    "description": "An AI receptionist takes your phone calls; an AI booking assistant takes bookings in a chat on your website. Which one you need, and what to ask.",
-    "publishedAt": "2026-12-15",
-    "updatedAt": "2026-12-15",
-    "category": "Business"
-  },
-  {
     "slug": "how-to-take-appointment-bookings-with-ai",
     "title": "How can I use AI to take appointment bookings?",
     "description": "A chat on your website takes a booking from what the customer says and sends you the request. Typelessity does it in six steps; it is not a calendar.",
+    "publishedAt": "2026-12-16",
+    "updatedAt": "2026-12-16",
+    "category": "Business"
+  },
+  {
+    "slug": "ai-receptionist-or-ai-booking-assistant",
+    "title": "AI receptionist or AI booking assistant?",
+    "description": "An AI receptionist takes your phone calls; an AI booking assistant takes bookings in a chat on your website. Which one you need, and what to ask.",
     "publishedAt": "2026-12-15",
     "updatedAt": "2026-12-15",
     "category": "Business"
