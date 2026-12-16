@@ -52,6 +52,24 @@ test('K1 and K2: the four articles and their two manifests no longer describe me
   assert.deepEqual(bad, []);
 });
 
+// Round fix-list D (ad-law M1): €79 is meetergo's first-year price of Suite ON YEARLY BILLING; without the condition a reader takes it for a month-to-month price.
+const FIRST_YEAR = /€79(?![\d.,])|(?<![\d.,])79\s€/;
+const YEARLY = /yearly billing|billed yearly|rozliczeniu rocznym|płatności rocznej/;
+/** A line (a paragraph or a table row) is judged by its first sentence that prints €79: «yearly billing» said of something else further on does not count. */
+const noBilling = (text: string): string[] => text.split('\n').flatMap((line, i) => {
+  const first = line.split(/(?<=[.?!])\s+(?=[\p{Lu}*„"<])/u).find((sentence) => FIRST_YEAR.test(sentence));
+  return !isNote(line) && first !== undefined && !YEARLY.test(first) ? [`line ${i + 1}`] : [];
+});
+
+test('M1: every paragraph and table row of the four articles and their manifests that prints meetergo\'s €79 says it is a price on yearly billing', () => {
+  const bad = SOURCES.flatMap((s) => noBilling(s.text()).map((p) => `${s.name}: ${p}`));
+  assert.deepEqual(bad, []);
+  for (const s of SOURCES) assert.match(s.text(), FIRST_YEAR, `${s.name}: no €79 found, the rule reads nothing`);
+  assert.notDeepEqual(noBilling('Suite: w pierwszym roku 79 € (odczyt 15.12.2026).'), [], 'the finder stays green on a bare Polish price');
+  assert.deepEqual(noBilling('Suite €79 in the first year, billed yearly.'), [], 'a price with its condition');
+  assert.notDeepEqual(noBilling('Suite is €79 in the first year. The offer was for a plan on yearly billing.'), [], 'the words of another sentence');
+});
+
 test('the English files keep the end of the offer as history: a «What changed» note of the day of the fix says the offer is over, and updatedAt of all four files is not older than that day', () => {
   for (const file of [`${SLUG_MIRA}.mdx`, `${SLUG_HUB}.mdx`]) {
     const note = read(file).split('\n').find((l) => new RegExp(`^> \\*\\*Updated ${FIRST_DAY} — what changed:`).test(l));
